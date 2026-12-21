@@ -42,7 +42,10 @@ plugins/
   my-plugin/
     manifest.json
     main.js
+    README.md
 ```
+
+All three files are required.
 
 ## Plugin format
 
