@@ -22,3 +22,27 @@ plugins/
     manifest.json
     main.js
 ```
+
+## Plugin format
+
+A plugin is plain JavaScript. `manifest.json` names it and lists what it may use:
+
+```json
+{
+  "id": "my-plugin",
+  "name": "My plugin",
+  "version": "1.0.0",
+  "permissions": ["highlights:read"]
+}
+```
+
+`main.js` exports an object with `onload` and `onunload`:
+
+```js
+export default {
+  onload(api) {},
+  onunload() {},
+}
+```
+
+The plugin API is still being designed and may change.
