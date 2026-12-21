@@ -1,12 +1,32 @@
 <div align="center">
 
-<img src="assets/icon.png" alt="Readahead" height="96">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-lockup-dark.png">
+  <img src="assets/logo-lockup-light.png" alt="Readahead: an open book with two watching eyes" height="72">
+</picture>
 
-# Readahead Plugin Store
+# Plugin Store
 
-Plugins for Readahead
+**Plugins that make Readahead yours**
+
+[![readahead](https://img.shields.io/badge/for-Readahead-a4202a?style=flat-square)](https://github.com/TimurCravtov/Readahead)
+[![release](https://img.shields.io/github/v/release/TimurCravtov/Readahead?style=flat-square&color=a4202a&logo=github&logoColor=white&label=readahead)](https://github.com/TimurCravtov/Readahead/releases/latest)
+[![plugins](https://img.shields.io/badge/plugins-plain%20JavaScript-2d2d2d?style=flat-square)](#plugin-format)
+[![status](https://img.shields.io/badge/status-in%20design-2d2d2d?style=flat-square)](#contributing)
+
+[Try Readahead](https://readahead.someshelf.com) · [Download](https://github.com/TimurCravtov/Readahead/releases/latest) · [Website](https://timurcravtov.github.io/Readahead/)
 
 </div>
+
+## Contents
+
+- [About](#about)
+- [Layout](#layout)
+- [Plugin format](#plugin-format)
+- [Permissions](#permissions)
+- [Main classes](#main-classes)
+- [Verified plugins](#verified-plugins)
+- [Contributing](#contributing)
 
 ## About
 
