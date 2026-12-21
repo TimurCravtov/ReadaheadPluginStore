@@ -40,11 +40,13 @@ Every plugin lives in its own folder under `plugins/`:
 
 ```
 plugins/
-  my-plugin/
+  MyPlugin/
     manifest.json
     main.js
     README.md
 ```
+
+The folder name is the plugin's name in PascalCase: `FixationReader`, not `fixation-reader` or `fixationReader`. It must match the `id` in `manifest.json`.
 
 All three files are required.
 
@@ -54,8 +56,8 @@ A plugin is plain JavaScript. `manifest.json` names it and lists what it may use
 
 ```json
 {
-  "id": "my-plugin",
-  "name": "My plugin",
+  "id": "MyPlugin",
+  "name": "MyPlugin",
   "version": "1.0.0",
   "permissions": ["highlights:read"]
 }
