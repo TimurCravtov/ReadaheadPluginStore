@@ -1,0 +1,6 @@
+{
+  "id": "FixationReader",
+  "name": "FixationReader",
+  "version": "0.1.0",
+  "permissions": ["reader:content"]
+}
