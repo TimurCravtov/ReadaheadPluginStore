@@ -24,7 +24,8 @@
 - [Layout](#layout)
 - [Plugin format](#plugin-format)
 - [Permissions](#permissions)
-- [Main classes](#main-classes)
+- [UI classes](#ui-classes)
+- [Data types](#data-types)
 - [Verified plugins](#verified-plugins)
 - [Contributing](#contributing)
 
@@ -120,7 +121,7 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 
 </details>
 
-## Main classes
+## Data types
 
 These are the main things in Readahead that a plugin will see. The fields match the app's own types, and the list will grow with the plugin API.
 
