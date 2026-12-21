@@ -52,3 +52,7 @@ The plugin API is still being designed and may change.
 The store only lists plugins that have been reviewed. A verified plugin is signed, so Readahead can tell that its files have not changed since the review. A new version needs a new review.
 
 Developers will also be able to import an unsigned plugin as a `.zip` through a developer mode in Readahead. It is off by default.
+
+## Contributing
+
+Plugins are not accepted yet. The plugin system is still being built in Readahead.
