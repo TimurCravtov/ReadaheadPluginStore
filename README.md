@@ -44,11 +44,20 @@ plugins/
     manifest.json
     main.js
     README.md
+    banner.png
 ```
 
 The folder name is the plugin's name in PascalCase: `FixationReader`, not `fixation-reader` or `fixationReader`. It must match the `id` in `manifest.json`.
 
-All three files are required.
+All four files are required.
+
+### Banner
+
+`banner.png` is the picture shown for the plugin in the store and in Readahead's plugin list.
+
+- It must be 16:9, and 1280 by 720 pixels is the size to use. Anything smaller than 640 by 360 is rejected.
+- It must be a PNG, and no larger than 500 KB.
+- It should show the plugin's name, and not use the Readahead logo as if it were the plugin's own.
 
 ## Plugin format
 
