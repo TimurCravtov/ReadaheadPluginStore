@@ -110,6 +110,15 @@ A plugin without both sections is not reviewed.
 A plugin lists what it needs in `manifest.json`, and Readahead shows the list before it installs. A plugin can only use what it asked for. The names below are a draft.
 
 <details>
+<summary><b>Reader</b></summary>
+
+| Permission | Lets the plugin |
+| --- | --- |
+| `reader:content` | Change how the pages of the open book look, such as bolding or coloring words. It does not change the words. |
+
+</details>
+
+<details>
 <summary><b>Library</b></summary>
 
 | Permission | Lets the plugin |
