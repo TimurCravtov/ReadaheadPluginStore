@@ -21,6 +21,7 @@
 ## Contents
 
 - [About](#about)
+- [Plugins](#plugins)
 - [Layout](#layout)
 - [Plugin format](#plugin-format)
 - [Plugin README](#plugin-readme)
@@ -33,6 +34,12 @@
 ## About
 
 This repository is the plugin store for [Readahead](https://github.com/TimurCravtov/Readahead), an ebook reader for Windows and Android. [Try it live](https://readahead.someshelf.com) or [download it](https://github.com/TimurCravtov/Readahead/releases/latest).
+
+## Plugins
+
+| Plugin | What it does |
+| --- | --- |
+| [FixationReader](plugins/FixationReader) | Bolds the first letters of every word, like bionic reading. |
 
 ## Layout
 
