@@ -23,6 +23,7 @@
 - [About](#about)
 - [Layout](#layout)
 - [Plugin format](#plugin-format)
+- [Plugin README](#plugin-readme)
 - [Permissions](#permissions)
 - [UI classes](#ui-classes)
 - [Data types](#data-types)
@@ -70,6 +71,28 @@ export default {
 ```
 
 The plugin API is still being designed and may change.
+
+## Plugin README
+
+Every plugin must have a `README.md` with exactly these two sections, in this order:
+
+1. **Short description**: one or two sentences saying what the plugin does. Readahead shows this in the plugin list.
+2. **Longer description**: the full story: what it does, how to use it, which permissions it asks for and why, and anything it sends over the network.
+
+```md
+## Short description
+
+Exports your highlights to a folder of Markdown files.
+
+## Longer description
+
+Every time you make a highlight, this plugin adds it to a file named after the
+book, in a folder you pick. ...
+
+Permissions: `highlights:read`, `fs:folder`. It does not use the network.
+```
+
+A plugin without both sections is not reviewed.
 
 ## Permissions
 
