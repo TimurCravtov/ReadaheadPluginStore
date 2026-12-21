@@ -121,6 +121,59 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 
 </details>
 
+## UI classes
+
+Readahead is drawn with HTML and CSS. A plugin that adds UI should reuse these, so it looks like the rest of the app and follows the reader's theme.
+
+Most of the app's own class names (`.field`, `.chip`, `.row` and so on) are local to one screen, so a plugin cannot rely on them. Only what is defined in the app's global stylesheet is shared. That is what the first list covers.
+
+<details>
+<summary><b>Colors and theme</b></summary>
+
+| Name | Meaning |
+| --- | --- |
+| `--bg` | The page background. |
+| `--fg` | The text color. |
+| `--muted` | Quiet text and borders. |
+| `--accent` | The red accent, for the active and hovered. |
+| `html[data-theme]` | The current theme, such as `book`. Without it the app follows the system light or dark setting. |
+| `html.mobile` | Set on a phone. Controls get bigger there. |
+| `html.no-motion` | Set when the reader turned animations off. A plugin should not animate then. |
+
+Mix colors from these, for example `color-mix(in srgb, var(--fg) 10%, transparent)`, and never fix a color by hand. Then your plugin works in every theme.
+
+</details>
+
+<details>
+<summary><b>Controls</b></summary>
+
+| Selector | What it is |
+| --- | --- |
+| `button` | The standard button: an outline in `--muted` that turns `--accent` on hover. |
+| `button.ghost` | A borderless button for toolbars and rows. It gets a faint background on hover. |
+| `button.ghost.nav` | A square icon-only ghost button. On a phone it is 44 by 44 pixels. |
+| `input[type="checkbox"][role="switch"]` | An on/off switch: a pill with a sliding knob. It is set apart by `role="switch"`. |
+| `input[type="range"]` | A slider. On a phone it is larger, and moves on a sideways drag. |
+
+</details>
+
+<details>
+<summary><b>Plugin classes (proposed)</b></summary>
+
+Plugins will also get a few ready-made classes with an `ra-` prefix, so they do not clash with the app. They copy patterns the app already uses in its screens. This list is a draft.
+
+| Class | For |
+| --- | --- |
+| `ra-field` | A label and its input, stacked. |
+| `ra-field-label` | The small caption above an input. |
+| `ra-row` | A line in a list. |
+| `ra-chip` | A small rounded tag. |
+| `ra-empty` | The text shown when a list has nothing in it. |
+| `ra-danger` | A button that deletes or removes something. |
+| `ra-quiet` | Less important text. |
+
+</details>
+
 ## Data types
 
 These are the main things in Readahead that a plugin will see. The fields match the app's own types, and the list will grow with the plugin API.
