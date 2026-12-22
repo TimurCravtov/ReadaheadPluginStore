@@ -1,90 +1,55 @@
-// FixationReader: bolds the first letters of every word, so the eye has something to land on.
+// Bolds the start of every word, so the eye has something to land on.
+// The app does the drawing: this only says which letters.
 
+// A word starts with a letter. Digits, dashes and quotes are left alone.
 const WORD = /\p{L}[\p{L}\p{M}'’-]*/gu
-const SKIP = new Set(['SCRIPT', 'STYLE', 'PRE', 'CODE', 'KBD', 'SAMP', 'TEXTAREA', 'B', 'STRONG'])
-const MARK = 'fr-fixation'
 
-/** How many letters of a word to bold: one for a short word, a bit under half for a long one. */
-export function fixationLength(word) {
-  const n = [...word].length
-  if (n <= 3) return 1
-  return Math.ceil(n * 0.4)
-}
+/** How many letters of a word to bold: one for a short word, else a share of it. */
+const lengthOf = (word, share) => (word.length <= 3 ? 1 : Math.ceil((word.length * share) / 100))
 
-/** A word as markup: its first letters in a <b>, the rest as they were. */
-function boldStart(doc, word) {
-  const letters = [...word]
-  const n = fixationLength(word)
-  const b = doc.createElement('b')
-  b.className = MARK
-  b.textContent = letters.slice(0, n).join('')
-  const frag = doc.createDocumentFragment()
-  frag.append(b, letters.slice(n).join(''))
-  return frag
-}
-
-function textNodes(doc) {
-  const walker = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */, {
-    acceptNode(node) {
-      if (!node.nodeValue.trim()) return 2 /* FILTER_REJECT */
-      for (let el = node.parentElement; el; el = el.parentElement) {
-        if (SKIP.has(el.tagName) || el.classList.contains(MARK)) return 2
-      }
-      return 1 /* FILTER_ACCEPT */
-    },
-  })
-  const nodes = []
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n)
-  return nodes
-}
-
-export function apply(doc) {
-  if (!doc?.body || doc.body.querySelector('.' + MARK)) return
-  for (const node of textNodes(doc)) {
-    const text = node.nodeValue
-    const frag = doc.createDocumentFragment()
-    let last = 0
-    for (const m of text.matchAll(WORD)) {
-      if (m.index > last) frag.append(text.slice(last, m.index))
-      frag.append(boldStart(doc, m[0]))
-      last = m.index + m[0].length
-    }
-    if (last === 0) continue
-    if (last < text.length) frag.append(text.slice(last))
-    node.replaceWith(frag)
-  }
-}
-
-export function remove(doc) {
-  if (!doc?.body) return
-  for (const b of [...doc.body.querySelectorAll('.' + MARK)]) b.replaceWith(b.textContent)
-  doc.body.normalize()
-}
+/** Accents written as marks of their own belong to the letter before them. */
+const MARK = /\p{M}/u
 
 export default {
-  docs: new Set(),
-  enabled: true,
-
   onload(api) {
-    this.api = api
-    // `section-load` fires each time a chapter is put on the page, with that chapter's document.
-    this.off = api.on('section-load', ({ doc }) => {
-      this.docs.add(doc)
-      if (this.enabled) apply(doc)
-    })
+    const { settings } = api
+    let words = null
+
+    const draw = () => {
+      words?.remove()
+      words = null
+      if (!settings.get('on')) return
+      words = api.reader.decorate({
+        id: 'words',
+        styles: { start: { bold: settings.get('strength') }, rest: { color: 'muted' } },
+        find(text) {
+          const share = settings.get('share')
+          const fade = settings.get('rest')
+          const found = []
+          for (const { 0: word, index } of text.matchAll(WORD)) {
+            let end = lengthOf(word, share)
+            while (MARK.test(word[end] ?? '')) end++
+            found.push([index, index + end, 'start'])
+            if (fade && end < word.length) found.push([index + end, index + word.length, 'rest'])
+          }
+          return found
+        },
+      })
+    }
+
     api.addCommand({
       id: 'toggle',
       name: 'Toggle bold word starts',
-      run: () => {
-        this.enabled = !this.enabled
-        for (const doc of this.docs) (this.enabled ? apply : remove)(doc)
-      },
+      icon: 'font',
+      hotkey: 'Ctrl+Shift+B',
+      where: 'book',
+      run: () => settings.set('on', !settings.get('on')),
     })
-  },
-
-  onunload() {
-    this.off?.()
-    for (const doc of this.docs) remove(doc)
-    this.docs.clear()
+    settings.onChange((changed) => {
+      // How bold is part of the style, so it needs a new one. The rest is only where it goes.
+      if (changed.includes('on') || changed.includes('strength')) draw()
+      else words?.refresh()
+    })
+    draw()
   },
 }
