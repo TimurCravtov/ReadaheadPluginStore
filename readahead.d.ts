@@ -1,0 +1,293 @@
+// The plugin API of Readahead, for your editor. In main.js:
+//   /** @type {import('../../readahead').Plugin} */
+//   export default { onload(api) {} }
+// Everything that asks the app for something gives back a promise. It is rejected, saying why, when the plugin has no
+// permission for it (named here in brackets) or was given something it cannot use.
+
+export interface Plugin {
+  /** The plugin was turned on, or a window opened: it runs once in every window of the app. */
+  onload(api: Api): void | Promise<void>
+  /** It is being turned off. What was added through `api` goes by itself. */
+  onunload?(): void | Promise<void>
+}
+
+export interface Api {
+  manifest: Manifest
+  app: {
+    version: string
+    /** The language of the app, such as 'en'. */
+    language: string
+    platform: 'windows' | 'macos' | 'linux'
+    mobile: boolean
+    /** A book can have a window of its own. Do what needs doing only once (a sync at the start) in 'library'. */
+    window: 'library' | 'book'
+  }
+
+  /** Make an element: `api.el('button', { class: 'ghost', onclick: save }, 'Save')`. HTML as text is not accepted. */
+  el(tag: string, attributes?: Record<string, unknown> | null, ...children: unknown[]): HTMLElement
+
+  // ---- Places in the app
+
+  /** A command, in the list that Ctrl+P opens and in the settings over a book. */
+  addCommand(command: {
+    id: string
+    name: string
+    /** The name of one of the app's icons. */
+    icon?: string
+    /** Such as 'Ctrl+Shift+B'. It needs Ctrl or Alt, and cannot be one the app uses. */
+    hotkey?: string
+    /** 'book': only while a book is open. */
+    where?: 'book'
+    run(): unknown
+  }): Added
+  /** A line in the menu of a book in the library: its ⋯ button, or a right click. [library:read] */
+  addBookAction(action: { id: string; name: string; icon?: string; run(book: Book): unknown }): Added
+  /** A button over selected words. [reader:selection] */
+  addSelectionAction(action: { id: string; name: string; icon?: string; run(selection: Selection): unknown }): Added
+  /** A panel at the side. `open` gets an empty element to fill each time it is shown. */
+  addPanel(panel: {
+    id: string
+    name: string
+    icon?: string
+    open(element: HTMLElement): unknown
+    close?(): unknown
+  }): Added & { show(): Promise<void>; hide(): Promise<void> }
+  /** A dialog over the app, as tall as what is in it. `open` gets an empty element to fill, and a way to close it. */
+  openDialog(dialog: {
+    title: string
+    /** From 280 to 900 pixels; 440 if left out. */
+    width?: number
+    open(element: HTMLElement, close: () => void): unknown
+    close?(): unknown
+  }): { close(): void }
+  /** A line at the foot of the window for a few seconds. */
+  notice(message: string): Promise<void>
+
+  // ---- What it keeps
+
+  /** The settings named in manifest.json. The app draws them; they can be changed while a book is open. */
+  settings: {
+    get(key: string): string | number | boolean
+    set(key: string, value: string | number | boolean): Promise<void>
+    /** Gets the keys that changed. Gives back a way to stop listening. */
+    onChange(handler: (changed: string[]) => unknown): () => void
+  }
+  /** Anything that can be JSON, up to 5 MB. */
+  data: {
+    load(): Promise<any>
+    save(value: unknown): Promise<void>
+    /** The same plugin saved something in another window: take it over, or the next `save` here undoes it. */
+    onChange(handler: (value: any) => unknown): () => void
+  }
+
+  // ---- The library
+
+  on<E extends keyof Events>(event: E, handler: (detail: Events[E]) => unknown): () => void
+
+  /** [library:read] */
+  library: { books(): Promise<Book[]>; book(id: string): Promise<Book> }
+  /** [highlights:read, highlights:write] */
+  highlights: {
+    list(bookId: string): Promise<Highlight[]>
+    /** Adds it, or replaces the one at the same `cfi`. */
+    save(bookId: string, highlight: Partial<Highlight> & Pick<Highlight, 'cfi' | 'section' | 'text'>): Promise<void>
+    remove(bookId: string, cfi: string): Promise<void>
+  }
+  /** [bookmarks:read, bookmarks:write] */
+  bookmarks: {
+    list(bookId: string): Promise<Bookmark[]>
+    save(bookId: string, bookmark: Partial<Bookmark> & Pick<Bookmark, 'cfi' | 'section' | 'name'>): Promise<void>
+    remove(bookId: string, cfi: string): Promise<void>
+  }
+  /** [characters:read, characters:write] */
+  characters: {
+    list(bookId: string): Promise<Character[]>
+    /** Without an `id` it adds one. What is left out stays as it was. */
+    save(bookId: string, character: Partial<Character>): Promise<Character>
+    remove(bookId: string, id: string): Promise<void>
+  }
+
+  // ---- The open book
+
+  reader: {
+    /** null when no book is open. [library:read] */
+    book(): Promise<Book | null>
+    /** [library:read] */
+    position(): Promise<Position | null>
+    goTo(cfi: string): Promise<void>
+    next(): Promise<void>
+    previous(): Promise<void>
+    /** The words on the page. [reader:content] */
+    text(): Promise<string>
+    /**
+     * Mark words in the book. `find` is given its text a paragraph at a time and says where the style goes, as
+     * `[start, end]` or `[start, end, 'name of a style']`. The pages themselves do not change, so highlights, search
+     * and page numbers stay right. [reader:content]
+     */
+    decorate(
+      decoration: { id: string; find(text: string, block: { tag: string }): [number, number, string?][] } & (
+        | { style: DecorationStyle }
+        | { styles: Record<string, DecorationStyle> }
+      ),
+    ): Added & { refresh(): Promise<void> }
+    /** CSS for the book's pages, in place of what it gave before; '' for none. It cannot load anything. [reader:content] */
+    style(css: string): Promise<void>
+  }
+
+  // ---- Outside the app
+
+  /** Ask a website, over https only. [network:<domain>, one for each] */
+  fetch(url: string, options?: { method?: string; headers?: Record<string, string> | Headers; body?: string }): Promise<Answer>
+  /** Text files in the one folder the reader picks. [fs:folder] */
+  folder: {
+    /** null until one is picked. */
+    path(): Promise<string | null>
+    /** Ask for one. null if the reader would rather not. */
+    choose(): Promise<string | null>
+    list(path?: string): Promise<{ name: string; folder: boolean }[]>
+    read(path: string): Promise<string>
+    write(path: string, content: string): Promise<void>
+  }
+}
+
+export interface Added {
+  remove(): void
+}
+
+export interface Events {
+  /** [library:read] */
+  'book-open': Book
+  /** [library:read] */
+  'book-close': Book
+  /** The reader moved in the book. [library:read] */
+  page: Position
+  /** Another chapter came on screen. [reader:content] */
+  section: { section: number }
+  /** The highlights of a book changed. [highlights:read] */
+  highlights: { bookId: string }
+  /** [bookmarks:read] */
+  bookmarks: { bookId: string }
+  /** [characters:read] */
+  characters: { bookId: string }
+}
+
+/** A colour is '#rrggbb', or one of the theme's: 'fg', 'accent', 'muted', 'accent-soft'. */
+export interface DecorationStyle {
+  /** true, or how bold: 0.5 is half as much. */
+  bold?: boolean | number
+  color?: string
+  background?: string
+  underline?: boolean | 'solid' | 'dotted' | 'dashed' | 'wavy' | 'double'
+  underlineColor?: string
+  strike?: boolean
+}
+
+export interface Answer {
+  /** Where it ended up, after redirects. */
+  url: string
+  status: number
+  ok: boolean
+  headers: Headers
+  bytes(): Uint8Array
+  text(): string
+  json(): any
+}
+
+export interface Book {
+  id: string
+  title: string
+  author: string
+  /** 'epub', 'pdf' and so on. */
+  format: string
+  /** In milliseconds, as from Date.now(). */
+  addedAt: number
+  lastReadAt: number | null
+  /** The last reading position, as a CFI. */
+  location: string | null
+  /** From 0 to 1. */
+  progress: number
+  page: number | null
+  totalPages: number | null
+  /** Marked read or unread by the reader; null if never, when `progress` decides. */
+  read: boolean | null
+  tags: string[]
+  series: string
+  seriesIndex: string
+  publisher: string
+  language: string
+  published: string
+  /** As in the file: not every book has a real ISBN here. */
+  isbn: string
+  description: string
+}
+
+export interface Position {
+  cfi: string
+  progress: number
+  chapter: string
+  page: number | null
+  pages: number | null
+}
+
+export interface Selection {
+  bookId: string
+  text: string
+  cfi: string
+  section: number
+  progress: number | null
+}
+
+export interface Highlight {
+  /** The address of the passage. Unique within a book. */
+  cfi: string
+  section: number
+  color: 'yellow' | 'green' | 'blue' | 'pink' | 'purple'
+  style: 'highlight' | 'underline'
+  text: string
+  progress: number | null
+  note: string
+  createdAt: number
+}
+
+export interface Bookmark {
+  cfi: string
+  name: string
+  section: number
+  label: string
+  excerpt: string
+  progress: number
+  createdAt: number
+}
+
+export interface Character {
+  id: string
+  name: string
+  aliases: string[]
+  about: string
+  quotes: { cfi: string; text: string; progress: number | null }[]
+  cfi: string | null
+  progress: number | null
+  createdAt: number
+  updatedAt: number
+}
+
+export interface Manifest {
+  /** The folder's name too, in PascalCase. */
+  id: string
+  name: string
+  /** Such as 1.0.0. */
+  version: string
+  author?: string
+  minAppVersion?: string
+  permissions: string[]
+  settings?: Setting[]
+}
+
+export type Setting = { key: string; name: string; description?: string } & (
+  | { type: 'toggle'; default?: boolean }
+  /** `secret`: a key or a password, shown as dots. It is kept in the app's database as it is, not encrypted. */
+  | { type: 'text'; default?: string; secret?: boolean }
+  | { type: 'number'; default: number; min: number; max: number; step?: number }
+  | { type: 'select'; default: string; options: { value: string; name: string }[] }
+  | { type: 'color'; default: string }
+)

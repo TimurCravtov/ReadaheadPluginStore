@@ -24,6 +24,9 @@
 - [Plugins](#plugins)
 - [Layout](#layout)
 - [Plugin format](#plugin-format)
+- [What a plugin can do](#what-a-plugin-can-do)
+- [Trying your plugin](#trying-your-plugin)
+- [How it runs](#how-it-runs)
 - [Plugin README](#plugin-readme)
 - [Permissions](#permissions)
 - [UI classes](#ui-classes)
@@ -68,27 +71,72 @@ All four files are required.
 
 ## Plugin format
 
-A plugin is plain JavaScript. `manifest.json` names it and lists what it may use:
+A plugin is plain JavaScript, with nothing to build. `manifest.json` names it and lists what it may use:
 
 ```json
 {
   "id": "MyPlugin",
-  "name": "MyPlugin",
+  "name": "My plugin",
   "version": "1.0.0",
-  "permissions": ["highlights:read"]
+  "author": "Your name",
+  "permissions": ["highlights:read"],
+  "settings": [
+    { "key": "color", "name": "Color", "type": "color", "default": "#4fb866" }
+  ]
 }
 ```
 
-`main.js` exports an object with `onload` and `onunload`:
+`author`, `settings` and `minAppVersion` can be left out. Readahead draws the settings and keeps their values. A setting is a `toggle`, `text`, `number` (with `min`, `max` and `step`), `select` (with `options`) or `color`. A `text` with `"secret": true` is for a key or a password: it is shown as dots, but is kept in the app's database as it is, not encrypted.
+
+`main.js` exports an object with `onload` and, if there is something to put away, `onunload`:
 
 ```js
 export default {
-  onload(api) {},
-  onunload() {},
+  onload(api) {
+    api.addCommand({ id: 'hello', name: 'Say hello', run: () => api.notice('Hello') })
+  },
 }
 ```
 
-The plugin API is still being designed and may change.
+It can import other files of its own: `import { toMarkdown } from './markdown.js'`.
+
+[`readahead.d.ts`](readahead.d.ts) describes the whole API, and [SamplePlugin](examples/SamplePlugin) uses most of it. The API may still change.
+
+## What a plugin can do
+
+| Where | With |
+| --- | --- |
+| The words of the open book: bold, color, background, underline | `api.reader.decorate` |
+| The look of the pages, with CSS | `api.reader.style` |
+| A button over selected words | `api.addSelectionAction` |
+| The menu of a book in the library (⋯ or a right click) | `api.addBookAction` |
+| A dialog | `api.openDialog` |
+| A panel at the side | `api.addPanel` |
+| The list of commands (Ctrl+P), with a hotkey | `api.addCommand` |
+| The settings over an open book, in the Plugins tab | `settings` in the manifest, and commands |
+| Books, highlights, bookmarks and characters | `api.library`, `api.highlights`, `api.bookmarks`, `api.characters` |
+| Knowing when a book opens, a page turns or a highlight changes | `api.on` |
+| A website | `api.fetch`, with `network:<domain>` |
+| Files in one folder | `api.folder`, with `fs:folder` |
+
+`api.fetch` has no cookies and no sign-in window, so a plugin for a website needs one with an API and a key the reader can paste into a `secret` setting.
+
+## Trying your plugin
+
+1. In Readahead on a computer, open Settings → Plugins and turn on developer mode.
+2. Press **Load a folder** and pick your plugin's folder.
+3. Save a file, and the plugin starts again by itself.
+
+What goes wrong is shown on the plugin's card there. Plugins do not run on Android yet.
+
+## How it runs
+
+- Each plugin runs in a sandboxed frame of its own. It cannot see the app's page, its files or other plugins: `api` is all it has.
+- It has no network but `api.fetch`, and no `localStorage`: use `api.data`.
+- HTML as text (`innerHTML`) is off. Use `api.el`, or the DOM.
+- It runs once in every window, and a book can have a window of its own. Listen to `api.data.onChange`, so one window does not undo what another saved, and do what needs doing only once when `api.app.window` is `'library'`.
+- Timers may be slowed to about once a second while none of the plugin is on screen.
+- A plugin that gets stuck, or tries to leave its page, is stopped.
 
 ## Plugin README
 
@@ -114,14 +162,15 @@ A plugin without both sections is not reviewed.
 
 ## Permissions
 
-A plugin lists what it needs in `manifest.json`, and Readahead shows the list before it installs. A plugin can only use what it asked for. The names below are a draft.
+A plugin lists what it needs in `manifest.json`, and Readahead shows the list before it installs. A plugin can only use what it asked for. A new version that asks for more does not run until the reader agrees.
 
 <details>
 <summary><b>Reader</b></summary>
 
 | Permission | Lets the plugin |
 | --- | --- |
-| `reader:content` | Change how the pages of the open book look, such as bolding or coloring words. It does not change the words. |
+| `reader:content` | Read the text of the open book, and change how its pages look, such as bolding or coloring words. It does not change the words. |
+| `reader:selection` | Add a button over selected words, and get those words when it is pressed. |
 
 </details>
 
@@ -130,7 +179,7 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 
 | Permission | Lets the plugin |
 | --- | --- |
-| `library:read` | See the books: title, author, format, progress and reading position. |
+| `library:read` | See the books: title, author, details, tags, progress and reading position. Add to a book's menu. |
 
 </details>
 
@@ -169,7 +218,7 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 
 | Permission | Lets the plugin |
 | --- | --- |
-| `fs:folder` | Write files in one folder the reader picks, such as a notes vault. |
+| `fs:folder` | Read and write text files in one folder the reader picks, such as a notes vault. |
 | `network:<domain>` | Talk to one named website, such as `network:api.example.com`. One entry per domain. |
 
 </details>
@@ -211,9 +260,9 @@ Mix colors from these, for example `color-mix(in srgb, var(--fg) 10%, transparen
 </details>
 
 <details>
-<summary><b>Plugin classes (proposed)</b></summary>
+<summary><b>Plugin classes</b></summary>
 
-Plugins will also get a few ready-made classes with an `ra-` prefix, so they do not clash with the app. They copy patterns the app already uses in its screens. This list is a draft.
+A plugin's panels and dialogs also have a few ready-made classes. They copy patterns the app uses in its own screens.
 
 | Class | For |
 | --- | --- |
@@ -224,12 +273,14 @@ Plugins will also get a few ready-made classes with an `ra-` prefix, so they do 
 | `ra-empty` | The text shown when a list has nothing in it. |
 | `ra-danger` | A button that deletes or removes something. |
 | `ra-quiet` | Less important text. |
+| `ra-buttons` | The row of buttons at the foot of a dialog. |
+| `ra-main` | The main button among them. |
 
 </details>
 
 ## Data types
 
-These are the main things in Readahead that a plugin will see. The fields match the app's own types, and the list will grow with the plugin API.
+These are the main things in Readahead that a plugin will see. The fields match the app's own types.
 
 <details>
 <summary><b>Book</b></summary>
@@ -239,11 +290,13 @@ These are the main things in Readahead that a plugin will see. The fields match 
 | `id` | The book's id. |
 | `title`, `author` | As in the file. |
 | `format` | The file format, such as `epub` or `pdf`. |
-| `coverPath` | Where the cover is, or `null`. |
 | `addedAt`, `lastReadAt` | When it was added and last opened. |
 | `location` | The last reading position, as a CFI. |
 | `progress` | From 0 to 1 through the book. |
 | `page`, `totalPages` | For books with fixed pages, or `null`. |
+| `read` | Marked read or unread by the reader, or `null` if never. |
+| `tags` | The reader's tags. |
+| `series`, `seriesIndex`, `publisher`, `language`, `published`, `isbn`, `description` | As in the file, or empty. |
 
 </details>
 
@@ -295,8 +348,8 @@ These are the main things in Readahead that a plugin will see. The fields match 
 
 The store only lists plugins that have been reviewed. A verified plugin is signed, so Readahead can tell that its files have not changed since the review. A new version needs a new review.
 
-Developers will also be able to import an unsigned plugin as a `.zip` through a developer mode in Readahead. It is off by default.
+Reviewing and signing are not there yet. Until then, plugins are added from a folder or a `.zip` in developer mode, which is off by default.
 
 ## Contributing
 
-Plugins are not accepted yet. The plugin system is still being built in Readahead.
+Plugins are not accepted yet. The plugin system is in Readahead's code, and not in a release so far.
