@@ -1,0 +1,32 @@
+{
+  "id": "SamplePlugin",
+  "name": "Sample plugin",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "permissions": [
+    "reader:content",
+    "reader:selection",
+    "library:read",
+    "highlights:read",
+    "highlights:write",
+    "bookmarks:read",
+    "characters:read",
+    "fs:folder"
+  ],
+  "settings": [
+    { "key": "word", "name": "Mark this word", "description": "Wherever it is in the book.", "type": "text", "default": "the" },
+    { "key": "color", "name": "Color", "type": "color", "default": "#4fb866" },
+    {
+      "key": "look",
+      "name": "How to mark it",
+      "type": "select",
+      "default": "background",
+      "options": [
+        { "value": "background", "name": "Background" },
+        { "value": "underline", "name": "Wavy line" },
+        { "value": "color", "name": "Color of the word" }
+      ]
+    },
+    { "key": "wide", "name": "Space the lines out", "type": "toggle", "default": false }
+  ]
+}

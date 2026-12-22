@@ -1,0 +1,150 @@
+// A little of everything a plugin can do. Copy what you need.
+import { toMarkdown } from './markdown.js'
+
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+export default {
+  async onload(api) {
+    const { el, settings } = api
+
+    // ---- Marking words. The text of the book comes a paragraph at a time; the app does the drawing.
+    let marks = null
+    const mark = () => {
+      marks?.remove()
+      const color = settings.get('color')
+      const looks = {
+        background: { background: color + '66' },
+        underline: { underline: 'wavy', underlineColor: color },
+        color: { color, bold: true },
+      }
+      marks = api.reader.decorate({
+        id: 'word',
+        style: looks[settings.get('look')],
+        find(text) {
+          const word = settings.get('word').trim()
+          if (!word) return []
+          const whole = new RegExp(`(?<!\\p{L})${escape(word)}(?!\\p{L})`, 'giu')
+          return [...text.matchAll(whole)].map((m) => [m.index, m.index + m[0].length])
+        },
+      })
+    }
+    mark()
+
+    // ---- CSS for the pages. This one moves the text, so the pages are counted again.
+    const space = () => api.reader.style(settings.get('wide') ? 'p { line-height: 2.2 !important }' : '')
+    space()
+
+    settings.onChange((changed) => {
+      if (changed.includes('wide')) space()
+      else mark()
+    })
+
+    // ---- Keeping something between starts.
+    const today = new Date().toDateString()
+    let kept = (await api.data.load()) ?? { day: today, pages: 0 }
+    if (kept.day !== today) kept = { ...kept, day: today, pages: 0 }
+    // The plugin runs once in every window, so another one may have saved something newer.
+    api.data.onChange((newer) => {
+      kept = newer
+      refresh()
+    })
+    api.on('page', () => {
+      kept.pages++
+      api.data.save(kept)
+      refresh()
+    })
+
+    // ---- A panel. `open` gets an empty element to fill.
+    let shown = null
+    async function refresh() {
+      const at = shown
+      if (!at) return
+      const book = await api.reader.book()
+      const position = await api.reader.position()
+      const highlights = book ? await api.highlights.list(book.id) : []
+      if (at !== shown) return // closed meanwhile
+      at.replaceChildren(
+        el('h2', {}, book ? book.title : 'No book is open'),
+        book && el('p', { class: 'ra-quiet' }, `${Math.round((position?.progress ?? 0) * 100)}% read, ${position?.chapter ?? ''}`),
+        el('p', {}, el('span', { class: 'ra-chip' }, `${kept.pages} pages today`)),
+        highlights.length
+          ? el('div', {}, highlights.map((h) => el('button', { class: 'ra-row', onclick: () => api.reader.goTo(h.cfi) }, el('span', {}, h.text))))
+          : el('p', { class: 'ra-empty' }, 'No highlights in this book'),
+        el('button', { onclick: exportNotes, disabled: !highlights.length }, 'Write them to a file'),
+      )
+    }
+    const panel = api.addPanel({
+      id: 'today',
+      name: 'Reading today',
+      icon: 'book',
+      open(element) {
+        shown = element
+        return refresh()
+      },
+      close: () => (shown = null),
+    })
+    api.on('highlights', refresh)
+    api.on('book-open', refresh)
+
+    // ---- Files, in the one folder the reader picks.
+    async function exportNotes() {
+      const book = await api.reader.book()
+      if (!book) return
+      if (!(await api.folder.path()) && !(await api.folder.choose())) return
+      const name = `${book.title.replace(/[\\/:*?"<>|]/g, ' ').trim()}.md`
+      await api.folder.write(name, toMarkdown(book, await api.highlights.list(book.id)))
+      api.notice(`Wrote ${name}`)
+    }
+
+    // ---- Commands, for the list that Ctrl+P opens.
+    api.addCommand({ id: 'show', name: 'Show reading today', hotkey: 'Ctrl+Shift+Y', run: () => panel.show() })
+    api.addCommand({ id: 'export', name: 'Write highlights to a file', icon: 'download', where: 'book', run: exportNotes })
+    api.addCommand({
+      id: 'count',
+      name: 'Count my books',
+      icon: 'grid',
+      run: async () => api.notice(`You have ${(await api.library.books()).length} books`),
+    })
+
+    // ---- A button over selected text.
+    api.addSelectionAction({
+      id: 'later',
+      name: 'Look up later',
+      icon: 'bookmark',
+      async run(selection) {
+        await api.highlights.save(selection.bookId, { ...selection, color: 'blue', note: 'Look up later' })
+        api.notice('Highlighted, with a note')
+      },
+    })
+
+    // ---- A line in a book's menu (the ⋯ button or a right click in the library), and a dialog that `open` fills.
+    api.addBookAction({
+      id: 'goal',
+      name: 'Set a goal…',
+      icon: 'check',
+      run(book) {
+        const goal = el('input', { type: 'number', min: 1, max: 1000, value: kept.goals?.[book.id] ?? 20 })
+        api.openDialog({
+          title: book.title,
+          width: 380,
+          open(element, close) {
+            const save = () => {
+              kept.goals = { ...kept.goals, [book.id]: goal.valueAsNumber }
+              api.data.save(kept)
+              api.notice(`${goal.value} pages a day`)
+              close()
+            }
+            element.append(
+              el('label', {}, 'Pages a day ', goal),
+              el('div', { class: 'ra-buttons' }, el('button', { onclick: close }, 'Cancel'), el('button', { class: 'ra-main', onclick: save }, 'Save')),
+            )
+          },
+        })
+      },
+    })
+  },
+
+  onunload() {
+    // Everything added above goes by itself. This is for what only the plugin knows of.
+  },
+}
