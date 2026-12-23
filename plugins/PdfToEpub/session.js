@@ -98,7 +98,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
     },
   }
   const listeners = new Set(onChange ? [onChange] : [])
-  /** `listener` is told 'look', 'ready', 'scan', 'part', 'small', 'page' or 'blocks'. Gives back what ends it. */
+  /** `listener` is told 'look', 'ready', 'scan', 'part', 'small', 'page', 'blocks' or 'job' (making.js). Gives back what ends it. */
   session.listen = (listener) => {
     listeners.add(listener)
     return () => listeners.delete(listener)
@@ -106,6 +106,8 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   const changed = (what) => {
     if (!closed) for (const listener of [...listeners]) listener(what)
   }
+
+  session.tell = changed
 
   // ---- How a page is read
 
@@ -210,6 +212,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
     }
     level()
     if (!session.about.language) session.about.language = languageOf(doc.words) ?? ''
+    isReady = true
     changed('ready')
     work()
   }
@@ -229,6 +232,8 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   let working = false
   /** Those who wait for all scans (`allRead`). */
   const ends = new Set()
+  /** All pages have been looked at, and what is a scan is known. */
+  let isReady = false
   let tries = 0
   /** How long the last pages took, in milliseconds. */
   const paces = []
@@ -244,12 +249,12 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   }
   session.first = (p) => (first = p)
   /**
-   * Waits until all scans are read. Gives back 'read', 'stopped' (by `signal`), 'closed' (another PDF was opened), or
+   * Waits until all pages are looked at and all scans are read, those too unless `asPictures`. Gives back 'read', 'stopped' (by `signal`), 'closed' (another PDF was opened), or
    * 'error' if they cannot be read.
    */
-  session.allRead = (signal) =>
+  session.allRead = (signal, asPictures) =>
     new Promise((done) => {
-      if (session.paused) session.pause(false)
+      if (session.paused && !asPictures) session.pause(false)
       const end = (how) => {
         stop()
         ends.delete(end)
@@ -258,8 +263,9 @@ export async function openSession(api, store, book, { t, password, onChange }) {
       }
       const aborted = () => end('stopped')
       const look = () => {
-        if (session.error) end('error')
-        else if (!session.scansLeft()) end('read')
+        if (!isReady) return
+        if (asPictures || (!session.error && !session.scansLeft())) end('read')
+        else if (session.error) end('error')
       }
       const stop = session.listen(look)
       ends.add(end)
@@ -602,7 +608,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
           ...(scan && { scan: { ...scan, runs: scan.runs.map((r) => ({ ...small(r), size: near(r.size), sure: near(r.sure) })), pictures: scan.pictures.map(small), rules: scan.rules.map(small) } }),
           ...(touched && { touched, blocks: list }),
         })),
-      }, session.scans())
+      }, { scans: session.scans(), toMake: session.toMake })
       if (isKept || session.tooLarge) return
     } catch (e) {
       console.warn('What was done so far could not be kept:', e)
@@ -614,6 +620,12 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   session.save = () => {
     dirty = true
     return save()
+  }
+  /** The book is to be made as soon as it can be, also if the app is closed before. */
+  session.toMake = false
+  session.keepMaking = (toMake) => {
+    session.toMake = toMake
+    return session.save()
   }
   session.hadWork = !!kept
   session.close = async () => {

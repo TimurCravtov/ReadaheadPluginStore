@@ -1,8 +1,10 @@
 // PDF to EPUB: a page where a PDF from the library is read, looked over, and made into a book of flowing text. What reads
 // it is in read/ (text, columns, tables) and ocr/ (scans), what writes the book in book/, and the screens in view/.
 import { LOOK } from './look.js'
+import { startMaking } from './making.js'
 import { storeOf } from './store.js'
 import { openingOf } from './view/opening.js'
+import { soFar } from './view/progress.js'
 import { wordsIn } from './words.js'
 
 export default {
@@ -35,7 +37,8 @@ export default {
       if (mine === turn && element) view = openShelf(api, t, store, element, { books, session, onPick: work })
     }
 
-    async function sessionFor(book, isWanted, opening) {
+    /** `isQuiet`: the reader has not asked for it now, and is not asked for a password. */
+    async function sessionFor(book, isWanted, { opening, isQuiet } = {}) {
       if (session?.book.id === book.id) return session
       const { openSession } = await import('./session.js')
       const { askPassword } = await import('./view/finish.js')
@@ -46,6 +49,7 @@ export default {
       const made = await openSession(api, store, book, {
         t,
         async password(wrong) {
+          if (isQuiet) return null
           opening?.hold(true)
           return askPassword(api, t, wrong).finally(() => opening?.hold(false))
         },
@@ -53,7 +57,7 @@ export default {
           if (what !== 'scan' || session !== made) return
           const now = session.scansLeft()
           // Nobody is watching: say when it is done.
-          if (left && !now && !element && !session.making) api.notice(t.allRead(book.title))
+          if (left && !now && !element && !session.job) api.notice(t.allRead(book.title))
           left = now
         },
       })
@@ -62,10 +66,15 @@ export default {
         return null
       }
       session = made
+      if (store.toMake().includes(book.id)) startMaking(api, t, made)
+      made.listen((what) => {
+        drawWidget()
+        if (what === 'job' || what === 'scan') goOn()
+      })
       return made
     }
 
-    async function work(book) {
+    async function work(book, isMaking) {
       const mine = ++turn
       const isWanted = () => mine === turn && !!element
       clear()
@@ -74,7 +83,7 @@ export default {
       view = opening
       let ready
       try {
-        ready = await sessionFor(book, isWanted, opening)
+        ready = await sessionFor(book, isWanted, { opening })
       } catch (e) {
         if (!isWanted()) return
         const isLocked = e?.name === 'PasswordException'
@@ -87,10 +96,12 @@ export default {
       const [{ openDesk }, { openFinish }] = await Promise.all([import('./view/desk.js'), import('./view/finish.js'), opening?.follow(ready)])
       if (!isWanted()) return
       clear()
+      const finish = () => openFinish(api, t, ready, { onOpen: (id) => api.library.open(id) })
       view = openDesk(api, t, ready, element, {
         onBack: shelf,
-        onMake: () => openFinish(api, t, ready, { onOpen: (id) => api.library.open(id) }),
+        onMake: finish,
       })
+      if (isMaking && ready.job) finish()
     }
 
     const page = api.addPage({
@@ -101,7 +112,7 @@ export default {
       async open(place, given) {
         element = place
         const book = given?.id ? await api.library.book(given.id).catch(() => null) : session?.book
-        if (book) await work(book)
+        if (book) await work(book, given?.isMaking)
         else await shelf()
       },
       close() {
@@ -109,9 +120,62 @@ export default {
         clear()
         element = null
         session?.save()
+        goOn()
       },
     })
     api.addBookAction({ id: 'convert', name: t.convert, icon: 'swap', formats: ['pdf'], run: (book) => page.show({ id: book.id }) })
     api.settings.onChange(() => session?.settle())
+
+    // ---- In the library: the book that is being made
+    // A window of one book has no library, and must not make the same book again.
+    const widget =
+      app.window === 'library' &&
+      api.addWidget({
+        id: 'making',
+        name: t.name,
+        icon: 'swap',
+        render() {
+          const { job, book, about } = session ?? {}
+          if (!job) return null
+          const { line, part } = job.state === 'waiting' ? soFar(t, app, session) : job
+          return { book: book.id, label: t.making, title: about.title, text: line, progress: part, open: () => page.show({ id: book.id, isMaking: true }) }
+        },
+      })
+    let isDrawn = false
+    let timer = 0
+    function drawWidget() {
+      // It is there at once, goes at once, and moves once a second.
+      if (!widget || (!session?.job && !isDrawn)) return
+      const draw = () => {
+        timer = 0
+        isDrawn = !!session?.job
+        widget.refresh()
+      }
+      if (isDrawn !== !!session?.job) {
+        clearTimeout(timer)
+        draw()
+      } else timer ||= setTimeout(draw, 1000)
+    }
+
+    /** Go on with a book that was being made when the app was closed, or another PDF was opened. */
+    let isGoing = false
+    async function goOn() {
+      // Not while the reader is at work, or something else is being read.
+      if (app.window !== 'library' || isGoing || element || session?.job || session?.scansLeft()) return
+      const [id] = store.toMake()
+      if (!id) return
+      isGoing = true
+      const mine = turn
+      try {
+        await sessionFor(await api.library.book(id), () => mine === turn, { isQuiet: true })
+        drawWidget()
+      } catch (e) {
+        console.warn('A book could not be gone on with:', e)
+        await store.forgetMaking(id)
+      } finally {
+        isGoing = false
+      }
+    }
+    goOn()
   },
 }

@@ -4,7 +4,7 @@ import { icon } from '../icons.js'
 import { LANGUAGES } from '../ocr/languages.js'
 import { shareIn } from '../read/box.js'
 import { withBlock } from '../session.js'
-import { scansSoFar } from './progress.js'
+import { soFar } from './progress.js'
 import { sheetOf } from './sheet.js'
 import { stepIcons, stripOf } from './strip.js'
 import { textPane } from './text.js'
@@ -178,12 +178,9 @@ export function openDesk(api, t, session, element, { onBack, onMake }) {
     const failed = session.pages.filter((q) => q.state === 'failed').length
     let line = t.count(total)
     let part = null
-    if (session.looked < 1) [line, part] = [t.lookingAt(Math.min(total, Math.round(session.looked * total) + 1), total), session.looked]
-    else if (session.error) line = t.notRead
-    else if (left) {
-      const soFar = scansSoFar(t, app, session)
-      ;[line, part] = [soFar.line, soFar.part]
-    } else if (failed) line = `${line} · ${t.someFailed(failed)}`
+    if (session.error) line = t.notRead
+    else if (session.looked < 1 || left) ({ line, part } = soFar(t, app, session))
+    else if (failed) line = `${line} · ${t.someFailed(failed)}`
     status.replaceChildren(...[el('span', {}, line), part !== null && el('i', { class: 'bar-of', style: { '--part': '' } }, el('b', { style: { width: `${(part * 100).toFixed(1)}%` } }))].filter(Boolean))
     const canPause = session.looked >= 1 && (left || session.error)
     pause.hidden = !canPause

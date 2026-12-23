@@ -48,16 +48,26 @@ export async function storeOf(api) {
         return null
       }
     },
-    /** `scans`: how many of its pages are scans, and how many are read. Gives back whether there was room for it. */
-    async keepBook(id, work, scans) {
+    /**
+     * `scans`: how many of its pages are scans, and how many are read. `toMake`: its book is being made. Gives back
+     * whether there was room for it.
+     */
+    async keepBook(id, work, { scans, toMake }) {
       const packed = await pack(work)
-      all.books[id] = { at: Date.now(), scans, work: packed }
+      all.books[id] = { at: Date.now(), scans, toMake, work: packed }
       await save(id)
       return !!all.books[id]
     },
     async dropBook(id) {
       if (!all.books[id]) return
       delete all.books[id]
+      await api.data.save(all)
+    },
+    /** The ids of the books that are still to be made, the one that waits longest first. */
+    toMake: () => Object.entries(all.books).filter(([, b]) => b.toMake).sort((a, b) => a[1].at - b[1].at).map(([id]) => id),
+    async forgetMaking(id) {
+      if (!all.books[id]?.toMake) return
+      all.books[id].toMake = false
       await api.data.save(all)
     },
     /** Of a book that is begun: { at, scans: { all, read } }, or null. */

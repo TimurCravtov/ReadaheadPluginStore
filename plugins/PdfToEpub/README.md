@@ -8,7 +8,7 @@ Choose Convert to EPUB in the ⋯ menu of a PDF, or open the PDF to EPUB page an
 
 **Text.** A page that has text is never guessed at: its words are taken as they are. Lines become paragraphs again, words split at the end of a line are joined, and columns are read one after the other. It finds headings, lists, quotations, footnotes, captions, tables, formulas and links, and leaves out the headers and page numbers. The contents come from the PDF, or from its headings.
 
-**Scans.** Only a page that is a picture is read with text recognition, in 11 languages: English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Romanian, Russian and Ukrainian. It finds the language itself, straightens the page, and keeps the pictures on it. This takes a few seconds for each page on a computer and longer on a phone. You can press Make the EPUB at once and read something else meanwhile: the book is made when all pages are read. What is done is kept if you close the app.
+**Scans.** Only a page that is a picture is read with text recognition, in 11 languages: English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Romanian, Russian and Ukrainian. It finds the language itself, straightens the page, and keeps the pictures on it. This takes a few seconds for each page on a computer and longer on a phone. You can press Make the EPUB at once and read something else meanwhile: the book is made when all pages are read, and the top of your library shows how far it is. If you close the app, it goes on when you open it again.
 
 **Pictures.** Press Cut out and draw a box around any part of a page. Move its edges, trim it, and add it to that page or to another one, use it as the cover, or have the words in it read.
 
