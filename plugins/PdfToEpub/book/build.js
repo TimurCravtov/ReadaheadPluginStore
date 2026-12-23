@@ -100,7 +100,13 @@ export async function buildBook(pdf, { pages, holds, doc, outline = [], about, p
   const order = new Map(blocks.map((b, i) => [b, i]))
   const firstOn = new Map()
   for (const b of blocks) if (!firstOn.has(b.page)) firstOn.set(b.page, b)
-  const placeIn = (to) => order.get(to) ?? order.get(firstOn.get(to.page)) ?? order.size
+  const last = Math.max(...pages.map((p) => p.number), 0)
+  // A page without anything on it is not in the book: the next one is.
+  const placeIn = (to) => {
+    if (order.has(to)) return order.get(to)
+    for (let n = to.page; n <= last; n++) if (firstOn.has(n)) return order.get(firstOn.get(n))
+    return order.size
+  }
   entries.sort((a, b) => placeIn(a.to) - placeIn(b.to))
 
   const wanted = new Map()
@@ -127,7 +133,6 @@ export async function buildBook(pdf, { pages, holds, doc, outline = [], about, p
       if (b.starts) fileOfPage.set(b.page, c.name)
       for (const s of b.spans ?? []) if (s.page) fileOfPage.set(s.page, c.name)
     }
-  const last = Math.max(...pages.map((p) => p.number), 0)
   const place = (to) => {
     const block = to.type ? to : wanted.get(to)
     if (block && fileOfBlock.has(block)) return `${fileOfBlock.get(block)}#b${block.id}`

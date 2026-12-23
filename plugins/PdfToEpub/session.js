@@ -29,7 +29,10 @@ async function outlineOf(pdf) {
     }
   }
   await walk((await pdf.file.getOutline().catch(() => null)) ?? [], 1)
-  return out.filter((o) => o.page)
+  const list = out.filter((o) => o.page)
+  // Scanners write one that only counts the pages, such as 'scan0001', 'scan0002': those are not chapters.
+  const names = new Set(list.map((o) => o.title.replace(/\d+/g, '')))
+  return list.length > 5 && list.length > pdf.pages * 0.7 && names.size < 3 ? [] : list
 }
 
 /** `block` in the place it has on its page: after what is above it in the same column. */
