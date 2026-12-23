@@ -31,6 +31,14 @@ export interface Api {
   /** The address of one of the plugin's own files, for a picture, a sound or a font. */
   asset(path: string): string
 
+  /**
+   * Run one of the plugin's own files on a thread of its own, for work that takes long: what a plugin does in its page, the
+   * whole app waits for on a phone. Gives back the Worker, once the file has run. It has no page and no `api`: send it what
+   * it needs with `postMessage`. The path has to be written in the call. At most 4 at a time; `terminate()` ends one. It
+   * fails where threads do not work, so be ready to do the work in the page.
+   */
+  thread(path: string): Promise<Worker>
+
   // ---- Places in the app
 
   /** A command, in the list that Ctrl+P opens and in the settings over a book. */

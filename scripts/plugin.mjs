@@ -108,6 +108,7 @@ async function checkCode(files) {
   const errors = []
   const loads = new Map()
   const modules = new Map()
+  const threads = new Set()
   const context = vm.createContext({}, { codeGeneration: { strings: false, wasm: false } })
   const load = (path) => {
     if (modules.has(path)) return modules.get(path)
@@ -130,10 +131,16 @@ async function checkCode(files) {
     })
     loads.set(path, names)
     names.forEach(load)
+    // `api.thread('work.js')`: from the plugin's folder, as api.asset is.
+    for (const [, , file] of code.matchAll(/\.thread\s*\(\s*(['"])([^'"\n]+)\1\s*\)/g)) {
+      if (!files.has(file)) throw { file: path, text: `starts “${file}” on a thread, which is not there` }
+      threads.add(file)
+    }
     return module
   }
   try {
     load('main.js')
+    for (const file of threads) load(file)
     // Something has to ask for the default export for its absence to show.
     const app = new vm.SourceTextModule(`import plugin from './main.js'`, { identifier: 'the app', context })
     await app.link((name, from) => modules.get(from === app ? 'main.js' : posix.normalize(posix.join(posix.dirname(from.identifier), name))))

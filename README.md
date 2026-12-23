@@ -182,6 +182,7 @@ In the web version:
 - To have the keyboard in a field when a panel, page or dialog opens, give the field `autofocus`. `focus()` works once the frame has the keyboard, which is a moment later.
 - It runs once in every window, and a book can have a window of its own. Listen to `api.items.onChange` and `api.data.onChange`, so one window does not undo what another saved, and do what needs doing only once when `api.app.window` is `'library'`.
 - Timers may be slowed to about once a second while none of the plugin is on screen.
+- Work that takes longer than a moment belongs on a thread of its own: `const worker = await api.thread('work.js')` runs one of your files there. On a phone the whole app waits for what a plugin does in its page. The thread is as shut in as the page, and has no `api`: use `postMessage`. It can fail to start on some systems, so have a way to do without.
 - A plugin that gets stuck, or tries to leave its page, is stopped.
 
 ## Plugin README
