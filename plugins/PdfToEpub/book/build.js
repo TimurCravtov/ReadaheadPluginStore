@@ -73,10 +73,15 @@ export async function buildBook(pdf, { pages, holds, doc, outline = [], about, p
   }
 
   // ---- What the contents and the links lead to
-  /** The block at a height on a page, or the first one after it. */
-  const blockAt = ({ page, y }) => {
-    const there = blocks.filter((b) => b.page === page && !b.from && b.y1 !== undefined)
-    return y ? there.filter((b) => b.y1 > y - 2).sort((a, b) => a.y0 - b.y0)[0] : null
+  /** What a link means: it leads a little above the first line of it, and in a page of columns to the left of it. */
+  const blockAt = ({ page, y, x }) => {
+    if (!y) return null
+    const there = blocks.filter((b) => b.page === page && !b.from && b.y1 !== undefined).sort((a, b) => a.y0 - b.y0)
+    const beside = x === undefined ? [] : there.filter((b) => b.x1 > x + 5 && b.x0 < x + doc.body * 6)
+    const list = beside.length ? beside : there
+    const line = doc.body
+    // In the middle of a long paragraph, or else the next one.
+    return list.find((b) => y > b.y0 + line * 0.5 && y < b.y1 - line * 1.4) ?? list.find((b) => b.y0 > y - line * 0.5) ?? list.findLast((b) => b.y1 > y - 2)
   }
   const entries = []
   const headings = blocks.filter((b) => b.type === 'heading')

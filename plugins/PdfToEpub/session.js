@@ -24,7 +24,7 @@ async function outlineOf(pdf) {
       if (out.length > 3000) return
       const title = String(n.title ?? '').replace(/\s+/g, ' ').trim()
       const to = n.dest ? await placeOf(pdf, n.dest) : null
-      if (title) out.push({ title, level, page: to?.page, y: to?.y })
+      if (title) out.push({ title, level, page: to?.page, y: to?.y, x: to?.x })
       if (n.items?.length) await walk(n.items, level + 1)
     }
   }
@@ -502,6 +502,9 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   }
 
   let made = 0
+  /** The language of the book, as far as it is known. */
+  session.spoken = () => session.about.language || languageOf(doc.words) || LANGUAGES[language]?.[1] || api.app.language
+
   session.newId = (p) => `${p.number}-x${Date.now().toString(36)}${made++}`
 
   /**
@@ -525,7 +528,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
       session.blocks(p)
       await breathe()
     }
-    const { title, author, language: spoken, cover } = session.about
+    const { title, author, cover } = session.about
     const used = pages.filter((p) => p.raw && howOf(p) !== 'skip')
     // A scan that is not read yet is in the book as it looks, and not left out.
     const listOf = (p) => copyOf(isUnread(p) ? [wholePage(p), ...blocks(p)] : (p.blocks ?? []))
@@ -537,7 +540,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
       about: {
         title: title.trim() || book.title,
         author,
-        language: spoken || languageOf(doc.words) || api.app.language,
+        language: session.spoken(),
         cover: cover ?? (api.settings.get('cover') ? 1 : 0),
         quality: api.settings.get('pictures'),
         source: book.title,

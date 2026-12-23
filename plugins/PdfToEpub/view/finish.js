@@ -23,10 +23,10 @@ export function openFinish(api, t, session, { onOpen }) {
     open(element, close) {
       const title = el('input', { value: about.title || session.book.title })
       const author = el('input', { value: about.author ?? '' })
-      const own = String(about.language || '').toLowerCase().split('-')[0]
-      const codes = [...new Set([...(own ? [own] : []), ...LANGUAGES])].map((c) => [c, nameOf(c)]).sort((a, b) => a[1].localeCompare(b[1]))
+      const own = String(session.spoken()).toLowerCase().split('-')[0]
+      const codes = [...new Set([own, ...LANGUAGES])].map((c) => [c, nameOf(c)]).sort((a, b) => a[1].localeCompare(b[1]))
       const language = el('select', {}, codes.map(([c, name]) => el('option', { value: c }, name)))
-      language.value = own || 'en'
+      language.value = own
       const isPart = !!about.cover?.page
       const cover = el('select', {}, el('option', { value: 'first' }, t.coverFirst), isPart ? el('option', { value: 'part' }, t.coverPart(about.cover.page)) : null, el('option', { value: 'none' }, t.coverNone))
       cover.value = isPart ? 'part' : (about.cover ?? (settings.get('cover') ? 1 : 0)) ? 'first' : 'none'

@@ -254,7 +254,7 @@ const isUpright = (points) => points.every(([x, y], i) => !i || Math.abs(x - poi
 
 // ---- Links
 
-/** Where in the book a link leads: { page, y (in points from the top) }, or null. */
+/** Where in the book a link leads: { page, y, x } in points from the top and the left, or null. `x` may not be known. */
 export async function placeOf(pdf, dest) {
   try {
     const place = typeof dest === 'string' ? await pdf.file.getDestination(dest) : dest
@@ -264,7 +264,9 @@ export async function placeOf(pdf, dest) {
     const top = kind === 'XYZ' ? place[3] : kind === 'FitH' || kind === 'FitBH' ? place[2] : null
     if (top == null) return { page: index + 1, y: 0 }
     const view = await pdf.view(index + 1)
-    return { page: index + 1, y: view.convertToViewportPoint(0, top)[1] }
+    const left = kind === 'XYZ' ? place[2] : null
+    const [x, y] = view.convertToViewportPoint(left ?? 0, top)
+    return { page: index + 1, y, ...(left && { x }) }
   } catch {
     // It leads nowhere, which happens.
     return null
