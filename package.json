@@ -1,6 +1,7 @@
 {
   "name": "readahead-plugin-store",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "engines": { "node": ">=22.18" },
   "scripts": {
