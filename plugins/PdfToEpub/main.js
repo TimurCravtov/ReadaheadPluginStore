@@ -111,7 +111,8 @@ export default {
       where: 'library',
       async open(place, given) {
         element = place
-        const book = given?.id ? await api.library.book(given.id).catch(() => null) : session?.book
+        // By its own name it opens at the start, where what is being worked on comes first.
+        const book = given?.id ? await api.library.book(given.id).catch(() => null) : null
         if (book) await work(book, given?.isMaking)
         else await shelf()
       },

@@ -178,13 +178,14 @@ export const LOOK = `
     .desk[data-tab='pages'] .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); align-content: start; border: none; }
     .desk[data-tab='page'] .side.sheet, .desk[data-tab='text'] .side.text { display: flex; }
     .side.text { border: none; }
-    .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
-    .top .about { flex: 1 1 0; }
-    .top select, .top .ghost:not(.all) { grid-row: 2; }
-    .top select { grid-column: 1 / 3; margin-left: 0.4rem; }
-    .top .ghost:not(.all) { grid-column: 3; }
-    .top .ra-main { grid-column: 3; grid-row: 1; }
-    .top .all span, .status .bar-of { display: none; }
+    /* Two rows: the way back and the book to make, then which PDF it is and its language. */
+    .top { flex-wrap: wrap; row-gap: 0.2rem; }
+    .top::after { content: ''; order: 1; flex-basis: 100%; }
+    .top .ra-main { margin-left: auto; }
+    .top .about, .top select, .top .ghost:not(.all) { order: 2; }
+    .top .about { flex: 1 1 0; padding-left: 0.6rem; }
+    .top select { max-width: 42%; }
+    .status .bar-of { display: none; }
     .ra-page.start { padding: 0.4rem 1rem 2.5rem; }
     .find { flex: 1 1 100%; }
     .start .over p { flex-basis: 100%; }
