@@ -150,6 +150,8 @@ export interface Api {
   library: {
     books(): Promise<Book[]>
     book(id: string): Promise<Book>
+    /** The picture on its cover, or null if it has none. Show it with URL.createObjectURL. */
+    cover(id: string): Promise<Blob | null>
     /** Open it where it was left, or at a place in it. */
     open(id: string, cfi?: string): Promise<void>
     /** The book's file, as it is. [library:files] */
