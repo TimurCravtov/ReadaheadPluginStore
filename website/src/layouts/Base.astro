@@ -10,7 +10,7 @@ interface Props {
   /** The picture shown when the address is shared. */
   picture?: string
 }
-const { title, description, path = '', picture = `${READAHEAD}og.jpg` } = Astro.props
+const { title, description, path = '', picture = `${ORIGIN}og.jpg` } = Astro.props
 ---
 <!doctype html>
 <html lang="en">
@@ -28,6 +28,7 @@ const { title, description, path = '', picture = `${READAHEAD}og.jpg` } = Astro.
   <meta property="og:description" content={description}>
   <meta property="og:url" content={`${ORIGIN}${path}`}>
   <meta property="og:image" content={picture}>
+  <meta property="og:image:alt" content={title}>
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href={`${BASE}logo.svg`}>
 </head>
