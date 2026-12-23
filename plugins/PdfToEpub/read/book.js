@@ -9,7 +9,9 @@ import { joined, textOf, tidy } from './spans.js'
 const NUMBER = /^[\s([–—-]*(\d{1,4}|[ivxlcdm]{1,7})[\s)\]–—-]*$/i
 
 /** Without the numbers, which differ from page to page, and with what a scan may misread taken lightly. */
-const keyOf = (text) => text.toLowerCase().replace(/[\d\s.,|·•–—-]+/g, '')
+const keyOf = (text) => [...text.toLowerCase().replace(/[\d\s.,|·•–—-]+/g, '')].map((c) => TWINS[c] ?? c).join('')
+/** Letters that look the same: on a page in Russian, a title in English is read as Russian letters. */
+const TWINS = { а: 'a', в: 'b', е: 'e', ё: 'e', к: 'k', м: 'm', н: 'h', о: 'o', р: 'p', с: 'c', т: 't', у: 'y', х: 'x', і: 'i', ѕ: 's', ј: 'j' }
 
 function alike(a, b) {
   if (a === b) return true
@@ -160,7 +162,7 @@ export function levelled(blocks, outline = []) {
     const given = known.has(style) ? median(known.get(style)) : 0
     const before = levels.size && styles[levels.size - 1]
     // Nearly the same size is the same level.
-    const same = before && Math.abs(before.parts[0] - parts[0]) < 0.8 && before.parts[1] === parts[1] && before.parts[2] === parts[2]
+    const same = before && Math.abs(before.parts[0] - parts[0]) < (parts[4] ? Math.max(0.8, parts[0] * 0.08) : 0.8) && before.parts[1] === parts[1] && before.parts[2] === parts[2]
     last = given || (same ? last : Math.min(6, last + 1))
     levels.set(style, Math.max(1, last))
   }

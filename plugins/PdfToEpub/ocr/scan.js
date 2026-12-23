@@ -167,7 +167,9 @@ export async function readScan(pdf, number, { read, height, turn = 0, tilt = 0, 
       const text = words.map((w) => w.text).join(' ')
       const sure = words.reduce((sum, w) => sum + w.sure * w.text.length, 0) / Math.max(1, text.length)
       // Dirt reads as dashes and dots.
-      if (words.length && !(NONE.test(text) && (text.length < 3 || sure < 0.8)) && sure > (text.length < 6 ? 0.85 : 0.5)) {
+      // Few letters are easily seen in it, too, but not as many as there are marks, all as high as letters are.
+      const isWord = /[\p{L}\p{N}]{2}/u.test(text) && letters.filter((m) => heightOf(m) > line.small * 0.8 && heightOf(m) < line.small * 2.2).length > 2
+      if (words.length && !(NONE.test(text) && (text.length < 3 || sure < 0.8)) && sure > (text.length > 5 ? 0.5 : isWord ? 0.6 : 0.85)) {
         // A small letter is a little under half as high as the type is said to be.
         const size = pt(line.small) / 0.46
         written.push({ size, bold: line.thick > usual * 1.35, y: ptY(line.base), words: words.map((w) => ({ ...w, x0: ptX(w.x0), x1: ptX(w.x1) })) })
@@ -188,7 +190,8 @@ function runsOf(lines) {
     return words
       .filter((w) => !/^[|_]+$/.test(w.text))
       .map((w) => ({
-        text: w.text,
+        // A thin 1, as in "Figure 1."
+        text: w.text.replace(/^\|(?=[.:]$)/, '1'),
         x0: w.x0,
         x1: w.x1,
         y: w.raised ? y - size * 0.35 : y,

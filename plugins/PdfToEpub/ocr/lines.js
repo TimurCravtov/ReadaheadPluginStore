@@ -61,15 +61,20 @@ function dottedTiles(marks, size, letter) {
  * { letter, lines: [{ x0, y0, x1, y1, marks }], pictures }: a line is one piece of text from left to right, so two columns
  * have lines of their own.
  */
-export function linesOf(marks, grey, rules = []) {
+export function linesOf(found, grey, rules = []) {
   const { width, height } = grey
   const page = { x0: 0, y0: 0, x1: width, y1: height }
-  const letter = letterHeight(marks)
+  const letter = letterHeight(found)
+  // The finest dust is smaller than any dot of this type.
+  const marks = found.filter((m) => m.ink > letter * letter * 0.013)
   if (!letter) return { letter: 0, lines: [], pictures: picturesOf(marks, photoTiles(grey, 40), [], 20, page) }
 
   const tile = Math.round(letter * 2.2)
   const texty = (m) => heightOf(m) >= letter * 0.6 && heightOf(m) <= letter * 3.4 && widthOf(m) <= letter * 9 && widthOf(m) > letter * 0.12
-  const pictures = picturesOf(marks, [...photoTiles(grey, tile), ...dottedTiles(marks, tile, letter)], marks.filter(texty), letter, page)
+  const huge = titleMarks(marks, letter)
+  const drawn = huge.size ? marks.filter((m) => !huge.has(m)) : marks
+  const tiles = [...photoTiles(grey, tile), ...dottedTiles(found, tile, letter)].filter((t) => ![...huge].some((m) => shareIn(t, m) > 0.3))
+  const pictures = picturesOf(drawn, tiles, marks.filter(texty), letter, page)
   const free = marks.filter((m) => !pictures.some((p) => shareIn(m, p) > 0.5))
   // Nothing goes on past the line between two cells of a table.
   const walls = rules.filter((r) => heightOf(r) > widthOf(r))
@@ -77,7 +82,7 @@ export function linesOf(marks, grey, rules = []) {
   // Letters side by side are a line. Those as high as two lines are left for later: they would tie the lines together.
   const rows = rowsOf(free.filter((m) => texty(m) && heightOf(m) <= letter * 2.4), letter, walls)
   // The letters of a title can be much larger: they are looked at again, by their own size, and its small ones with them.
-  const isLarge = (l) => l.marks.length <= 25 && (l.small >= letter * 1.45 || (l.marks.length < 4 && median(l.marks.map(heightOf)) > letter * 1.75))
+  const isLarge = (l) => l.marks.length <= 25 && (l.small >= letter * 1.45 || median(l.marks.map(heightOf)) > letter * 1.75)
   const lines = rows.filter((l) => !isLarge(l))
   const used = new Set(lines.flatMap((l) => l.marks))
   const large = free.filter((m) => !used.has(m) && heightOf(m) > letter * 1.2 && heightOf(m) < letter * 9 && widthOf(m) < heightOf(m) * 2 && m.ink < widthOf(m) * heightOf(m) * 0.8)
@@ -113,7 +118,13 @@ export function linesOf(marks, grey, rules = []) {
     }
     if (best) best.marks.push(m)
   }
-  for (const l of lines) Object.assign(l, around(l.marks))
+  for (const l of lines) {
+    // No line starts with a dot: a small one there is dirt, and would be read as a dash.
+    const start = Math.min(...l.marks.filter((m) => heightOf(m) > letter * 0.5).map((m) => m.x0))
+    const clean = l.marks.filter((m) => m.x1 > start || m.ink > letter * letter * 0.045)
+    if (clean.length) l.marks = clean
+    Object.assign(l, around(l.marks))
+  }
 
   // A few specks in a row are not text.
   const whole = mended(
@@ -126,6 +137,22 @@ export function linesOf(marks, grey, rules = []) {
     l.bullet = bulletOf(l)
   }
   return { letter, lines: raisedAlone(whole, letter).sort((a, b) => a.y0 - b.y0), pictures }
+}
+
+/** The letters of a very large title, which are as high as a small drawing: a row of them that stand on one line. */
+function titleMarks(marks, letter) {
+  const tall = marks.filter((m) => heightOf(m) > letter * 2.6 && heightOf(m) < letter * 9 && widthOf(m) < heightOf(m) * 1.8 && m.ink < widthOf(m) * heightOf(m) * 0.8)
+  const letters = new Set()
+  if (tall.length < 4) return letters
+  for (const row of rowsOf(tall, median(tall.map(heightOf)) * 0.75, [])) {
+    const high = median(row.marks.map(heightOf))
+    const standing = row.marks.filter((m) => Math.abs(m.y1 - row.base) < high * 0.07)
+    if (row.marks.length < 4 || standing.length < row.marks.length * 0.75 || widthOf(row) < high * 3) continue
+    // The parts of a drawing have others in between them; a title has nothing but its letters.
+    const others = marks.filter((m) => heightOf(m) > letter * 0.3 && !row.marks.includes(m) && shareIn(m, row) > 0.5)
+    if (others.length <= row.marks.length * 0.5) for (const m of [...row.marks, ...others]) letters.add(m)
+  }
+  return letters
 }
 
 const isBetween = (wall, a, b) => wall.x0 >= a.x1 - 3 && wall.x1 <= b.x0 + 3 && overlapY(wall, b) > heightOf(b) * 0.5
@@ -222,7 +249,14 @@ function raisedIn(line, letter) {
     if (m.x0 - before < letter * 0.55 || before === -Infinity) groups.push([m])
   }
   // More than a few of them is another kind of line than was thought.
-  return groups.length > 4 || groups.some((g) => g.length > 3) ? [] : groups
+  if (groups.length > 4 || groups.some((g) => g.length > 3)) return []
+  // Inside a word it is the bowl of a P whose stem stands apart. A number has a space behind it, unless it starts the line.
+  const tall = line.marks.filter((m) => heightOf(m) > line.small * 0.8)
+  return groups.filter((g) => {
+    const box = around(g)
+    const others = tall.filter((m) => !g.includes(m))
+    return !others.some((m) => m.x0 < box.x0) || !others.some((m) => m.x0 >= box.x0 && m.x0 - box.x1 < letter * 0.4)
+  })
 }
 
 /** A raised number may have become a line of its own, in the space between two letters. */

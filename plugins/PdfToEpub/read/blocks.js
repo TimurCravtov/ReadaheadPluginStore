@@ -96,6 +96,9 @@ function paragraphsOf(lines, doc) {
   const { body } = doc
   const pitch = usualPitch(lines.filter((l) => Math.abs(l.size / body - 1) < 0.2))
   const whole = heaviest(lines.map((l) => [Math.round(l.x0), widthOf(l)]))
+  // Where the text starts, on a page with so many lists or poems that most lines start further in.
+  const total = lines.reduce((sum, l) => sum + widthOf(l), 0)
+  const margin = Math.min(whole, ...lines.filter((l) => lines.reduce((sum, o) => sum + (Math.abs(o.x0 - l.x0) < 2 ? widthOf(o) : 0), 0) > total * 0.2).map((l) => l.x0))
   // A line may stick out a little; most of them do not.
   const ends = lines.map((l) => l.x1).sort((a, b) => b - a)
   const wide = ends[Math.floor(ends.length * 0.12)]
@@ -115,7 +118,16 @@ function paragraphsOf(lines, doc) {
     const left = c.length > 2 ? heaviest(c.map((l) => [Math.round(l.x0), widthOf(l)])) : whole
     // In a list of books, the first line of each sticks out rather than in.
     const outer = c.filter((l) => l.x0 < left - body * 0.7 && l.x0 > left - body * 4).length
-    for (const l of c) known.set(l, { left, hangs: c.length > 3 && outer > 1 && outer < c.length * 0.6 })
+    for (const l of c) known.set(l, { left, hangs: c.length > 3 && outer > 1 && outer < c.length * 0.6 && !c.some((l) => l.x0 > left - body * 0.7 && (BULLET.test(l.text) || NUMBER.test(l.text))) })
+  }
+  // In a poem each line starts with a capital, further in than the text, and none of them goes on to the end.
+  const verses = new Map()
+  const isVerse = (l) => Math.abs(l.size / body - 1) < 0.15 && !l.bold && /^["“„«‘(]?\p{Lu}/u.test(l.text) && !NUMBER.test(l.text) && l.text.length < 70 && l.x0 - margin > body * 1.2 && Math.max(wide, margin + (doc.measure ?? 0) * 0.95) - l.x1 > l.size * 1.8
+  for (let i = 0; i < lines.length; i++) {
+    let to = i
+    while (to < lines.length && isVerse(lines[to]) && (to === i || (Math.abs(lines[to].x0 - lines[i].x0) < body * 0.35 && lines[to].y - lines[to - 1].y < lines[to].size * 1.9 && lines[to].y > lines[to - 1].y))) to++
+    if (to - i > 2) for (const l of lines.slice(i, to)) verses.set(l, i)
+    if (to > i) i = to - 1
   }
   // A program is more than one line; a single one is an address in the text.
   const isCode = (i) => !!lines[i]?.mono && !!(lines[i - 1]?.mono || lines[i + 1]?.mono)
@@ -147,16 +159,20 @@ function paragraphsOf(lines, doc) {
       const isBody = Math.abs(l.size / body - 1) < 0.2
       const large = Math.abs(l.size - p.size) > size * 0.08
       const stood = now.lines.length
-      const marked = BULLET.test(l.text) || (NUMBER.test(l.text) && (hangsBelow(lines, i) || NUMBER.test(now.lines[0].text)))
+      const marked = BULLET.test(l.text) || (NUMBER.test(l.text) && (hangsBelow(lines, i) || NUMBER.test(now.lines[0].text) || (/[.:;!?]$/.test(p.text) && isCounted(lines, i))))
       // The first words of a paragraph can be bold, up to the end of the line.
       const goesOn = p.bold && !l.bold && stood === 1 && p.x1 > rightAt(i - 1) - size && gap < pitch * 1.15 && l.x0 <= p.x0 + 1
-      if (large || (l.bold !== p.bold && !goesOn) || code !== now.code) why = 'look'
+      if (verses.get(l) !== verses.get(p)) why = 'look'
+      else if (verses.has(l)) why = false
+      else if (large || (l.bold !== p.bold && !goesOn) || code !== now.code) why = 'look'
       else if (gap > (isBody ? Math.min(pitch * 1.38, l.size * 2.1) : l.size * 1.75)) why = 'gap'
       else if (gap < 0) why = 'column'
       else if (marked) why = 'mark'
       else if (centred !== now.centred && !(centred ? isBalanced(p) : isBalanced(l) && isBalanced(p))) why = 'place'
       else if (code || centred) why = false
       else if (hangs) why = l.x0 < left - body * 0.7 && 'indent'
+      // After the last item of a list, the text goes on where it was.
+      else if (now.mark && l.x0 < now.lines[0].x0 - l.size * 0.6 && p.x1 + firstWord(l) < wide - l.size * 0.6) why = 'indent'
       else if (l.x0 > p.x0 + l.size * 0.7 && l.x0 - leftAt(i) > l.size * 0.7 && !now.mark && !(stood === 1 && now.sticksOut)) why = 'indent'
       else if (stood > 1 && l.x0 < now.lines[1].x0 - l.size * 0.9 && !lines.slice(i, i + 3).every((o) => o.x1 > now.lines[1].x1 + l.size * 3)) why = 'indent'
       else if (!/[-\u00ad\u2010]$/.test(p.text) && !isWithin(p, l) && !(l.bold && !isBody) && p.x1 + l.size * 0.3 + firstWord(l) < rightAt(i - 1) - l.size * 0.6) why = 'short'
@@ -166,6 +182,9 @@ function paragraphsOf(lines, doc) {
       now = { why, lines: [], centred, code, mark: l.bold && l.size > body * 1.05 ? undefined : mark, sticksOut: i + 1 < lines.length && lines[i + 1].x0 > l.x0 + l.size * 0.7 }
       now.right = wide
       now.left = left
+      now.margin = margin
+      now.edge = Math.max(wide, Math.min(ends[0], margin + (doc.measure ?? 0)))
+      now.verse = verses.has(l)
       paragraphs.push(now)
     }
     now.lines.push(l)
@@ -191,9 +210,11 @@ function isCounted(lines, i) {
 const boldShare = (lines) => lines.filter((l) => l.bold).length / lines.length
 
 /** What a heading looks like, for telling the large ones from the small ones in the whole book. */
-export const styleOf = (p) => {
+export const styleOf = (p, isScan, body) => {
   const [l] = p.lines
-  return `${(Math.round(l.size * 2) / 2).toFixed(1)}|${l.bold ? 1 : 0}|${isCaps(l.text) ? 1 : 0}|${l.italic ? 1 : 0}`
+  // In a scan the size is measured, and large letters look bold or not by chance.
+  const bold = l.bold && !(isScan && l.size > body * 1.25)
+  return `${(Math.round(l.size * 2) / 2).toFixed(1)}|${bold ? 1 : 0}|${isCaps(l.text) ? 1 : 0}|${l.italic ? 1 : 0}|${isScan ? 1 : 0}`
 }
 
 function isHeading(p, doc) {
@@ -278,7 +299,7 @@ function textBlocks(lines, page, doc) {
       const start = Math.min(...p.lines.map((l) => l.x0))
       Object.assign(block, { type: 'code', spans: [{ text: p.lines.map((l) => ' '.repeat(Math.max(0, Math.round((l.x0 - start) / each))) + l.text).join('\n') }] })
     } else if (isHeading(p, doc) && !p.mark) {
-      Object.assign(block, { type: 'heading', style: styleOf(p), size: first.size, spans: spansIn(p.lines, links, doc, { plain: true }) })
+      Object.assign(block, { type: 'heading', style: styleOf(p, page.kind === 'scan', body), size: first.size, spans: spansIn(p.lines, links, doc, { plain: true }) })
     } else if (p.mark) {
       const at = p.mark.trim()
       Object.assign(block, { type: 'item', mark: BULLET.test(at) ? '•' : at, x: first.x0, spans: without(spansIn(p.lines, links, doc), p.mark) })
@@ -286,9 +307,13 @@ function textBlocks(lines, page, doc) {
       const isShort = first.y > page.height * 0.45 && first.size < body * 0.94
       const spans = spansIn(p.lines, links, doc)
       const mark = isShort && (spans[0]?.sup && spans[0].text.trim().length < 4 ? spans[0].text : NOTE.exec(textOf(spans))?.[0])
-      if (mark && text.length > 12) Object.assign(block, { type: 'note', mark: mark.trim().replace(/[.)]$/, ''), spans: without(spans, mark) })
+      if (mark && text.length > 12) Object.assign(block, { type: 'note', mark: mark.trim().replace(/[.)]$/, ''), ...(spans[0].sup && { small: true }), spans: without(spans, mark) })
       else {
-        const inner = p.lines.length > 1 && Math.min(...p.lines.map((l) => l.x0)) - p.left > body * 1.2 && p.right - Math.max(...p.lines.map((l) => l.x1)) > body * 0.9
+        const inner = p.lines.length > 1 && Math.min(...p.lines.map((l) => l.x0)) - Math.min(p.left, p.margin) > body * 1.2 && p.edge - Math.max(...p.lines.map((l) => l.x1)) > body * 0.9
+        if (p.verse) {
+          out.push({ ...block, type: 'lines', spans: spansIn(p.lines, links, doc, { kept: true }) })
+          continue
+        }
         Object.assign(block, {
           type: inner && !p.centred ? 'quote' : 'paragraph',
           // Centred lines are each a line, as on the page of the title.
@@ -419,7 +444,24 @@ export function blocksOf(page, doc) {
   const { formulas, used } = formulasOf(pieces, free, body)
   pieces = pieces.filter((p) => !used.has(p))
   const parts = ordered([...pieces, ...tables.filter((t) => !figures.some((f) => shareIn(t, f) > 0.7)), ...figures, ...formulas.filter((f) => !figures.some((g) => shareIn(f, g) > 0.5))], body)
-  return numbered(captioned(parts.flatMap((part) => blocksIn(part, page, doc))), page)
+  const blocks = captioned(parts.flatMap((part) => blocksIn(part, page, doc)))
+  if (page.kind === 'scan') matchNotes(blocks)
+  return numbered(blocks, page)
+}
+
+/**
+ * The raised number in a scan is tiny, and easily misread. As many of them as there are notes are the numbers of these:
+ * the number of the note is the right one if it is as large as its text, and else the 1, which is taken for others.
+ */
+function matchNotes(blocks) {
+  const isNumber = (text) => /^\d{1,3}$/.test(text.trim())
+  const notes = blocks.filter((b) => b.type === 'note' && isNumber(b.mark))
+  const raised = blocks.filter((b) => b.type !== 'note').flatMap((b) => (b.spans ?? []).filter((s) => s.sup && isNumber(s.text)))
+  if (notes.length !== raised.length) return
+  for (const [i, s] of raised.entries()) {
+    if (notes[i].small && s.text.trim() === '1') notes[i].mark = '1'
+    else if (!notes[i].small || notes[i].mark === '1') s.text = s.text.replace(/\d+/, notes[i].mark)
+  }
 }
 
 const numbered = (blocks, page) => blocks.map((b, i) => ({ id: `${page.number}-${i}`, page: page.number, ...b }))

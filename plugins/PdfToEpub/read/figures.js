@@ -13,6 +13,8 @@ const NAMES =
 
 /** "Figure 3. A house" is a caption, and "Figure 3 shows a house" is a sentence. */
 export function isCaption(text) {
+  // A scan can have a speck in front of it, or its 1 read as a line.
+  text = text.replace(/^[^\p{L}\p{N}(]\s?(?=\p{L})/u, '').replace(/^(\p{L}+\.?) [|lI!](?=[.:])/u, '$1 1')
   const name = NAMES.exec(text)?.[0]
   return !!name && /^(\s*$|\s*[.:,)|—–-]|\s+[\p{Lu}(“"])/u.test(text.slice(name.length))
 }
