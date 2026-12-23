@@ -101,10 +101,11 @@ export interface Api {
     close?(): unknown
   }): { close(): void }
   /**
-   * Save a text file where the reader picks: .md, .txt, .csv, .json or .xml. It needs no permission, as nothing is
-   * written without them. false if they would rather not.
+   * Save a file where the reader picks: text as .md, .txt, .csv, .json or .xml, and a sound's bytes, up to 20 MB, as
+   * .webm, .ogg, .m4a, .aac, .mp3 or .wav. It needs no permission, as nothing is written without them. false if they
+   * would rather not.
    */
-  saveFile(name: string, content: string): Promise<boolean>
+  saveFile(name: string, content: string | Uint8Array<ArrayBuffer>): Promise<boolean>
   /** A line at the foot of the window for a few seconds. */
   notice(message: string): Promise<void>
 

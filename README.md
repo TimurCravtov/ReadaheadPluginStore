@@ -139,7 +139,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | The microphone, while the plugin is on screen | `api.microphone.record` |
 | A website | `api.fetch`, with `network:<domain>` |
 | Files in one folder | `api.folder`, with `fs:folder` |
-| A text file, saved where the reader picks | `api.saveFile` |
+| A text or sound file, saved where the reader picks | `api.saveFile` |
 | Things that sync to the reader's other devices | `api.items` |
 | Things for this device only | `api.data` |
 

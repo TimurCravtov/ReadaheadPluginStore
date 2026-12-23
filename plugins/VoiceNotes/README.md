@@ -4,7 +4,7 @@ Record a voice note on a sentence while reading, and hear it again where you lef
 
 ## Longer description
 
-Select a sentence, press Voice note, then Start recording. Save keeps it. The words get an underline and a small microphone at their end: press that to hear the note again or add another. The lists of notes and highlights show which ones have a voice note, and how long it is. The Voice notes page, with a button in the title bar, has all of them by book, and leads back to the place each was made at.
+Select a sentence, press Voice note, then Start recording. Save keeps it. The words get an underline and a small microphone at their end: press that to hear the note again or add another. The lists of notes and highlights show which ones have a voice note, and how long it is. Each note can be downloaded as a sound file. The Voice notes page, with a button in the title bar, has all of them by book, and leads back to the place each was made at.
 
 With sync on, the notes and the settings are on all your devices. All notes together can take 5 MB: about 15 minutes in the standard quality, or 30 in the low one. The page shows how much is used.
 

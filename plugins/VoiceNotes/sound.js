@@ -18,7 +18,16 @@ export function toText(bytes) {
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
   return btoa(binary)
 }
-export const toBlob = (text, type) => new Blob([Uint8Array.from(atob(text), (c) => c.charCodeAt(0))], { type })
+export const toBytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
+
+/** What a file of it is called, such as "Moby Dick 2026-12-23 18.50.webm". */
+export function fileName({ book, at, type }) {
+  const [, kind] = /^audio\/(\w+)/.exec(type) ?? []
+  const day = new Date(at)
+  const two = (n) => String(n).padStart(2, '0')
+  const when = `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())} ${two(day.getHours())}.${two(day.getMinutes())}`
+  return `${[...book.title].slice(0, 40).join('').trim()} ${when}.${kind === 'mp4' ? 'm4a' : kind}`
+}
 
 /** 75 as 1:15. */
 export function clock(seconds) {

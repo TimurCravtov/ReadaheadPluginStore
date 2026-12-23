@@ -1,6 +1,6 @@
 // Playing the notes, one at a time.
 import { icon } from './icons.js'
-import { clock, toBlob } from './sound.js'
+import { clock, toBytes } from './sound.js'
 
 export function players(api, t) {
   const { el } = api
@@ -29,7 +29,7 @@ export function players(api, t) {
     /** The sound is only unpacked when it is wanted. */
     function sound() {
       if (audio) return audio
-      const link = URL.createObjectURL(toBlob(note.audio, note.type))
+      const link = URL.createObjectURL(new Blob([toBytes(note.audio)], { type: note.type }))
       links.push(link)
       audio = new Audio(link)
       for (const event of ['play', 'pause', 'timeupdate', 'seeked']) audio.addEventListener(event, draw)

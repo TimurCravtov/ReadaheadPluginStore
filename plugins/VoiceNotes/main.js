@@ -4,7 +4,7 @@ import { icon } from './icons.js'
 import { LOOK } from './look.js'
 import { players } from './player.js'
 import { recorderFor } from './recorder.js'
-import { clock, mostKept, roomIn, toText, usedBy } from './sound.js'
+import { clock, fileName, mostKept, roomIn, toBytes, toText, usedBy } from './sound.js'
 import { wordsIn } from './words.js'
 
 const COLOR = 'blue'
@@ -68,7 +68,7 @@ export default {
       let sure = false
       let timer
       const button = el('button', {
-        class: 'ghost remove',
+        class: 'ghost small remove',
         onclick() {
           clearTimeout(timer)
           if (sure) return remove(key)
@@ -87,12 +87,28 @@ export default {
       return button
     }
 
+    const downloadButton = (note) =>
+      el(
+        'button',
+        {
+          class: 'ghost small',
+          title: t.download,
+          'aria-label': t.download,
+          onclick: () =>
+            api.saveFile(fileName(note), toBytes(note.audio)).catch((e) => {
+              console.warn(e)
+              api.notice(t.notDownloaded)
+            }),
+        },
+        icon('download', 16),
+      )
+
     /** Gives an element for each note, the same one each time: one that plays goes on when the list is drawn again. */
     function rows(sounds, above = () => null) {
       const made = new Map()
       return (note) => {
         if (!made.has(note.key))
-          made.set(note.key, el('div', { class: 'note' }, above(note), sounds.player(note), el('div', { class: 'under' }, el('span', { class: 'ra-quiet' }, when(note.at)), removeButton(note.key))))
+          made.set(note.key, el('div', { class: 'note' }, above(note), sounds.player(note), el('div', { class: 'under' }, el('span', { class: 'ra-quiet' }, when(note.at)), downloadButton(note), removeButton(note.key))))
         return made.get(note.key)
       }
     }

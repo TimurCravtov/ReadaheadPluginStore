@@ -19,8 +19,9 @@ export const LOOK = `
   .play { flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: none; border-radius: 50%; color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
   .play:hover { background: color-mix(in srgb, var(--accent) 26%, transparent); }
   html.mobile .play { width: 44px; height: 44px; }
-  .under { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  .remove { padding: 0 0.5rem; color: var(--muted); }
+  .under { display: flex; align-items: center; gap: 0.15rem; }
+  .under .ra-quiet { margin-right: auto; }
+  .small { padding: 0 0.5rem; color: var(--muted); }
   .remove.sure, .remove.sure:hover { color: var(--danger); }
   .place { display: block; width: 100%; min-height: 0; margin-bottom: 0.45rem; padding: 0; border: none; text-align: left; }
   .place:hover .words { color: var(--accent); }
