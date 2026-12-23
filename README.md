@@ -120,6 +120,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | A panel at the side | `api.addPanel` |
 | A page with the whole window, and a button for it in the library's title bar | `api.addPage` |
 | A widget at the top of the library, beside Continue reading | `api.addWidget` |
+| A small picture at the end of words in a book, and a button under them in the lists of notes | `api.addSigns` |
 | The list of commands (Ctrl+P), with a hotkey | `api.addCommand` |
 | The settings over an open book, in the Plugins tab | `settings` in the manifest, and commands |
 | Books, highlights, bookmarks and characters | `api.library`, `api.highlights`, `api.bookmarks`, `api.characters` |
@@ -222,7 +223,7 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 | Permission | Lets the plugin |
 | --- | --- |
 | `highlights:read` | Read the highlights and notes in any book. |
-| `highlights:write` | Add, change or delete highlights and notes. |
+| `highlights:write` | Add, change or delete highlights and notes, and show a sign at words in a book. |
 
 </details>
 

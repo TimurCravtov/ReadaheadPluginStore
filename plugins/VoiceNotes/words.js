@@ -2,7 +2,7 @@
 const en = {
   name: 'Voice note',
   all: 'Voice notes',
-  record: 'Record',
+  record: 'Start recording',
   asking: 'Waiting for the microphone…',
   pause: 'Pause',
   goOn: 'Go on',
@@ -28,7 +28,7 @@ const en = {
 const fr = {
   name: 'Note vocale',
   all: 'Notes vocales',
-  record: 'Enregistrer',
+  record: 'Commencer l’enregistrement',
   asking: 'En attente du micro…',
   pause: 'Pause',
   goOn: 'Reprendre',
@@ -54,7 +54,7 @@ const fr = {
 const ro = {
   name: 'Notă vocală',
   all: 'Note vocale',
-  record: 'Înregistrează',
+  record: 'Începe înregistrarea',
   asking: 'Se așteaptă microfonul…',
   pause: 'Pauză',
   goOn: 'Continuă',
@@ -80,7 +80,7 @@ const ro = {
 const ru = {
   name: 'Голосовая заметка',
   all: 'Голосовые заметки',
-  record: 'Записать',
+  record: 'Начать запись',
   asking: 'Ждём микрофон…',
   pause: 'Пауза',
   goOn: 'Продолжить',

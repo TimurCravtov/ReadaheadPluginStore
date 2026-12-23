@@ -4,7 +4,7 @@ import { icon } from './icons.js'
 import { LOOK } from './look.js'
 import { players } from './player.js'
 import { recorderFor } from './recorder.js'
-import { mostKept, roomIn, toText, usedBy } from './sound.js'
+import { clock, mostKept, roomIn, toText, usedBy } from './sound.js'
 import { wordsIn } from './words.js'
 
 const COLOR = 'blue'
@@ -19,9 +19,12 @@ export default {
     let kept = {}
     /** Draw again what is on show. */
     let redraw = () => {}
+    /** Where there are notes, shown by the app. */
+    let signs = null
     async function load() {
       kept = await api.items.all()
       redraw()
+      signs?.refresh()
     }
     await load()
     api.items.onChange(load)
@@ -134,6 +137,32 @@ export default {
       async run({ bookId, text, cfi, section, progress }) {
         const { id, title } = await api.library.book(bookId)
         dialog({ words: text.trim(), cfi, section, progress, book: { id, title } })
+      },
+    })
+
+    // ---- The sign at the end of the words, and under them in the lists of notes
+    signs = api.addSigns({
+      id: 'notes',
+      name: t.name,
+      icon: 'mic',
+      list() {
+        const places = new Map()
+        for (const note of list().sort((a, b) => a.at - b.at)) {
+          const at = `${note.book.id} ${note.cfi}`
+          places.set(at, [...(places.get(at) ?? []), note])
+        }
+        return [...places.values()].map((notes) => ({
+          bookId: notes[0].book.id,
+          cfi: notes[0].cfi,
+          section: notes[0].section,
+          label: notes.length > 4 ? `× ${notes.length}` : notes.map((n) => clock(n.seconds)).join(', '),
+        }))
+      },
+      open({ bookId, cfi }) {
+        const note = list().find((n) => n.book.id === bookId && n.cfi === cfi)
+        if (!note) return
+        const { words, section, progress, book } = note
+        dialog({ words, cfi, section, progress, book })
       },
     })
 

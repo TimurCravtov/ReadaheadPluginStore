@@ -44,9 +44,9 @@
     {
       "key": "start",
       "name": "Start recording at once",
-      "description": "When you press Voice note on words that have none yet.",
+      "description": "When you press Voice note on words that have none yet, without the Start button.",
       "type": "toggle",
-      "default": true
+      "default": false
     },
     {
       "key": "mark",

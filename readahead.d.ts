@@ -76,6 +76,22 @@ export interface Api {
    * hide it too, and choose the order. It is drawn again each time the library is shown, and when you call `refresh`.
    */
   addWidget(widget: { id: string; name: string; icon?: string; render(): Widget | null | Promise<Widget | null> }): Added & { refresh(): Promise<void> }
+  /**
+   * What the plugin has at words in books, such as a recording. The app shows `icon` at the end of the words, highlighted
+   * or not, and a button with the name and `label` in the menu over them and in the lists of notes. `list` gives back
+   * every place, in all books (up to 5000). It is asked at the start, and when you call `refresh`: do that after each
+   * change. The app remembers them, so they show while the plugin is not running (`onDemand`), and it is started when a
+   * sync has changed its `api.items`. [highlights:write]
+   */
+  addSigns(signs: {
+    id: string
+    name: string
+    /** The name of one of the app's icons. */
+    icon?: string
+    list(): SignPlace[] | Promise<SignPlace[]>
+    /** One was pressed. */
+    open(place: { bookId: string; cfi: string }): unknown
+  }): Added & { refresh(): Promise<void> }
   /** A dialog over the app, as tall as what is in it. `open` gets an empty element to fill, and a way to close it. */
   openDialog(dialog: {
     title: string
@@ -235,6 +251,15 @@ export interface Recording {
 
 export interface Added {
   remove(): void
+}
+
+export interface SignPlace {
+  bookId: string
+  /** The words, as in a `Selection` or a `Highlight`. */
+  cfi: string
+  section: number
+  /** Up to 60 characters after the name, such as '0:12'. */
+  label?: string
 }
 
 export interface Widget {
