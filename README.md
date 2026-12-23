@@ -42,6 +42,7 @@ This repository is the plugin store for [Readahead](https://github.com/TimurCrav
 
 | Plugin | What it does |
 | --- | --- |
+| [Dictionary](plugins/Dictionary) | Looks up a word while you read, and keeps the ones worth remembering. |
 | [FixationReader](plugins/FixationReader) | Bolds the first letters of every word, like bionic reading. |
 
 ## Layout
@@ -135,7 +136,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 
 What goes wrong is shown on the plugin's card there.
 
-A `.zip` of the folder can be added too, and is the only way on Android and in the [web version](https://readahead.someshelf.com). `api.folder` cannot be used on either: check `api.app.folders`, and use `api.saveFile` instead.
+A `.zip` of the folder can be added too, or the link to its folder on GitHub, which are the ways on a phone and in the [web version](https://readahead.someshelf.com). `api.folder` cannot be used on either: check `api.app.folders`, and use `api.saveFile` instead.
 
 On a phone, a plugin that is stuck stops the whole app, so do long work in parts. Buttons get the size of a finger there unless you give them one.
 
@@ -365,7 +366,9 @@ These are the main things in Readahead that a plugin will see. The fields match 
 
 The store only lists plugins that have been reviewed. A verified plugin is signed, so Readahead can tell that its files have not changed since the review. A new version needs a new review.
 
-Reviewing and signing are not there yet. Until then, plugins are added from a folder or a `.zip` in developer mode, which is off by default.
+Signing is not there yet. Readahead lists what is in `plugins/` on the main branch of this repository, and runs it without developer mode, so everything here has to be read before it is merged. Raise `version` in `manifest.json` with every change: that is how Readahead knows there is an update.
+
+Plugins from anywhere else are added from a folder, a `.zip` or a GitHub link in developer mode, which is off by default.
 
 ## Contributing
 
