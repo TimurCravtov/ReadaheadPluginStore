@@ -5,16 +5,16 @@
   "author": "Readahead",
   "authorUrl": "https://timurcravtov.github.io/Readahead/",
   "onDemand": true,
-  "permissions": ["library:read", "library:files", "library:add", "network:cdn.jsdelivr.net"],
+  "permissions": ["library:read", "library:files", "library:add"],
   "settings": [
     {
       "key": "language",
       "name": "Language of scanned pages",
-      "description": "Its reading file, up to 0.5 MB, is downloaded the first time a scan is read in it.",
+      "description": "Only for pages that are pictures of text. It is found by itself unless you pick one.",
       "type": "select",
       "default": "auto",
       "options": [
-        { "value": "auto", "name": "The language of the book" },
+        { "value": "auto", "name": "Found by itself" },
         { "value": "eng", "name": "English" },
         { "value": "fra", "name": "Français" },
         { "value": "deu", "name": "Deutsch" },

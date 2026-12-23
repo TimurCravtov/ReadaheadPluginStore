@@ -250,7 +250,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
     const tried = new Map()
     const attempt = async (name) => {
       if (tried.has(name)) return tried.get(name)
-      const reader = await readerIn(api, store, name)
+      const reader = await readerIn(name)
       const seen = await readScan(pdf, p.number, { ...reader, turn: p.turn, tilt, sample: 8 })
       const text = seen.runs.map((r) => r.text).join(' ')
       tried.set(name, { name, sure: seen.sure, text })
@@ -303,13 +303,12 @@ export async function openSession(api, store, book, { t, password, onChange }) {
         let reader
         try {
           language ??= await languageOfPage(p)
-          reader = await readerIn(api, store, language ?? likely()[0])
+          reader = await readerIn(language ?? likely()[0])
         } catch (e) {
-          // There is no network, most likely: it can be tried again.
-          console.warn('What is needed to read scans could not be loaded:', e)
+          console.warn('What reads scans could not be started:', e)
           p.state = 'queued'
           session.paused = true
-          session.error = 'download'
+          session.error = 'reader'
           break
         }
         const began = performance.now()
@@ -371,7 +370,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
     if (straight.sure < 0.9 && straight.runs.length > 12 && !chosen()) {
       const other = await languageOfPage(p)
       if (other && other !== reader.name) {
-        const better = await readerIn(api, store, other)
+        const better = await readerIn(other)
         const seen = await readScan(pdf, p.number, { ...better, turn, tilt: p.tilt, sample: 4, stopped })
         if (!seen) return null
         if (seen.sure > straight.sure + 0.03) [reader, straight] = [better, seen]
@@ -514,7 +513,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   session.readPart = async (place, box) => {
     const p = pages[(place.from ?? place.page) - 1]
     const { turn, tilt } = place.held ?? session.held(p)
-    const reader = await readerIn(api, store, language ?? chosen() ?? likely()[0])
+    const reader = await readerIn(language ?? chosen() ?? likely()[0])
     const read = await readScan(pdf, p.number, { ...reader, turn, tilt, box, stopped: () => closed })
     if (!read?.runs.length) return []
     const page = { number: p.number, turn, width: p.raw.width, height: p.raw.height, ...read, pictures: [], drawings: [], links: [], kind: 'scan' }

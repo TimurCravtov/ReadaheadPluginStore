@@ -1,9 +1,9 @@
 // The pictures of the book. Each is a part of a page, drawn again as sharp as is wanted: so a photograph, a drawing made of
 // a thousand lines and a part cut out by hand are all the same thing.
 
-import { toBytes } from '../ocr/languages.js'
 import { around } from '../read/box.js'
 import { breathe } from '../read/breathe.js'
+import { toBytes } from '../read/bytes.js'
 
 /** Pixels to a point, and the widest a picture can be. */
 export const QUALITY = { small: { scale: 1.5, most: 1000 }, standard: { scale: 2.6, most: 1700 }, sharp: { scale: 4.2, most: 2600 } }

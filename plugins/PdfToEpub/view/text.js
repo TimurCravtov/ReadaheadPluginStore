@@ -216,7 +216,7 @@ export function textPane(api, t, session, { onSelect, onAdjust, onCover }) {
       if (page === p) onSelect(found[0].id)
     } catch (e) {
       console.warn('The words could not be read:', e)
-      api.notice(t.notDownloaded)
+      api.notice(t.notRead)
     } finally {
       part?.classList.remove('busy')
     }

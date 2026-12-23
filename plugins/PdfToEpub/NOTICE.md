@@ -8,4 +8,8 @@
 - `worker.js`: pictures in JPEG 2000 are decoded by `jpx.js`, because a plugin has no WebAssembly.
 - `jpx.js` is the decoder that pdf.js 3.11.174 had (`src/core/jpx.js` and `src/core/arithmetic_decoder.js`), as a module of its own.
 
-**Tesseract**, copyright its authors, under the Apache License 2.0. Its code is not in here: `ocr/model.js` and `ocr/network.js` are written for this plugin, and do what its line reader does (`src/lstm`). The trained files (`tessdata_fast` 4.1.0) are downloaded when they are needed.
+- `cmaps.js` has the character tables of the package (`cmaps/*.bcmap`), one after the other by name, packed with deflate and written as base64. They are Adobe's: `pdfjs/LICENSE-cmaps`.
+
+**Tesseract**, copyright its authors, under the Apache License 2.0. Its code is not in here: `ocr/model.js` and `ocr/network.js` are written for this plugin, and do what its line reader does (`src/lstm`).
+
+What it has learned of each language is in `ocr/trained/`, from the files of [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0) 4.1.0. Of each `.traineddata` file these are parts 17, 21 and 22 (the network, its characters and their codes), one after the other, packed with deflate and written as base64.

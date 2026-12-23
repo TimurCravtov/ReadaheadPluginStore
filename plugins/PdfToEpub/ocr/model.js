@@ -1,23 +1,6 @@
 // Reads the files Tesseract is trained into (`eng.traineddata` and so on, from tesseract-ocr/tessdata_fast): the network
 // that reads a line of text, and which character each of its answers stands for. The network itself is in network.js.
 
-/** Where the parts are in the list at the start of the file. */
-const PARTS = { network: 17, characters: 21, codes: 22 }
-
-/** The three parts that are needed. The rest, mostly a dictionary, is several times as large. */
-export function partsOf(bytes) {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const count = view.getInt32(0, true)
-  if (!(count > PARTS.codes && count < 100)) throw new Error('This is not a file of Tesseract’s')
-  const starts = Array.from({ length: count }, (_, i) => Number(view.getBigInt64(4 + i * 8, true)))
-  const part = (i) => {
-    const from = starts[i]
-    if (from < 0) throw new Error('This file of Tesseract’s has no network in it')
-    return bytes.slice(from, Math.min(bytes.length, ...starts.filter((s) => s > from)))
-  }
-  return Object.fromEntries(Object.entries(PARTS).map(([name, i]) => [name, part(i)]))
-}
-
 class Reader {
   constructor(bytes) {
     this.bytes = bytes

@@ -158,7 +158,7 @@ export function openDesk(api, t, session, element, { onBack, onMake }) {
       if (to !== page) api.notice(t.addedTo(to.number))
     } catch (e) {
       console.warn('The words could not be read:', e)
-      api.notice(t.notDownloaded)
+      api.notice(t.notRead)
     } finally {
       cutBar.classList.remove('busy')
     }
@@ -180,7 +180,7 @@ export function openDesk(api, t, session, element, { onBack, onMake }) {
     let line = t.count(total)
     let part = null
     if (session.looked < 1) [line, part] = [t.lookingAt(Math.min(total, Math.round(session.looked * total) + 1), total), session.looked]
-    else if (session.error) line = t.notDownloaded
+    else if (session.error) line = t.notRead
     else if (left) {
       const all = left + read
       const reading = session.pages.find((q) => q.state === 'reading')

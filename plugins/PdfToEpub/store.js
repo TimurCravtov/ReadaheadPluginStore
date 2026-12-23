@@ -1,7 +1,7 @@
-// What stays on this device: what is needed to read scans in a language, and the books that are being worked on, so that an
-// hour of reading a scanned book is not lost when the app closes. It is one value of up to 5 MB, as JSON.
+// What stays on this device: the books that are being worked on, so that an hour of reading a scanned book is not lost when
+// the app closes. It is one value of up to 5 MB, as JSON.
 
-import { toBytes, toText } from './ocr/languages.js'
+import { toBytes, toText } from './read/bytes.js'
 
 const MOST = 4_700_000
 
@@ -20,38 +20,24 @@ async function unpack(kept) {
 }
 
 export async function storeOf(api) {
-  let all = { models: {}, books: {} }
+  let all = { books: {} }
   const take = (value) => {
-    all = { models: value?.models ?? {}, books: value?.books ?? {} }
+    all = { books: value?.books ?? {} }
   }
   take(await api.data.load())
   api.data.onChange(take)
 
   const sizeOf = (value) => JSON.stringify(value).length
-  /** The oldest books go first when there is no more room, and then the languages. */
+  /** The oldest books go first when there is no more room, and the newest only when it is too large by itself. */
   async function save(newest) {
     while (sizeOf(all) > MOST) {
-      const [old] = Object.entries(all.books)
-        .filter(([id]) => id !== newest)
-        .sort((a, b) => a[1].at - b[1].at)
-      const language = Object.keys(all.models).find((name) => name !== newest)
-      if (old) delete all.books[old[0]]
-      else if (language && Object.keys(all.models).length > 1) delete all.models[language]
-      else if (all.books[newest]) {
-        // It alone is too large: it is not kept.
-        delete all.books[newest]
-        break
-      } else break
+      const [old] = Object.entries(all.books).sort((a, b) => (a[0] === newest) - (b[0] === newest) || a[1].at - b[1].at)
+      delete all.books[old[0]]
     }
     await api.data.save(all)
   }
 
   return {
-    models: () => all.models,
-    async keepModel(name, model) {
-      all.models[name] = model
-      await save(name)
-    },
     /** What was done with a book before, or null. */
     async book(id) {
       const kept = all.books[id]

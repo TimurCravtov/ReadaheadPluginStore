@@ -18,8 +18,8 @@ It does its best with books, papers and reports. Pages with a free layout, such 
 
 **Settings.** The language of scans, how sharp pictures are, whether page headers and numbers are left out, and whether the first page is the cover.
 
-**Permissions.** `library:read`, to list your PDFs with their titles. `library:files`, to read the PDF you pick. `library:add`, to put the finished EPUB in your library. `network:cdn.jsdelivr.net`, to download what reads scans, about 0.4 MB once for each language, and the character tables that some Chinese, Japanese and Korean PDFs need.
+**Permissions.** `library:read`, to list your PDFs with their titles. `library:files`, to read the PDF you pick. `library:add`, to put the finished EPUB in your library.
 
-Your books never leave the device: everything is done on it, and nothing is sent anywhere.
+It works offline and does not use the network at all: everything it needs, for all its languages, is in the plugin.
 
 It is built on [pdf.js](https://mozilla.github.io/pdf.js/) by Mozilla and on the language files of [Tesseract](https://github.com/tesseract-ocr/tesseract), both under the Apache License 2.0. The file `NOTICE.md` says what was changed.

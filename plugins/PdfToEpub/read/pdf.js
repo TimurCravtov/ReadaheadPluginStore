@@ -1,8 +1,7 @@
 // Opens a PDF with pdf.js, and draws its pages. pdf.js wants a worker, which a plugin has none of: it then does the work
 // in the page itself, in small parts.
 
-const VERSION = '5.4.624'
-const FILES = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${VERSION}/`
+import { partsIn } from './bytes.js'
 
 let library = null
 /** pdf.js is large, so it is loaded when the first book is opened. */
@@ -12,15 +11,19 @@ async function load() {
   return pdfjs
 }
 
+let tables = null
 /** Some PDFs in Chinese, Japanese and Korean name a table of characters rather than have it in them. */
-const characterTables = (api) =>
-  class {
-    async fetch({ name }) {
-      const answer = await api.fetch(`${FILES}cmaps/${encodeURIComponent(name)}.bcmap`)
-      if (!answer.ok) throw new Error(`There is no table of characters called ${name}`)
-      return { cMapData: answer.bytes(), isCompressed: true }
-    }
+class CharacterTables {
+  async fetch({ name }) {
+    tables ??= import('../pdfjs/cmaps.js').then((all) => {
+      const parts = partsIn(all)
+      return new Map(all.sizes.map(([n], i) => [n, parts[i]]))
+    })
+    const table = (await tables).get(name)
+    if (!table) throw new Error(`There is no table of characters called ${name}`)
+    return { cMapData: table.slice(), isCompressed: true }
   }
+}
 /** A font that is not in the PDF is drawn with one of the system’s. */
 class NoFonts {
   async fetch({ filename }) {
@@ -47,7 +50,7 @@ export async function openPdf(api, bytes, password) {
     useWasm: false,
     enableXfa: false,
     verbosity: 0,
-    CMapReaderFactory: characterTables(api),
+    CMapReaderFactory: CharacterTables,
     StandardFontDataFactory: NoFonts,
   })
   task.onPassword = async (again, reason) => {
