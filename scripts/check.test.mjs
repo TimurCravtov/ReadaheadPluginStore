@@ -82,7 +82,7 @@ test('the files', async () => {
   await one(/too large/, { 'big.txt': 'x'.repeat(10 * 1024 * 1024 + 1) })
   await one(/PascalCase/, {}, { id: 'my-plugin' }, 'MyPlugin')
   await one(/must be the same/, {}, { id: 'YourPlugin' })
-  await one(/needs an author/, {}, { author: '' })
+  assert.deepEqual((await wrong({}, { author: '' })).errors, [], 'the author can be left out')
 })
 
 test('the banner', async () => {

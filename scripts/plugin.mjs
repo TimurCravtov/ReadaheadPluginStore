@@ -175,7 +175,6 @@ export async function checkPlugin(dir) {
       // Any version of the app: a plugin may be for the next one.
       manifest = readManifest(json, '999999999.0.0')
       if (manifest.id !== id) errors.push({ file: 'manifest.json', text: `has the id ${manifest.id}, and the folder is ${id}: they must be the same` })
-      if (!manifest.author.trim()) errors.push({ file: 'manifest.json', text: 'needs an author, to be in the store' })
       const twice = manifest.permissions.find((p, i, all) => all.indexOf(p) !== i)
       if (twice) errors.push({ file: 'manifest.json', text: `asks for ${twice} twice` })
       const unknown = unknownFields(json)

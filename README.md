@@ -100,7 +100,7 @@ A plugin is plain JavaScript, with nothing to build. `manifest.json` names it an
 }
 ```
 
-`author`, `authorUrl`, `settings` and `minAppVersion` can be left out, but the store needs an `author`. `authorUrl` is your website, or your page on GitHub or anywhere else: your name in Readahead leads there. It must start with `https://`. Readahead draws the settings and keeps their values. A setting is a `toggle`, `text`, `number` (with `min`, `max` and `step`), `select` (with `options`) or `color`. A `text` with `"secret": true` is for a key or a password: it is shown as dots, but is kept in the app's database as it is, not encrypted.
+`author`, `authorUrl`, `settings` and `minAppVersion` can be left out. `author` is who looks after the plugin, not a list of everyone who worked on it: GitHub's history has that. `authorUrl` is your website, or your page on GitHub or anywhere else: the name in Readahead leads there. It must start with `https://`. Readahead draws the settings and keeps their values. A setting is a `toggle`, `text`, `number` (with `min`, `max` and `step`), `select` (with `options`) or `color`. A `text` with `"secret": true` is for a key or a password: it is shown as dots, but is kept in the app's database as it is, not encrypted.
 
 A plugin that only waits for a click can say `"onDemand": true`. It is then started when something it added is first used, not with the app, and hears no events before that.
 
@@ -450,7 +450,7 @@ The name of the branch says what the pull request does:
 
    | File | What it has to be |
    | --- | --- |
-   | `manifest.json` | The [format](#plugin-format) above. `id` is the folder's name, `version` is `1.0.0`, and `author` is you. |
+   | `manifest.json` | The [format](#plugin-format) above. `id` is the folder's name, `version` is `1.0.0`, and `author` is you, or left out. |
    | `main.js` | Plain JavaScript, as you wrote it, with `export default { onload(api) {} }`. It can load other `.js` files of the plugin. |
    | `README.md` | The [two sections](#plugin-readme), with a reason for every permission. |
    | `banner.png` | A [16:9 PNG](#banner) of 1280 by 720 pixels, up to 500 KB. |
@@ -473,7 +473,9 @@ The name of the branch says what the pull request does:
 
 Raise `version` in `manifest.json` with every change: the last number for a fix, the middle one for something new, and the first one when it works differently from before. Readahead shows an update only when the number is higher. If the new version asks for more permissions, it does not run until the reader agrees, so ask for them only when you need them.
 
-If the plugin is not yours, say so. Its author is asked before the change goes in.
+Anyone can improve any plugin. If it is not yours, say so: whoever looks after it is asked before the change goes in.
+
+If nobody looks after a plugin any more, you can take it over. Say so in the pull request, and change `author` to your name in it. If the author does not answer, the store decides.
 
 To take your own plugin out, delete its folder and its row. People who have it keep it, and get no more updates.
 
@@ -500,7 +502,7 @@ A plugin is not accepted, or is taken out of the store later, when:
 - **It is not good enough:** it breaks, it slows reading down, it looks out of place, it does too little to be worth installing, or it was clearly never tried.
 - **It is not safe or not honest:** it does something it does not say, sends more than it has to, hides its code, or goes around the limits of plugins.
 - **It is not yours to share:** it uses code, pictures or a name without permission.
-- **It is left behind:** it no longer works with Readahead, and nobody fixes it.
+- **It is left behind:** it no longer works with Readahead, and nobody fixes it or [takes it over](#updating-or-removing-one).
 
 You are told why in the pull request, and can fix it and ask again. For a plugin that is in the store, its author hears first, in an issue, and gets time to fix it. One that harms readers is taken out at once.
 

@@ -41,13 +41,14 @@ const shared = await getImage({ src: p.banner, width: 1200, format: 'png' })
         <section>
           <h2>About</h2>
           <dl>
-            <dt>Made by</dt><dd>{p.authorUrl ? <a href={p.authorUrl} rel="nofollow noopener">{p.author}</a> : p.author}</dd>
+            {p.author && <><dt>Looked after by</dt><dd>{p.authorUrl ? <a href={p.authorUrl} rel="nofollow noopener">{p.author}</a> : p.author}</dd></>}
             <dt>Version</dt><dd>{p.version}</dd>
             {p.updated && <><dt>Updated</dt><dd>{day(p.updated)}</dd></>}
             {p.minAppVersion && <><dt>Needs</dt><dd>Readahead {p.minAppVersion}</dd></>}
           </dl>
           <p class="links">
             <a href={`${REPO}/tree/main/plugins/${p.id}`}>Its code</a>
+            <a href={`${REPO}/commits/main/plugins/${p.id}`}>Who worked on it</a>
             <a href={issue('plugin_broken')}>It does not work</a>
             <a href={issue('plugin_report')}>Report it</a>
           </p>

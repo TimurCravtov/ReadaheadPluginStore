@@ -1,8 +1,8 @@
 ---
-// Who made it, leading to their website. Readahead's own plugins only say Official: anyone can help with those.
+// Who made it, leading to their website. Readahead's own plugins only say Official. It can be left out.
 import type { Plugin } from '../lib/plugins'
 const { plugin: p } = Astro.props as { plugin: Plugin }
 const look = p.official ? { class: 'official', title: 'Made by Readahead itself' } : {}
 const text = p.official ? 'Official' : p.author
 ---
-{p.authorUrl ? <a href={p.authorUrl} rel="nofollow noopener" {...look}>{text}</a> : <span {...look}>{text}</span>}
+{text && (p.authorUrl ? <a href={p.authorUrl} rel="nofollow noopener" {...look}>{text}</a> : <span {...look}>{text}</span>)}

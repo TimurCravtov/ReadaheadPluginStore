@@ -94,7 +94,7 @@ export async function checkPullRequest(root, { base, branch, keeper }) {
       if (!newer(m.version, String(old.version))) wrong(`The version was ${old.version} and is ${m.version}: raise it, or nobody gets the update`, 'manifest.json')
       const more = m.permissions.filter((p) => !old.permissions?.includes(p))
       if (more.length) result.notes.push({ file: 'manifest.json', text: `asks for more than before, so readers have to agree again: ${more.join(', ')}` })
-      if (old.author !== m.author) result.notes.push({ file: 'manifest.json', text: `The author was ${old.author} and is ${m.author}` })
+      if ((old.author ?? '') !== m.author) result.notes.push({ file: 'manifest.json', text: `The author was ${old.author || 'left out'} and is ${m.author || 'left out'}` })
     }
   }
   return { errors, results }
@@ -129,7 +129,7 @@ function report({ errors, results }) {
   }
   for (const r of results) {
     const m = r.manifest
-    const title = `${r.id}${m ? ` ${m.version} by ${m.author || 'nobody'}` : ''}${r.does ? ` (${r.does})` : ''}: ${r.errors.length ? 'not ready' : 'good'}`
+    const title = `${r.id}${m ? ` ${m.version}${m.author ? ` by ${m.author}` : ''}` : ''}${r.does ? ` (${r.does})` : ''}: ${r.errors.length ? 'not ready' : 'good'}`
     console.log(`\n== ${clean(title)}`)
     page.push(`\n## ${escaped(title)}`)
     if (m) {
