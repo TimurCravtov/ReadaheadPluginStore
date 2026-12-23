@@ -79,6 +79,11 @@ export interface Api {
     open(element: HTMLElement, close: () => void): unknown
     close?(): unknown
   }): { close(): void }
+  /**
+   * Save a text file where the reader picks: .md, .txt, .csv, .json or .xml. It needs no permission, as nothing is
+   * written without them. false if they would rather not.
+   */
+  saveFile(name: string, content: string): Promise<boolean>
   /** A line at the foot of the window for a few seconds. */
   notice(message: string): Promise<void>
 
@@ -326,6 +331,11 @@ export interface Manifest {
   version: string
   author?: string
   minAppVersion?: string
+  /**
+   * Start the plugin only when something it adds is first used. Until then it is shown what it added the last time, and
+   * the plugin hears no events. For one that only waits for a click.
+   */
+  onDemand?: boolean
   permissions: string[]
   settings?: Setting[]
 }

@@ -88,6 +88,8 @@ A plugin is plain JavaScript, with nothing to build. `manifest.json` names it an
 
 `author`, `settings` and `minAppVersion` can be left out. Readahead draws the settings and keeps their values. A setting is a `toggle`, `text`, `number` (with `min`, `max` and `step`), `select` (with `options`) or `color`. A `text` with `"secret": true` is for a key or a password: it is shown as dots, but is kept in the app's database as it is, not encrypted.
 
+A plugin that only waits for a click can say `"onDemand": true`. It is then started when something it added is first used, not with the app, and hears no events before that.
+
 `main.js` exports an object with `onload` and, if there is something to put away, `onunload`:
 
 ```js
@@ -121,6 +123,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | Knowing when a book opens, a page turns or a highlight changes | `api.on` |
 | A website | `api.fetch`, with `network:<domain>` |
 | Files in one folder | `api.folder`, with `fs:folder` |
+| A text file, saved where the reader picks | `api.saveFile` |
 
 `api.fetch` has no cookies and no sign-in window, so a plugin for a website needs one with an API and a key the reader can paste into a `secret` setting.
 
@@ -137,6 +140,7 @@ What goes wrong is shown on the plugin's card there. Plugins do not run on Andro
 - Each plugin runs in a sandboxed frame of its own. It cannot see the app's page, its files or other plugins: `api` is all it has.
 - It has no network but `api.fetch`, and no `localStorage`: use `api.data`.
 - HTML as text (`innerHTML`) is off. Use `api.el`, or the DOM.
+- To have the keyboard in a field when a panel, page or dialog opens, give the field `autofocus`. `focus()` works once the frame has the keyboard, which is a moment later.
 - It runs once in every window, and a book can have a window of its own. Listen to `api.data.onChange`, so one window does not undo what another saved, and do what needs doing only once when `api.app.window` is `'library'`.
 - Timers may be slowed to about once a second while none of the plugin is on screen.
 - A plugin that gets stuck, or tries to leave its page, is stopped.
