@@ -47,7 +47,7 @@ export interface Api {
   }): Added
   /** A line in the menu of a book in the library: its ⋯ button, or a right click. [library:read] */
   addBookAction(action: { id: string; name: string; icon?: string; run(book: Book): unknown }): Added
-  /** A button over selected words. On a phone it is a line in the list behind the menu's ^, so give it a clear name. [reader:selection] */
+  /** A button over selected words. On a phone it is a line in the list behind the menu's arrow, so give it a clear name. [reader:selection] */
   addSelectionAction(action: { id: string; name: string; icon?: string; run(selection: Selection): unknown }): Added
   /** A panel at the side. `open` gets an empty element to fill each time it is shown. */
   addPanel(panel: {
