@@ -2,38 +2,18 @@
 // it, and ask it to do things; `onChange` tells them when something is different.
 
 import { buildBook } from './book/build.js'
-import { codeOf, LANGUAGES, readerIn } from './ocr/languages.js'
-import { readScan, tiltOf } from './ocr/scan.js'
+import { codeOf, LANGUAGES } from './ocr/languages.js'
 import { blocksOf } from './read/blocks.js'
 import { documentOf, levelled, prepare } from './read/book.js'
 import { breathe } from './read/breathe.js'
 import { counted, languageOf } from './read/language.js'
-import { lookAt, placeOf, readPage } from './read/page.js'
-import { openPdf } from './read/pdf.js'
+import { openPdf } from './work/open.js'
 
 /** So often, in milliseconds, what was done is put away. */
 const SAVE_EVERY = 45_000
 
 /** Titles that programs write into a PDF by themselves. */
 const NO_TITLE = /^(untitled|microsoft (word|powerpoint)|document\d*|.*\.(docx?|indd|tex|dvi|qxd|pdf|pptx?|rtf|odt)$)/i
-
-async function outlineOf(pdf) {
-  const out = []
-  const walk = async (nodes, level) => {
-    for (const n of nodes) {
-      if (out.length > 3000) return
-      const title = String(n.title ?? '').replace(/\s+/g, ' ').trim()
-      const to = n.dest ? await placeOf(pdf, n.dest) : null
-      if (title) out.push({ title, level, page: to?.page, y: to?.y, x: to?.x })
-      if (n.items?.length) await walk(n.items, level + 1)
-    }
-  }
-  await walk((await pdf.file.getOutline().catch(() => null)) ?? [], 1)
-  const list = out.filter((o) => o.page)
-  // Scanners write one that only counts the pages, such as 'scan0001', 'scan0002': those are not chapters.
-  const names = new Set(list.map((o) => o.title.replace(/\d+/g, '')))
-  return list.length > 5 && list.length > pdf.pages * 0.7 && names.size < 3 ? [] : list
-}
 
 /** `block` in the place it has on its page: after what is above it in the same column. */
 export function withBlock(list, block) {
@@ -47,12 +27,10 @@ export function withBlock(list, block) {
   return [...list.slice(0, at), block, ...list.slice(at)]
 }
 
-/** `password` is asked when the PDF has one (read/pdf.js). */
+/** `password` is asked when the PDF has one (work/open.js). */
 export async function openSession(api, store, book, { t, password, onChange }) {
-  const pdf = await openPdf(api, await api.library.file(book.id), password)
+  const pdf = await openPdf(api, book.id, password)
   const kept = await store.book(book.id)
-  const info = (await pdf.file.getMetadata().catch(() => null))?.info ?? {}
-  const written = String(info.Title ?? '').trim()
   const pages = Array.from({ length: pdf.pages }, (_, i) => ({
     number: i + 1,
     /** 'auto', 'text', 'scan', 'picture' or 'skip': how the reader wants it read. */
@@ -79,9 +57,9 @@ export async function openSession(api, store, book, { t, password, onChange }) {
     pdf,
     pages,
     about: kept?.about ?? {
-      title: book.title?.trim() || (NO_TITLE.test(written) ? '' : written),
-      author: book.author?.trim() || String(info.Author ?? '').trim(),
-      language: book.language || String(info.Language ?? '').slice(0, 5),
+      title: book.title?.trim() || (NO_TITLE.test(pdf.title) ? '' : pdf.title),
+      author: book.author?.trim() || pdf.author,
+      language: book.language || pdf.language.slice(0, 5),
     },
     /** How far all pages have been looked at, up to 1. */
     looked: 0,
@@ -189,10 +167,11 @@ export async function openSession(api, store, book, { t, password, onChange }) {
       if (closed) return
       try {
         // A scan that was read before is known: only its small picture is missing (drawSmall).
-        p.raw = prepare(p.raw ?? (await readPage(pdf, p.number, p.turn)))
+        p.raw = prepare(p.raw ?? (await pdf.page(p.number, p.turn)))
         p.turn = p.raw.turn
         p.state = needs(p) ? 'queued' : 'ready'
       } catch (e) {
+        if (closed) return
         console.warn(`Page ${p.number} could not be read:`, e)
         p.state = 'failed'
         p.raw = { number: p.number, turn: 0, ...(await sizeOf(p)), runs: [], pictures: [], rules: [], drawings: [], links: [], kind: 'blank' }
@@ -203,7 +182,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
       changed('look')
       await breathe()
     }
-    outline = await outlineOf(pdf)
+    outline = await pdf.outline()
     refresh()
     for (const p of pages) {
       if (closed) return
@@ -283,12 +262,11 @@ export async function openSession(api, store, book, { t, password, onChange }) {
    */
   async function languageOfPage(p) {
     if (chosen()) return chosen()
-    const tilt = await tiltOf(pdf, p.number, p.turn)
+    const tilt = await pdf.tilt(p.number, p.turn)
     const tried = new Map()
     const attempt = async (name) => {
       if (tried.has(name)) return tried.get(name)
-      const reader = await readerIn(name)
-      const seen = await readScan(pdf, p.number, { ...reader, turn: p.turn, tilt, sample: 8 })
+      const seen = await pdf.scan(p.number, { language: name, turn: p.turn, tilt, sample: 8 })
       const text = seen.runs.map((r) => r.text).join(' ')
       tried.set(name, { name, sure: seen.sure, text })
       return tried.get(name)
@@ -323,9 +301,10 @@ export async function openSession(api, store, book, { t, password, onChange }) {
         changed('scan')
         if (howOf(p) === 'text') {
           try {
-            const { pictures, rules } = await readScan(pdf, p.number, { turn: p.turn })
+            const { pictures, rules } = await pdf.scan(p.number, { turn: p.turn })
             p.seen = { pictures, rules }
           } catch (e) {
+            if (closed) return
             console.warn(`No pictures were looked for on page ${p.number}:`, e)
             p.seen = { pictures: [], rules: [] }
           }
@@ -337,11 +316,13 @@ export async function openSession(api, store, book, { t, password, onChange }) {
           await breathe()
           continue
         }
-        let reader
+        let spoken
         try {
           language ??= await languageOfPage(p)
-          reader = await readerIn(language ?? likely()[0])
+          spoken = language ?? likely()[0]
+          await pdf.learn(spoken)
         } catch (e) {
+          if (closed) return
           console.warn('What reads scans could not be started:', e)
           p.state = 'queued'
           session.paused = true
@@ -350,7 +331,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
         }
         const began = performance.now()
         try {
-          const read = await scan(p, reader)
+          const read = await scan(p, spoken)
           if (closed) return
           if (read && p.state === 'reading') {
             p.scan = prepare(read)
@@ -390,51 +371,45 @@ export async function openSession(api, store, book, { t, password, onChange }) {
     for (const p of pages) {
       if (closed || working) return
       if (!p.raw || p.raw.small !== undefined) continue
-      p.raw.small = await lookAt(pdf, p.number, p.turn).then((l) => l.small, () => null)
+      p.raw.small = await pdf.small(p.number, p.turn).catch(() => null)
       changed('small')
       await breathe()
     }
   }
 
-  async function scan(p, reader) {
+  async function scan(p, spoken) {
     const stopped = () => closed || p.state !== 'reading'
     let turn = p.turn
-    p.tilt = await tiltOf(pdf, p.number, turn)
-    const sample = (t, tilt) => readScan(pdf, p.number, { ...reader, turn: t, tilt, sample: 4, stopped })
+    p.tilt = await pdf.tilt(p.number, turn)
+    const sample = (t, tilt, name = spoken) => pdf.scan(p.number, { language: name, turn: t, tilt, sample: 4 }, { stopped })
     // Pages are put on their side for a wide table, or go through the scanner upside down.
     let straight = await sample(turn, p.tilt)
     if (!straight) return null
     // A page in another language than the rest, such as a quotation or a preface.
     if (straight.sure < 0.9 && straight.runs.length > 12 && !chosen()) {
       const other = await languageOfPage(p)
-      if (other && other !== reader.name) {
-        const better = await readerIn(other)
-        const seen = await readScan(pdf, p.number, { ...better, turn, tilt: p.tilt, sample: 4, stopped })
+      if (other && other !== spoken) {
+        const seen = await sample(turn, p.tilt, other)
         if (!seen) return null
-        if (seen.sure > straight.sure + 0.03) [reader, straight] = [better, seen]
+        if (seen.sure > straight.sure + 0.03) [spoken, straight] = [other, seen]
       }
     }
     if (straight.sure < 0.7 && !p.turned) {
       let best = { turn, tilt: p.tilt, sure: straight.sure + 0.12 }
       for (const by of [90, 270, 180]) {
         const t = (turn + by) % 360
-        const tilt = await tiltOf(pdf, p.number, t)
+        const tilt = await pdf.tilt(p.number, t)
         const seen = await sample(t, tilt)
         if (!seen) return null
         if (seen.sure > best.sure && seen.runs.length) best = { turn: t, tilt, sure: seen.sure }
       }
       ;[turn, p.tilt] = [best.turn, best.tilt]
     }
-    const read = await readScan(pdf, p.number, {
-      ...reader,
-      turn,
-      tilt: p.tilt,
-      stopped,
-      progress(part) {
-        p.part = part
-        changed('part')
-      },
-    })
+    const progress = (part) => {
+      p.part = part
+      changed('part')
+    }
+    const read = await pdf.scan(p.number, { language: spoken, turn, tilt: p.tilt }, { stopped, progress })
     if (!read) return null
     p.turn = turn
     const { width, height } = await pdf.view(p.number, turn)
@@ -490,7 +465,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
     p.scan = null
     forget(p)
     const kind = p.raw.kind
-    p.raw = prepare({ ...(await readPage(pdf, p.number, p.turn || 360)), turn: p.turn })
+    p.raw = prepare({ ...(await pdf.page(p.number, p.turn || 360)), turn: p.turn })
     // What is on the page is the same however it is held.
     if (kind === 'scan') p.raw.kind = kind
     p.seen = null
@@ -551,8 +526,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   session.readPart = async (place, box) => {
     const p = pages[(place.from ?? place.page) - 1]
     const { turn, tilt } = place.held ?? session.held(p)
-    const reader = await readerIn(language ?? chosen() ?? likely()[0])
-    const read = await readScan(pdf, p.number, { ...reader, turn, tilt, box, stopped: () => closed })
+    const read = await pdf.scan(p.number, { language: language ?? chosen() ?? likely()[0], turn, tilt, box }, { stopped: () => closed })
     if (!read?.runs.length) return []
     const page = { number: p.number, turn, width: p.raw.width, height: p.raw.height, ...read, pictures: [], drawings: [], links: [], kind: 'scan' }
     return blocksOf(page, { ...doc, margins: new Map() }).map((b) => ({ ...b, id: session.newId(p), page: p.number }))
@@ -584,6 +558,9 @@ export async function openSession(api, store, book, { t, password, onChange }) {
       },
       progress,
       stopped: () => closed || !!stopped?.(),
+    }).catch((e) => {
+      if (closed) return null
+      throw e
     })
   }
 

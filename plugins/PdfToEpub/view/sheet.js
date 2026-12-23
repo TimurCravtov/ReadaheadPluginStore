@@ -15,17 +15,15 @@ export function sheetOf(api, t, session, { onSelect }) {
   let size = null
   let zoom = 0
   let drawn = ''
-  let turn = 0
   let canvas = null
   let crop = null
   let closed = false
 
   async function draw() {
     if (!p || closed || !room.clientWidth) return
-    const mine = ++turn
     const page = p
     const now = await session.sizeOf(page)
-    if (mine !== turn || closed) return
+    if (page !== p || closed) return
     const held = session.held(page)
     const sameSize = size && size.width === now.width && size.height === now.height
     size = now
@@ -43,11 +41,12 @@ export function sheetOf(api, t, session, { onSelect }) {
     drawn = key
     try {
       const made = await session.pdf.draw(page.number, { ...held, scale })
-      if (mine !== turn || closed) return
+      // Another one was asked for since. (The same one is not drawn twice.)
+      if (key !== drawn || closed) return
       canvas = made
       picture.replaceChildren(made)
     } catch (e) {
-      if (mine !== turn || closed) return
+      if (key !== drawn || closed) return
       drawn = ''
       console.warn('The page could not be drawn:', e)
       picture.replaceChildren(el('p', { class: 'ra-empty' }, t.notDrawn))

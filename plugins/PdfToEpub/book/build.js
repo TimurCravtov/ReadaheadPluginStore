@@ -5,7 +5,7 @@ import { flowing, levelled, noted } from '../read/book.js'
 import { textOf } from '../read/spans.js'
 import { epubOf } from './epub.js'
 import { blocksHtml, pageMark } from './html.js'
-import { drawPart, fileOf, picturesOf, QUALITY } from './images.js'
+import { QUALITY, wantedIn } from './images.js'
 
 /** A part of the book longer than this, in letters, is slow to open: it is cut, if there is a place to. */
 const LONG = 120_000
@@ -141,7 +141,7 @@ export async function buildBook(pdf, { pages, holds, doc, outline = [], about, p
     return null
   }
 
-  const pictures = await picturesOf(pdf, blocks, heldAs, quality, (part) => progress(part * 0.9), stopped)
+  const pictures = await pdf.pictures(wantedIn(blocks, heldAs), quality, { progress: (part) => progress(part * 0.9), stopped })
   if (!pictures) return null
   const image = (b) => {
     const file = pictures.get(b.id)
@@ -164,8 +164,7 @@ export async function buildBook(pdf, { pages, holds, doc, outline = [], about, p
     const page = about.cover.page ?? about.cover
     const view = await pdf.view(page, heldAs(page).turn)
     const box = about.cover.page ? about.cover : { x0: 0, y0: 0, x1: view.width, y1: view.height }
-    const canvas = await drawPart(pdf, page, heldAs(page), box, { scale: 1600 / (box.y1 - box.y0), most: 1600 })
-    const { type, ending, bytes } = await fileOf(canvas)
+    const { type, ending, bytes } = await pdf.picture(page, heldAs(page), box, { scale: 1600 / (box.y1 - box.y0), most: 1600 })
     cover = { name: `images/cover.${ending}`, type, bytes }
   }
   if (stopped?.()) return null

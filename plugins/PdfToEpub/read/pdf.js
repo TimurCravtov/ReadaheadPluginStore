@@ -1,13 +1,18 @@
-// Opens a PDF with pdf.js, and draws its pages. pdf.js wants a worker, which a plugin has none of: it then does the work
-// in the page itself, in small parts.
+// Opens a PDF with pdf.js, and draws its pages. pdf.js wants a thread of its own to read the file on. Here all of it is on
+// the one that this is on (work/thread.js), or in the page.
 
+import { loaded, pageCanvas, PARTS } from '../work/bare.js'
 import { partsIn } from './bytes.js'
+import { canvasOf } from './canvas.js'
+
+const isThread = typeof document === 'undefined'
 
 let library = null
 /** pdf.js is large, so it is loaded when the first book is opened. */
 async function load() {
-  // The worker puts itself where pdf.js looks for one that is here already.
-  const [pdfjs] = await Promise.all([import('../pdfjs/pdf.js'), import('../pdfjs/worker.js')])
+  // The part that reads files puts itself where pdf.js looks for one that is here already.
+  const all = () => Promise.all([import('../pdfjs/pdf.js'), import('../pdfjs/worker.js')])
+  const [pdfjs] = await (isThread ? loaded(all) : all())
   return pdfjs
 }
 
@@ -38,7 +43,7 @@ const MOST_PIXELS = 24_000_000
  * `password` is asked when the file has one: it is given whether the last one was wrong, and gives back a promise of
  * another, or null to give up.
  */
-export async function openPdf(api, bytes, password) {
+export async function openPdf(bytes, { mobile, password }) {
   library ??= load().catch((e) => {
     library = null
     throw e
@@ -52,6 +57,7 @@ export async function openPdf(api, bytes, password) {
     verbosity: 0,
     CMapReaderFactory: CharacterTables,
     StandardFontDataFactory: NoFonts,
+    ...(isThread && PARTS),
   })
   task.onPassword = async (again, reason) => {
     const given = await password(reason === pdfjs.PasswordResponses.INCORRECT_PASSWORD)
@@ -72,7 +78,7 @@ export async function openPdf(api, bytes, password) {
 
   /** The last pages stay ready to be drawn again: to unpack a scan takes far longer than to draw it. */
   const ready = []
-  const mostReady = api.app?.mobile ? 1 : 3
+  const mostReady = mobile ? 1 : 3
   function keep(page) {
     if (ready.includes(page)) ready.splice(ready.indexOf(page), 1)
     ready.push(page)
@@ -86,9 +92,7 @@ export async function openPdf(api, bytes, password) {
     const part = box ?? { x0: 0, y0: 0, x1: whole.width, y1: whole.height }
     const [w, h] = [part.x1 - part.x0, part.y1 - part.y0]
     const by = Math.min(scale, Math.sqrt(MOST_PIXELS / (w * h)))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.max(1, Math.round(w * by))
-    canvas.height = Math.max(1, Math.round(h * by))
+    const canvas = (isThread ? pageCanvas : canvasOf)(Math.max(1, Math.round(w * by)), Math.max(1, Math.round(h * by)))
     const viewport = page.getViewport({ scale: by, rotation, offsetX: -part.x0 * by, offsetY: -part.y0 * by })
     // Turned back around the middle of the page.
     const [x, y] = [(whole.width / 2 - part.x0) * by, (whole.height / 2 - part.y0) * by]

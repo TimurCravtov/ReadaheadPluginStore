@@ -5,6 +5,8 @@
 // { text, x0, x1, y (its baseline), size, bold, italic, mono, math, spaced (there was a space before it) }.
 
 import { areaOf, around, clustered, cut, heightOf, shareIn, widthOf } from './box.js'
+import { toText } from './bytes.js'
+import { bytesOf } from './canvas.js'
 
 const BOLD = /bold|black|heavy|demi|semibold|\bbd\b|cmbx|-bd|sfbx|-medi(ital)?$/i
 const ITALIC = /ital|oblique|cmti|cmmi|slanted|-it\b|sfti/i
@@ -255,7 +257,7 @@ const isUpright = (points) => points.every(([x, y], i) => !i || Math.abs(x - poi
 // ---- Links
 
 /** Where in the book a link leads: { page, y, x } in points from the top and the left, or null. `x` may not be known. */
-export async function placeOf(pdf, dest) {
+async function placeOf(pdf, dest) {
   try {
     const place = typeof dest === 'string' ? await pdf.file.getDestination(dest) : dest
     if (!place) return null
@@ -271,6 +273,25 @@ export async function placeOf(pdf, dest) {
     // It leads nowhere, which happens.
     return null
   }
+}
+
+/** The contents the PDF has itself: [{ title, level, page, y, x }]. */
+export async function outlineOf(pdf) {
+  const out = []
+  const walk = async (nodes, level) => {
+    for (const n of nodes) {
+      if (out.length > 3000) return
+      const title = String(n.title ?? '').replace(/\s+/g, ' ').trim()
+      const to = n.dest ? await placeOf(pdf, n.dest) : null
+      if (title) out.push({ title, level, page: to?.page, y: to?.y, x: to?.x })
+      if (n.items?.length) await walk(n.items, level + 1)
+    }
+  }
+  await walk((await pdf.file.getOutline().catch(() => null)) ?? [], 1)
+  const list = out.filter((o) => o.page)
+  // Scanners write one that only counts the pages, such as 'scan0001', 'scan0002': those are not chapters.
+  const names = new Set(list.map((o) => o.title.replace(/\d+/g, '')))
+  return list.length > 5 && list.length > pdf.pages * 0.7 && names.size < 3 ? [] : list
 }
 
 async function readLinks(pdf, page, view) {
@@ -307,7 +328,7 @@ const SMALL = 160
 /** What is drawn on a page, as a list, and `small`. */
 export async function lookAt(pdf, number, turn) {
   const { canvas, list } = await pdf.look(number, { turn, wide: SMALL })
-  return { list, small: canvas.toDataURL('image/jpeg', 0.7) }
+  return { list, small: `data:image/jpeg;base64,${toText(await bytesOf(canvas, 'image/jpeg', 0.7))}` }
 }
 
 /** What is on a page, and `small`, a picture of it as an address. */

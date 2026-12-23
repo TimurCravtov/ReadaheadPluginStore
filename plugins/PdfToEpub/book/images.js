@@ -3,25 +3,15 @@
 
 import { around } from '../read/box.js'
 import { breathe } from '../read/breathe.js'
-import { toBytes } from '../read/bytes.js'
+import { bytesOf, canvasOf } from '../read/canvas.js'
 
 /** Pixels to a point, and the widest a picture can be. */
 export const QUALITY = { small: { scale: 1.5, most: 1000 }, standard: { scale: 2.6, most: 1700 }, sharp: { scale: 4.2, most: 2600 } }
 
-/** `toBlob` waits until the browser has nothing else to do, a second for every picture: this does not. */
-const bytesOf = (canvas, type, quality) => {
-  const url = canvas.toDataURL(type, quality)
-  if (!url.startsWith(`data:${type}`)) throw new Error('The picture could not be made')
-  return toBytes(url.slice(url.indexOf(',') + 1))
-}
-
 /** Whether a picture has large plain areas, as a drawing has and a photograph has not. */
 function isPlain(canvas) {
-  const small = document.createElement('canvas')
   const [w, h] = [Math.min(160, canvas.width), Math.min(160, canvas.height)]
-  small.width = w
-  small.height = h
-  const context = small.getContext('2d', { willReadFrequently: true })
+  const context = canvasOf(w, h).getContext('2d', { willReadFrequently: true })
   // Without smoothing: it would make greys that are not there.
   context.imageSmoothingEnabled = false
   context.drawImage(canvas, 0, 0, w, h)
@@ -36,37 +26,42 @@ function isPlain(canvas) {
 }
 
 /** A canvas as a file: { type, bytes, ending }. Drawings and formulas keep their sharp edges as PNG, if it is not much larger. */
-export async function fileOf(canvas) {
-  const photo = bytesOf(canvas, 'image/jpeg', 0.85)
+async function fileOf(canvas) {
+  const photo = await bytesOf(canvas, 'image/jpeg', 0.85)
   if (isPlain(canvas)) {
     await breathe()
-    const plain = bytesOf(canvas, 'image/png')
+    const plain = await bytesOf(canvas, 'image/png')
     if (plain.length < photo.length * 1.6 || plain.length < 40_000) return { type: 'image/png', ending: 'png', bytes: plain }
   }
   return { type: 'image/jpeg', ending: 'jpg', bytes: photo }
 }
 
 /** The part of a page that a block is, on a canvas. `page` has { turn, tilt }. */
-export function drawPart(pdf, number, page, box, { scale, most }) {
+function drawPart(pdf, number, page, box, { scale, most }) {
   const width = Math.max(box.x1 - box.x0, 1)
   return pdf.draw(number, { box, turn: page.turn, tilt: page.tilt, scale: Math.min(scale, most / width) })
 }
 
-/** Every picture in `blocks`: a Map from the id of the block to its file. `progress` is told how much is done. */
-export async function picturesOf(pdf, blocks, pageOf, quality, progress = () => {}, stopped = () => false) {
+/** A part of a page as a file: { type, bytes, ending }. */
+export const pictureOf = async (pdf, number, page, box, how) => fileOf(await drawPart(pdf, number, page, box, how))
+
+/** What `picturesOf` has to know of each picture in `blocks`. `heldAs` says how a page is held: { turn, tilt }. */
+export const wantedIn = (blocks, heldAs) =>
+  blocks
+    .filter((b) => b.type === 'picture')
+    // A part that was cut out may be of another page than the one it stands on, and says how that was held then.
+    .map(({ id, page, from = page, held = heldAs(from), formula, x0, y0, x1, y1 }) => ({ id, number: from, held: { turn: held.turn, tilt: held.tilt }, formula, x0, y0, x1, y1 }))
+
+/** Every picture that is `wanted` (wantedIn): a Map from the id of its block to its file. `progress` is told how much is done. */
+export async function picturesOf(pdf, wanted, quality, { progress = () => {}, stopped = () => false }) {
   const found = new Map()
-  const wanted = blocks.filter((b) => b.type === 'picture')
   // A formula is small, and is looked at closely.
   const scaleOf = (b) => Math.min(b.formula ? Math.max(quality.scale, 3) : quality.scale, quality.most / Math.max(b.x1 - b.x0, 1))
-  /** What was cut out by hand says how the page was held then. */
-  const heldAs = (b) => b.held ?? pageOf(b.from ?? b.page)
   let sheet = null
   for (const [i, b] of wanted.entries()) {
     if (stopped()) return null
-    // A part that was cut out may be of another page than the one it stands on.
-    const number = b.from ?? b.page
-    const page = heldAs(b)
-    const others = wanted.filter((o) => (o.from ?? o.page) === number && heldAs(o).turn === page.turn && heldAs(o).tilt === page.tilt)
+    const { number, held: page } = b
+    const others = wanted.filter((o) => o.number === number && o.held.turn === page.turn && o.held.tilt === page.tilt)
     let canvas
     if (others.length > 1) {
       // Drawing a page takes long, and cutting a part out of it does not: it is drawn once for all of them.
@@ -89,10 +84,8 @@ export async function picturesOf(pdf, blocks, pageOf, quality, progress = () => 
 
 /** A part of a page that is drawn already: { canvas, box, scale }. `wanted`: pixels to a point. */
 export function cutOut({ canvas: from, box, scale }, b, wanted) {
-  const canvas = document.createElement('canvas')
   const by = Math.min(scale, wanted)
-  canvas.width = Math.max(1, Math.round((b.x1 - b.x0) * by))
-  canvas.height = Math.max(1, Math.round((b.y1 - b.y0) * by))
+  const canvas = canvasOf(Math.max(1, Math.round((b.x1 - b.x0) * by)), Math.max(1, Math.round((b.y1 - b.y0) * by)))
   const context = canvas.getContext('2d')
   context.imageSmoothingQuality = 'high'
   context.drawImage(from, (b.x0 - box.x0) * scale, (b.y0 - box.y0) * scale, (b.x1 - b.x0) * scale, (b.y1 - b.y0) * scale, 0, 0, canvas.width, canvas.height)
