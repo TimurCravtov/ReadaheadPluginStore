@@ -1,7 +1,7 @@
 {
   "id": "VoiceNotes",
   "name": "Voice notes",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "Readahead",
   "authorUrl": "https://timurcravtov.github.io/Readahead/",
   "onDemand": true,
@@ -10,7 +10,7 @@
     {
       "key": "quality",
       "name": "Quality",
-      "description": "All notes together can take 5 MB, so that they sync. In Opus that is about 30 minutes of low, 15 of standard or 8 of high quality.",
+      "description": "All notes together can take 5 MB, so that they sync. In M4A that is about 5 minutes on most devices, whatever the quality. In Opus it is about 30 of low, 15 of standard or 8 of high quality.",
       "type": "select",
       "default": "standard",
       "options": [
@@ -22,12 +22,12 @@
     {
       "key": "format",
       "name": "Format",
-      "description": "AAC plays on older Apple devices too, but fits only about 5 minutes. A device that cannot record in one uses the other.",
+      "description": "M4A plays almost everywhere once downloaded. Opus takes a third of the room or less. A device that cannot record in one uses the other.",
       "type": "select",
-      "default": "opus",
+      "default": "aac",
       "options": [
-        { "value": "opus", "name": "Opus" },
-        { "value": "aac", "name": "AAC" }
+        { "value": "aac", "name": "M4A" },
+        { "value": "opus", "name": "Opus" }
       ]
     },
     { "key": "noise", "name": "Reduce background noise", "type": "toggle", "default": true },
