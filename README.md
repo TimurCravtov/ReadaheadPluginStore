@@ -112,9 +112,12 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | The menu of a book in the library (⋯ or a right click) | `api.addBookAction` |
 | A dialog | `api.openDialog` |
 | A panel at the side | `api.addPanel` |
+| A page with the whole window, and a button for it in the library's title bar | `api.addPage` |
+| A widget at the top of the library, beside Continue reading | `api.addWidget` |
 | The list of commands (Ctrl+P), with a hotkey | `api.addCommand` |
 | The settings over an open book, in the Plugins tab | `settings` in the manifest, and commands |
 | Books, highlights, bookmarks and characters | `api.library`, `api.highlights`, `api.bookmarks`, `api.characters` |
+| Opening a book, at a place in it | `api.library.open` |
 | Knowing when a book opens, a page turns or a highlight changes | `api.on` |
 | A website | `api.fetch`, with `network:<domain>` |
 | Files in one folder | `api.folder`, with `fs:folder` |

@@ -42,7 +42,7 @@ export default {
     // ---- Keeping something between starts.
     const today = new Date().toDateString()
     let kept = (await api.data.load()) ?? { day: today, pages: 0 }
-    if (kept.day !== today) kept = { ...kept, day: today, pages: 0 }
+    if (kept.day !== today) kept = { ...kept, day: today, pages: 0, before: [...(kept.before ?? []), kept.pages].slice(-6) }
     // The plugin runs once in every window, so another one may have saved something newer.
     api.data.onChange((newer) => {
       kept = newer
@@ -57,6 +57,7 @@ export default {
     // ---- A panel. `open` gets an empty element to fill.
     let shown = null
     async function refresh() {
+      widget.refresh()
       const at = shown
       if (!at) return
       const book = await api.reader.book()
@@ -65,7 +66,7 @@ export default {
       if (at !== shown) return // closed meanwhile
       at.replaceChildren(
         el('h2', {}, book ? book.title : 'No book is open'),
-        book && el('p', { class: 'ra-quiet' }, `${Math.round((position?.progress ?? 0) * 100)}% read, ${position?.chapter ?? ''}`),
+        el('p', { class: 'ra-quiet' }, book ? `${Math.round((position?.progress ?? 0) * 100)}% read, ${position?.chapter ?? ''}` : 'Open one to see it here'),
         el('p', {}, el('span', { class: 'ra-chip' }, `${kept.pages} pages today`)),
         highlights.length
           ? el('div', {}, highlights.map((h) => el('button', { class: 'ra-row', onclick: () => api.reader.goTo(h.cfi) }, el('span', {}, h.text))))
@@ -85,6 +86,45 @@ export default {
     })
     api.on('highlights', refresh)
     api.on('book-open', refresh)
+
+    // ---- A page, with the whole window to itself. `show` can hand it something to open with.
+    const page = api.addPage({
+      id: 'books',
+      name: 'Books by author',
+      icon: 'person',
+      where: 'library',
+      async open(element, author) {
+        const books = (await api.library.books()).filter((b) => !author || b.author === author)
+        const authors = [...new Set(books.map((b) => b.author || 'Unknown author'))].sort((a, b) => a.localeCompare(b))
+        element.append(
+          ...authors.map((name) =>
+            el(
+              'section',
+              {},
+              el('h2', {}, name),
+              books.filter((b) => (b.author || 'Unknown author') === name).map((b) =>
+                el('button', { class: 'ra-row', onclick: () => api.library.open(b.id) }, el('span', {}, b.title), el('span', { class: 'ra-quiet' }, `${Math.round(b.progress * 100)}%`)),
+              ),
+            ),
+          ),
+        )
+      },
+    })
+    api.addBookAction({ id: 'author', name: 'More by this author', icon: 'person', run: (book) => page.show(book.author) })
+
+    // ---- A widget at the top of the library. `render` says what is on it, and the app draws it.
+    const widget = api.addWidget({
+      id: 'today',
+      name: 'Pages today',
+      icon: 'book',
+      render: () => ({
+        label: 'Pages today',
+        title: kept.pages ? `${kept.pages} pages` : 'Nothing yet',
+        bars: kept.before && [...kept.before.map((value) => ({ value, label: 'Before' })), { value: kept.pages, label: 'Today' }],
+        buttons: [{ name: 'Books by author', icon: 'person', run: () => page.show() }],
+        open: () => panel.show(),
+      }),
+    })
 
     // ---- Files, in the one folder the reader picks.
     async function exportNotes() {

@@ -36,8 +36,8 @@ export interface Api {
     icon?: string
     /** Such as 'Ctrl+Shift+B'. It needs Ctrl or Alt, and cannot be one the app uses. */
     hotkey?: string
-    /** 'book': only while a book is open. */
-    where?: 'book'
+    /** 'book': only while a book is open. 'library': only while none is. */
+    where?: 'book' | 'library'
     run(): unknown
   }): Added
   /** A line in the menu of a book in the library: its ⋯ button, or a right click. [library:read] */
@@ -52,6 +52,25 @@ export interface Api {
     open(element: HTMLElement): unknown
     close?(): unknown
   }): Added & { show(): Promise<void>; hide(): Promise<void> }
+  /**
+   * A page with the whole window to itself, under the app's title bar, which has the way back. It has a button in the
+   * library's title bar on a computer, and is in the list of commands. `open` gets an empty element to fill, and what
+   * `show` was given.
+   */
+  addPage(page: {
+    id: string
+    name: string
+    icon?: string
+    /** Where it is offered. `show` works anywhere. */
+    where?: 'book' | 'library'
+    open(element: HTMLElement, given: any): unknown
+    close?(): unknown
+  }): Added & { show(given?: unknown): Promise<void>; hide(): Promise<void> }
+  /**
+   * A widget at the top of the library. The app draws it from what `render` gives back; null hides it. The reader can
+   * hide it too, and choose the order. It is drawn again each time the library is shown, and when you call `refresh`.
+   */
+  addWidget(widget: { id: string; name: string; icon?: string; render(): Widget | null | Promise<Widget | null> }): Added & { refresh(): Promise<void> }
   /** A dialog over the app, as tall as what is in it. `open` gets an empty element to fill, and a way to close it. */
   openDialog(dialog: {
     title: string
@@ -85,7 +104,12 @@ export interface Api {
   on<E extends keyof Events>(event: E, handler: (detail: Events[E]) => unknown): () => void
 
   /** [library:read] */
-  library: { books(): Promise<Book[]>; book(id: string): Promise<Book> }
+  library: {
+    books(): Promise<Book[]>
+    book(id: string): Promise<Book>
+    /** Open it where it was left, or at a place in it. */
+    open(id: string, cfi?: string): Promise<void>
+  }
   /** [highlights:read, highlights:write] */
   highlights: {
     list(bookId: string): Promise<Highlight[]>
@@ -154,7 +178,30 @@ export interface Added {
   remove(): void
 }
 
+export interface Widget {
+  /** The id of a book: its cover is shown, and a click opens it if there is no `open`. */
+  book?: string
+  /** The name of one of the app's icons, in place of a cover. */
+  icon?: string
+  /** The small line on top; the widget's name if left out. */
+  label?: string
+  title?: string
+  text?: string
+  /** A bar from 0 to 1. */
+  progress?: number
+  /** Up to 4 numbers with a word under each. */
+  stats?: { value: string | number; label: string }[]
+  /** Up to 31 columns, such as pages a day. */
+  bars?: { value: number; label: string }[]
+  /** Up to 3 round buttons. */
+  buttons?: { name: string; icon: string; run(): unknown }[]
+  /** What a click on the widget does. */
+  open?(): unknown
+}
+
 export interface Events {
+  /** The library was read again: a book was added, removed, read or synced. [library:read] */
+  library: null
   /** [library:read] */
   'book-open': Book
   /** [library:read] */
