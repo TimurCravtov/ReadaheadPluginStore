@@ -23,7 +23,7 @@ export function stripOf(api, t, session, onPick) {
     update() {
       for (const [p, { cell, mark, paper }] of cells) {
         const how = p.raw ? session.howOf(p) : null
-        const state = p.state === 'failed' ? 'failed' : how === 'skip' ? 'skip' : p.state === 'reading' ? 'reading' : p.state === 'queued' ? 'queued' : p.scan && p.sure < 0.8 && how === 'scan' ? 'unsure' : p.touched ? 'touched' : ''
+        const state = p.state === 'failed' ? 'failed' : how === 'skip' ? 'skip' : p.state === 'reading' ? 'reading' : p.state === 'queued' ? 'queued' : session.isUnsure(p) ? 'unsure' : p.touched ? 'touched' : ''
         const text = state === 'reading' ? `${Math.round(p.part * 100)}%` : { failed: '!', unsure: '?', queued: '…', touched: '✎' }[state] ?? ''
         if (cell.dataset.state !== state) {
           cell.dataset.state = state

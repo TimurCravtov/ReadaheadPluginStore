@@ -4,6 +4,7 @@ import { icon } from '../icons.js'
 import { LANGUAGES } from '../ocr/languages.js'
 import { shareIn } from '../read/box.js'
 import { withBlock } from '../session.js'
+import { scansSoFar } from './progress.js'
 import { sheetOf } from './sheet.js'
 import { stepIcons, stripOf } from './strip.js'
 import { textPane } from './text.js'
@@ -171,20 +172,17 @@ export function openDesk(api, t, session, element, { onBack, onMake }) {
     el('option', { value: 'auto' }),
     ...Object.entries(LANGUAGES).map(([k, [name]]) => el('option', { value: k }, name)),
   ])
-  const minutes = (ms) => (ms < 50_000 ? t.lessThanMinute : ms < 5_400_000 ? t.minutes(Math.max(1, Math.round(ms / 60_000))) : t.hours((ms / 3_600_000).toLocaleString(app.language, { maximumFractionDigits: 1 })))
   function drawStatus() {
     const left = session.scansLeft()
     const read = session.scansRead()
-    const time = session.timeLeft()
     const failed = session.pages.filter((q) => q.state === 'failed').length
     let line = t.count(total)
     let part = null
     if (session.looked < 1) [line, part] = [t.lookingAt(Math.min(total, Math.round(session.looked * total) + 1), total), session.looked]
     else if (session.error) line = t.notRead
     else if (left) {
-      const all = left + read
-      const reading = session.pages.find((q) => q.state === 'reading')
-      ;[line, part] = [`${t.readingScans(Math.min(all, read + 1), all)}${time && !session.paused ? ` · ${minutes(time)}` : ''}`, (read + (reading?.part ?? 0)) / all]
+      const soFar = scansSoFar(t, app, session)
+      ;[line, part] = [soFar.line, soFar.part]
     } else if (failed) line = `${line} · ${t.someFailed(failed)}`
     status.replaceChildren(...[el('span', {}, line), part !== null && el('i', { class: 'bar-of', style: { '--part': '' } }, el('b', { style: { width: `${(part * 100).toFixed(1)}%` } }))].filter(Boolean))
     const canPause = session.looked >= 1 && (left || session.error)

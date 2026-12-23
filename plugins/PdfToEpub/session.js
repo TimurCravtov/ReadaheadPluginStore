@@ -136,6 +136,8 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   /** A scan nobody has read yet. What the reader adds to it waits in `added` until it is. */
   const isUnread = (p) => !p.touched && howOf(p) === 'scan' && !p.scan
   session.isUnread = (p) => !!p.raw && isUnread(p)
+  /** What was read there may well be wrong. A page with nothing on it is not. */
+  session.isUnsure = (p) => howOf(p) === 'scan' && !!p.scan?.runs.length && p.sure < 0.8
 
   /** The blocks of a page: as found, or as the reader has left them. */
   function blocks(p) {
@@ -225,6 +227,8 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   /** The one on show goes first. */
   let first = null
   let working = false
+  /** Those who wait for all scans (`allRead`). */
+  const ends = new Set()
   let tries = 0
   /** How long the last pages took, in milliseconds. */
   const paces = []
@@ -239,6 +243,29 @@ export async function openSession(api, store, book, { t, password, onChange }) {
     return each * pages.reduce((sum, p) => sum + (p.state === 'queued' ? 1 : p.state === 'reading' ? 1 - p.part : 0), 0)
   }
   session.first = (p) => (first = p)
+  /**
+   * Waits until all scans are read. Gives back 'read', 'stopped' (by `signal`), 'closed' (another PDF was opened), or
+   * 'error' if they cannot be read.
+   */
+  session.allRead = (signal) =>
+    new Promise((done) => {
+      if (session.paused) session.pause(false)
+      const end = (how) => {
+        stop()
+        ends.delete(end)
+        signal.removeEventListener('abort', aborted)
+        done(how)
+      }
+      const aborted = () => end('stopped')
+      const look = () => {
+        if (session.error) end('error')
+        else if (!session.scansLeft()) end('read')
+      }
+      const stop = session.listen(look)
+      ends.add(end)
+      signal.addEventListener('abort', aborted)
+      look()
+    })
 
   const chosen = () => [session.about.scanLanguage, api.settings.get('language')].find((name) => LANGUAGES[name])
   /** The likeliest languages, the first of them first. */
@@ -592,6 +619,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   session.close = async () => {
     await save()
     closed = true
+    for (const end of [...ends]) end('closed')
     await pdf.close()
   }
 

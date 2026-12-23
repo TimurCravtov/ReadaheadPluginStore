@@ -1,12 +1,7 @@
 // The first page: the PDFs in the library, those that are begun before the others, and a way to add one.
 
 import { icon } from '../icons.js'
-
-/** The colour of the cover the app makes up for a book that has none: the same one here. */
-const hueOf = (title) => [...title].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)
-
-/** The covers seen so far, by book: they are there at once the next time, also while a scan is being read. */
-const covers = new Map()
+import { faceOf, showCover } from './covers.js'
 
 /** `session`: the PDF that is being read meanwhile, if there is one. */
 export function openShelf(api, t, store, element, { books, session, onPick }) {
@@ -18,36 +13,20 @@ export function openShelf(api, t, store, element, { books, session, onPick }) {
 
   // ---- Covers, each when it comes into sight
   const waiting = new Map()
-  const show = (face, link) => {
-    const img = el('img', { src: link, alt: '' })
-    // One that cannot be shown leaves the made-up cover.
-    img.decode().then(() => face.append(img), () => {})
-  }
   const watcher = new IntersectionObserver(
     (seen) => {
       for (const { target, isIntersecting } of seen) {
         if (!isIntersecting) continue
         watcher.unobserve(target)
-        const id = waiting.get(target)
-        api.library.cover(id).then(
-          (picture) => {
-            if (!picture) return
-            covers.set(id, URL.createObjectURL(picture))
-            if (!closed) show(target, covers.get(id))
-          },
-          (e) => console.warn('A cover could not be read:', e),
-        )
+        showCover(api, target, waiting.get(target))
       }
     },
     { root: element, rootMargin: '400px' },
   )
-  function faceOf(b) {
-    const face = el('span', { class: 'face' }, el('span', { class: 'drawn', style: `--h: ${hueOf(b.title)}` }, el('span', {}, b.title)))
-    if (covers.has(b.id)) show(face, covers.get(b.id))
-    else {
-      waiting.set(face, b.id)
-      watcher.observe(face)
-    }
+  function coverOf(b) {
+    const face = faceOf(api, b)
+    waiting.set(face, b.id)
+    watcher.observe(face)
     return face
   }
 
@@ -68,7 +47,7 @@ export function openShelf(api, t, store, element, { books, session, onPick }) {
       drawn.set(b.id, more)
       drawSoFar(b)
     }
-    return el('button', { class: 'book', title: b.title, onclick: () => onPick(b) }, faceOf(b), el('span', {}, el('span', { class: 'name' }, b.title), b.author ? el('span', { class: 'by' }, b.author) : null, more))
+    return el('button', { class: 'book', title: b.title, onclick: () => onPick(b) }, coverOf(b), el('span', {}, el('span', { class: 'name' }, b.title), b.author ? el('span', { class: 'by' }, b.author) : null, more))
   }
   const cards = new Map(pdfs.map((b) => [b, cardOf(b)]))
 

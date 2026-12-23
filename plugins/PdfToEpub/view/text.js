@@ -248,7 +248,7 @@ export function textPane(api, t, session, { onSelect, onAdjust, onCover }) {
     const blocks = session.blocks(p)
     const how = p.raw && session.howOf(p)
     const say = !p.raw ? t.looking : p.state === 'failed' ? t.failed : how === 'skip' ? t.skipped : session.isUnread(p) ? (p.state === 'reading' ? t.readingThis : t.waitsForReading) : !blocks.length ? t.nothing : null
-    const unsure = how === 'scan' && p.scan && p.sure < 0.8 && !p.touched
+    const unsure = session.isUnsure(p) && !p.touched
     list.replaceChildren(
       ...[say && el('p', { class: 'say' }, say), unsure && el('p', { class: 'say' }, t.unsure)].filter(Boolean),
       ...blocks.map((b) => el('div', { class: 'part', 'data-id': b.id, 'data-kind': b.type, 'aria-current': b.id === selected ? 'true' : null, onclick: () => b.id !== selected && onSelect(b.id) }, contentOf(b))),

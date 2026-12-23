@@ -44,8 +44,32 @@ export const LOOK = `
   .bar-of { display: block; height: 4px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--fg) 12%, transparent); }
   .bar-of b { display: block; height: 100%; background: var(--accent); transition: width 200ms ease; }
 
+  /* While a PDF is opened. The bar is the fuse, and the tip goes along it with the sparks. */
+  /* Sparks fly past the edge of a phone: nothing is to be scrolled to there. */
+  .ra-page.opens { overflow: hidden; }
+  .opening { margin: auto; display: flex; flex-direction: column; align-items: center; width: min(100%, 340px); padding: 1rem 0 4rem; text-align: center; animation: comes 260ms ease-out; }
+  .opening .face { width: 132px; }
+  .opening h1 { margin: 1.1rem 0 1.5rem; max-width: 100%; font-size: 1rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  .opening .ra-quiet { margin-top: 0.9rem; font-variant-numeric: tabular-nums; }
+  .fuse { position: relative; width: 100%; height: 5px; }
+  .fuse .track { position: absolute; inset: 0; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--fg) 12%, transparent); }
+  .fuse b { display: block; height: 100%; transform-origin: 0 0; background: linear-gradient(90deg, var(--accent) 60%, #ffab3d); }
+  .fuse b, .fuse .tip { transition: transform 420ms cubic-bezier(0.2, 0.7, 0.3, 1); will-change: transform; }
+  .slowly .fuse b, .slowly .fuse .tip { transition: transform 5s cubic-bezier(0.1, 0.7, 0.3, 1); }
+  .fuse .tip { position: absolute; inset: 0; pointer-events: none; }
+  .fuse .tip::before { content: ''; position: absolute; left: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, #ffd876 34%, color-mix(in srgb, #ff8a2f 55%, transparent) 55%, transparent 72%); animation: glows 260ms ease-in-out infinite alternate; }
+  .sparks { position: absolute; left: 0; top: 50%; }
+  .sparks i { position: absolute; left: -4px; top: -1px; width: 8px; height: 2px; border-radius: 1px; opacity: 0; will-change: transform, opacity; }
+  .opening.done .tip::before { animation: bursts 460ms 160ms ease-out forwards; }
+  html.no-motion .tip { display: none; }
+  @keyframes comes { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes glows { from { transform: scale(0.85); } to { transform: scale(1.25); } }
+  @keyframes bursts { 40% { transform: scale(4); opacity: 0.9; } to { transform: scale(6); opacity: 0; } }
+
   /* The desk has the whole window, and only its parts scroll. */
   .ra-page.desk { padding: 0; gap: 0; overflow: hidden; }
+  .desk > * { animation: appears 220ms ease-out; }
+  @keyframes appears { from { opacity: 0; } }
   .desk > .columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 132px minmax(0, 1.05fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
   .desk { --line: color-mix(in srgb, var(--fg) 11%, transparent); --text: #5b7fb8; --heading: var(--accent); --table: #b07a2a; --photo: #3f9467; --note: #8a6bb5; }
   .top { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem 0.6rem 0.5rem; }

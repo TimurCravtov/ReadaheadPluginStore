@@ -1,11 +1,16 @@
-// The last questions, and then the book.
+// The last questions, and then the book. It waits for the scans: a page that is not read yet is only a picture.
+
+import { scansSoFar } from './progress.js'
 
 const LANGUAGES = 'en fr de es it pt nl pl ro ru uk be bg ca cs da el et eu fi ga hr hu id is ja ko la lt lv nb sk sl sq sr sv tr vi zh ar fa he hi'.split(' ')
 
 export function openFinish(api, t, session, { onOpen }) {
   const { el, settings, app } = api
   const { about, pages } = session
-  let stopped = false
+  // One at a time: this one takes the place of one that waits in the background.
+  session.making?.abort()
+  const making = new AbortController()
+  /** The dialog can be closed, and the book is made all the same. Only Cancel stops it. */
   let shown = true
   const nameOf = (code) => {
     try {
@@ -33,23 +38,64 @@ export function openFinish(api, t, session, { onOpen }) {
       const quality = el('select', {}, ['small', 'standard', 'sharp'].map((q) => el('option', { value: q }, t.qualities[q])))
       quality.value = settings.get('pictures')
 
-      const unread = pages.filter((p) => session.isUnread(p)).length
+      const left = session.scansLeft()
       const failed = pages.filter((p) => p.state === 'failed').length
-      const notes = [unread && t.unread(unread), failed && t.someFailed(failed)].filter(Boolean).map((line) => el('p', { class: 'warn' }, line))
-      const start = el('button', { class: 'ra-main', onclick: run }, t.makeIt)
-      const form = [field(t.title, title), field(t.author, author), el('div', { class: 'two' }, field(t.language, language), field(t.cover, cover)), field(t.quality, quality), ...notes, el('div', { class: 'ra-buttons' }, el('button', { class: 'ghost', onclick: close }, t.cancel), start)]
-      element.replaceChildren(...form)
+      const notes = [left && t.waits(left), failed && t.someFailed(failed)].filter(Boolean).map((line) => el('p', { class: 'warn' }, line))
+      const buttons = (...all) => el('div', { class: 'ra-buttons' }, all)
+      const stop = () => {
+        making.abort()
+        close()
+      }
+      const asPictures = () => el('button', { class: 'ghost', onclick: async () => (await take()) && make() }, t.makeNow)
+      const start = el('button', { class: 'ra-main', onclick: async () => (await take()) && wait() }, t.makeIt)
+      element.replaceChildren(field(t.title, title), field(t.author, author), el('div', { class: 'two' }, field(t.language, language), field(t.cover, cover)), field(t.quality, quality), ...notes, buttons(left ? asPictures() : el('button', { class: 'ghost', onclick: close }, t.cancel), start))
 
-      async function run() {
+      /** What is written in the form, if it is still there. */
+      async function take() {
+        if (!title.isConnected) return true
         if (!title.value.trim()) return title.focus()
-        Object.assign(about, { title: title.value.trim(), author: author.value.trim(), language: language.value, cover: cover.value === 'part' ? about.cover : cover.value === 'first' ? 1 : 0 })
+        // A language nobody chose is found again when the scans are read.
+        Object.assign(about, { title: title.value.trim(), author: author.value.trim(), language: language.value === own ? about.language : language.value, cover: cover.value === 'part' ? about.cover : cover.value === 'first' ? 1 : 0 })
         if (quality.value !== settings.get('pictures')) await settings.set('pictures', quality.value)
         session.save()
+        return true
+      }
+
+      async function wait() {
+        if (!session.scansLeft()) return make()
+        const line = el('p', { role: 'status' })
+        const fill = el('b')
+        const draw = () => {
+          if (!session.scansLeft()) return
+          const soFar = scansSoFar(t, app, session)
+          line.textContent = soFar.line
+          fill.style.width = `${(soFar.part * 100).toFixed(1)}%`
+        }
+        draw()
+        element.replaceChildren(line, el('i', { class: 'bar-of' }, fill), el('p', { class: 'ra-quiet' }, t.meanwhile), buttons(el('button', { class: 'ghost', onclick: stop }, t.cancel), el('button', { class: 'ra-main', onclick: close }, t.background)))
+        const unlisten = session.listen(draw)
+        session.making = making
+        const how = await session.allRead(making.signal)
+        unlisten()
+        if (session.making === making) session.making = null
+        if (how === 'read') make()
+        else if (how === 'closed') api.notice(t.notFinished(about.title))
+        else if (how === 'error') {
+          if (!shown) return api.notice(t.notRead)
+          element.replaceChildren(el('p', { class: 'warn', role: 'alert' }, t.notRead), buttons(asPictures(), el('button', { class: 'ra-main', onclick: wait }, t.again)))
+        }
+      }
+
+      async function make() {
+        const stopped = () => making.signal.aborted
+        session.making = making
         const fill = el('b', { style: { width: '0%' } })
-        element.replaceChildren(el('p', { role: 'status' }, t.making), el('i', { class: 'bar-of' }, fill), el('div', { class: 'ra-buttons' }, el('button', { class: 'ghost', onclick: close }, t.cancel)))
+        element.replaceChildren(el('p', { role: 'status' }, t.making), el('i', { class: 'bar-of' }, fill), buttons(el('button', { class: 'ghost', onclick: stop }, t.cancel)))
         try {
-          const made = await session.build((part) => (fill.style.width = `${Math.round(part * 100)}%`), () => stopped)
-          if (!made || stopped) return
+          const made = await session.build((part) => (fill.style.width = `${Math.round(part * 100)}%`), stopped)
+          if (stopped()) return
+          // Another PDF was opened meanwhile.
+          if (!made) return api.notice(t.notFinished(about.title))
           const { book } = await api.library.add(made.name, made.bytes)
           session.made = book.id
           if (!shown) return api.notice(t.isMade(about.title))
@@ -60,15 +106,17 @@ export function openFinish(api, t, session, { onOpen }) {
             el('div', { class: 'ra-buttons' }, el('button', { class: 'ghost', onclick: close }, t.stay), el('button', { class: 'ra-main', autofocus: true, onclick: () => (close(), onOpen(book.id)) }, t.open)),
           )
         } catch (e) {
-          if (stopped) return
+          if (stopped()) return
           console.warn('The book could not be made:', e)
+          if (!shown) return api.notice(t.notMade)
           element.replaceChildren(el('p', { class: 'warn', role: 'alert' }, t.notMade), el('div', { class: 'ra-buttons' }, el('button', { class: 'ghost', onclick: close }, t.close)))
+        } finally {
+          if (session.making === making) session.making = null
         }
       }
     },
     close() {
       shown = false
-      stopped = true
     },
   })
 }

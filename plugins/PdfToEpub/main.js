@@ -2,6 +2,7 @@
 // it is in read/ (text, columns, tables) and ocr/ (scans), what writes the book in book/, and the screens in view/.
 import { LOOK } from './look.js'
 import { storeOf } from './store.js'
+import { openingOf } from './view/opening.js'
 import { wordsIn } from './words.js'
 
 export default {
@@ -22,7 +23,7 @@ export default {
     function clear() {
       view?.close?.()
       view = null
-      element?.classList.remove('desk', 'start')
+      element?.classList.remove('desk', 'start', 'opens')
       element?.replaceChildren()
     }
 
@@ -34,7 +35,7 @@ export default {
       if (mine === turn && element) view = openShelf(api, t, store, element, { books, session, onPick: work })
     }
 
-    async function sessionFor(book, isWanted) {
+    async function sessionFor(book, isWanted, opening) {
       if (session?.book.id === book.id) return session
       const { openSession } = await import('./session.js')
       const { askPassword } = await import('./view/finish.js')
@@ -44,12 +45,15 @@ export default {
       let left = 0
       const made = await openSession(api, store, book, {
         t,
-        password: (wrong) => askPassword(api, t, wrong),
+        async password(wrong) {
+          opening?.hold(true)
+          return askPassword(api, t, wrong).finally(() => opening?.hold(false))
+        },
         onChange(what) {
           if (what !== 'scan' || session !== made) return
           const now = session.scansLeft()
           // Nobody is watching: say when it is done.
-          if (left && !now && !element) api.notice(t.allRead(book.title))
+          if (left && !now && !element && !session.making) api.notice(t.allRead(book.title))
           left = now
         },
       })
@@ -65,20 +69,24 @@ export default {
       const mine = ++turn
       const isWanted = () => mine === turn && !!element
       clear()
-      element.append(el('p', { class: 'ra-empty', role: 'status' }, t.opening))
+      // One that is open already is there at once.
+      const opening = session?.book.id === book.id ? null : openingOf(api, t, element, book)
+      view = opening
       let ready
       try {
-        ready = await sessionFor(book, isWanted)
+        ready = await sessionFor(book, isWanted, opening)
       } catch (e) {
         if (!isWanted()) return
         const isLocked = e?.name === 'PasswordException'
         if (!isLocked) console.warn('The PDF could not be opened:', e)
+        clear()
         element.replaceChildren(el('div', { class: 'ra-empty' }, el('p', {}, isLocked ? t.stillLocked : t.notOpened), el('button', { class: 'ghost', onclick: shelf }, t.all)))
         return
       }
       if (!ready || !isWanted()) return
-      const [{ openDesk }, { openFinish }] = await Promise.all([import('./view/desk.js'), import('./view/finish.js')])
+      const [{ openDesk }, { openFinish }] = await Promise.all([import('./view/desk.js'), import('./view/finish.js'), opening?.follow(ready)])
       if (!isWanted()) return
+      clear()
       view = openDesk(api, t, ready, element, {
         onBack: shelf,
         onMake: () => openFinish(api, t, ready, { onOpen: (id) => api.library.open(id) }),
