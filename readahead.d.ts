@@ -45,8 +45,11 @@ export interface Api {
     where?: 'book' | 'library'
     run(): unknown
   }): Added
-  /** A line in the menu of a book in the library: its ⋯ button, or a right click. [library:read] */
-  addBookAction(action: { id: string; name: string; icon?: string; run(book: Book): unknown }): Added
+  /**
+   * A line in the menu of a book in the library: its ⋯ button, or a right click. `formats`: only for books of these,
+   * such as ['pdf']. [library:read]
+   */
+  addBookAction(action: { id: string; name: string; icon?: string; formats?: string[]; run(book: Book): unknown }): Added
   /** A button over selected words. On a phone it is a line in the list behind the menu's arrow, so give it a clear name. [reader:selection] */
   addSelectionAction(action: { id: string; name: string; icon?: string; run(selection: Selection): unknown }): Added
   /** A panel at the side. `open` gets an empty element to fill each time it is shown. */
@@ -149,6 +152,13 @@ export interface Api {
     book(id: string): Promise<Book>
     /** Open it where it was left, or at a place in it. */
     open(id: string, cfi?: string): Promise<void>
+    /** The book's file, as it is. [library:files] */
+    file(id: string): Promise<Uint8Array<ArrayBuffer>>
+    /**
+     * Add a book. `name` ends in its format, such as 'Dune.epub'; its title, author and cover are read from the file.
+     * `isNew` is false if the very same file was in the library already. [library:add]
+     */
+    add(name: string, bytes: Uint8Array<ArrayBuffer>): Promise<{ book: Book; isNew: boolean }>
   }
   /** [highlights:read, highlights:write] */
   highlights: {

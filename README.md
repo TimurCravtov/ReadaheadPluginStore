@@ -135,6 +135,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | The settings over an open book, in the Plugins tab | `settings` in the manifest, and commands |
 | Books, highlights, bookmarks and characters | `api.library`, `api.highlights`, `api.bookmarks`, `api.characters` |
 | Opening a book, at a place in it | `api.library.open` |
+| The file of a book, and adding a book | `api.library.file` and `api.library.add` |
 | Knowing when a book opens, a page turns or a highlight changes | `api.on` |
 | The microphone, while the plugin is on screen | `api.microphone.record` |
 | A website | `api.fetch`, with `network:<domain>` |
@@ -224,6 +225,8 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 | Permission | Lets the plugin |
 | --- | --- |
 | `library:read` | See the books: title, author, details, tags, progress and reading position. Add to a book's menu. |
+| `library:files` | Read the files of the books, with everything in them. |
+| `library:add` | Add books to the library. It cannot change or remove one. |
 
 </details>
 
