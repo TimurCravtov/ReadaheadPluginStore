@@ -1,0 +1,12 @@
+import config from '../../site.config.mjs'
+
+/** The site's address, ending in a slash. */
+export const ORIGIN = config.url.replace(/\/?$/, '/')
+export const REPO = `https://github.com/${config.repo}`
+export const READAHEAD = `${config.readahead.replace(/\/$/, '')}/`
+export const WEB_APP = config.webApp
+export const RELEASES = `https://github.com/${config.appRepo}/releases/latest`
+/** Where the site is served: '/' while developing. */
+export const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+export const issue = (template: string) => `${REPO}/issues/new?template=${template}.yml`
+export const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })

@@ -14,6 +14,8 @@
 [![plugins](https://img.shields.io/badge/plugins-plain%20JavaScript-2d2d2d?style=flat-square)](#plugin-format)
 [![contributions](https://img.shields.io/badge/new%20plugins-welcome-2d2d2d?style=flat-square)](#contributing)
 
+**[See and search the plugins](https://timurcravtov.github.io/ReadaheadPluginStore/)**
+
 [Try Readahead](https://readahead.someshelf.com) · [Download](https://github.com/TimurCravtov/Readahead/releases/latest) · [Website](https://timurcravtov.github.io/Readahead/)
 
 </div>
@@ -46,6 +48,8 @@
 This repository is the plugin store for [Readahead](https://github.com/TimurCravtov/Readahead), an ebook reader for computers and phones. [Try it live](https://readahead.someshelf.com) or [download it](https://github.com/TimurCravtov/Readahead/releases/latest).
 
 ## Plugins
+
+They are on [the store's website](https://timurcravtov.github.io/ReadaheadPluginStore/) too, with their banners, what each may do, and a search. It is made from this folder: a plugin that is merged shows up there by itself.
 
 | Plugin | What it does |
 | --- | --- |
@@ -522,3 +526,7 @@ If your plugin makes sense without it, add it now and update it later.
 | A plugin that should not be in the store | [Report a plugin](https://github.com/TimurCravtov/ReadaheadPluginStore/issues/new?template=plugin_report.yml) |
 | This README, the sample or the check | [Something else about the store](https://github.com/TimurCravtov/ReadaheadPluginStore/issues/new?template=store_problem.yml) |
 | Readahead itself | [Readahead's own issues](https://github.com/TimurCravtov/Readahead/issues/new/choose) |
+
+### The website
+
+It is an [Astro](https://astro.build) site in [`website`](website), published to GitHub Pages when it or a plugin changes on `main`. See it on your computer with `npm install && npm run dev` in that folder. Its address and links are in `website/site.config.mjs`.

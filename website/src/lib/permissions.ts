@@ -1,0 +1,16 @@
+/** Each permission in words, as Readahead says it before a plugin is installed (its src/lib/i18n/en.ts). */
+const WORDS: Record<string, string> = {
+  'reader:content': 'Read the text of the book you have open, and change how it looks',
+  'reader:selection': 'See the words you select, when you press its button',
+  'library:read': 'See your books: titles, authors and how far you have read',
+  'highlights:read': 'Read your highlights and notes in every book',
+  'highlights:write': 'Add, change and delete highlights and notes',
+  'bookmarks:read': 'Read your bookmarks in every book',
+  'bookmarks:write': 'Add, rename and delete bookmarks',
+  'characters:read': 'Read the characters you keep track of',
+  'characters:write': 'Add, change and delete characters',
+  'fs:folder': 'Read and write text files in one folder you pick',
+  microphone: 'Record with the microphone, only while you have it open',
+}
+export const inWords = (permission: string) =>
+  permission.startsWith('network:') ? `Talk to ${permission.slice(8)}, and send it anything it can see` : (WORDS[permission] ?? permission)

@@ -1,0 +1,14 @@
+{
+  "name": "readahead-plugins-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.5.2",
+    "markdown-it": "^14.1.0"
+  }
+}

@@ -1,0 +1,58 @@
+---
+import { Image, getImage } from 'astro:assets'
+import Base from '../layouts/Base.astro'
+import Author from '../components/Author.astro'
+import { plugins, type Plugin } from '../lib/plugins'
+import { BASE, ORIGIN, REPO, day, issue } from '../lib/site'
+
+export const getStaticPaths = () => plugins.map((plugin) => ({ params: { id: plugin.id }, props: { plugin } }))
+const { plugin: p } = Astro.props as { plugin: Plugin }
+const shared = await getImage({ src: p.banner, width: 1200, format: 'png' })
+---
+<Base title={`${p.name}: a plugin for Readahead`} description={p.short} path={`${p.id}/`} picture={new URL(shared.src, ORIGIN).href}>
+  <main class="one">
+    <p class="back"><a href={BASE}>All plugins</a></p>
+    <div class="intro">
+      <div>
+        <h1>{p.name}</h1>
+        <p class="lead" set:html={p.shortHtml} />
+        <p class="by"><Author plugin={p} /></p>
+      </div>
+      <Image class="banner" src={p.banner} alt="" widths={[480, 720, 1080]} sizes="(max-width: 860px) 100vw, 520px" loading="eager" fetchpriority="high" />
+    </div>
+
+    <div class="cols">
+      <article class="prose" set:html={p.longHtml} />
+      <aside>
+        <section>
+          <h2>Add it</h2>
+          <p>In Readahead, open <strong>Settings → Plugins</strong>, find {p.name} under Plugin store and press Install.</p>
+        </section>
+        <section>
+          <h2>What it may do</h2>
+          {p.permissions.length ? <ul>{p.permissions.map((text) => <li>{text}</li>)}</ul> : <p>Nothing: it cannot see your books or use the internet.</p>}
+        </section>
+        {p.settings.length > 0 && (
+          <section>
+            <h2>What you can set</h2>
+            <ul>{p.settings.map((name) => <li>{name}</li>)}</ul>
+          </section>
+        )}
+        <section>
+          <h2>About</h2>
+          <dl>
+            <dt>Made by</dt><dd>{p.authorUrl ? <a href={p.authorUrl} rel="nofollow noopener">{p.author}</a> : p.author}</dd>
+            <dt>Version</dt><dd>{p.version}</dd>
+            {p.updated && <><dt>Updated</dt><dd>{day(p.updated)}</dd></>}
+            {p.minAppVersion && <><dt>Needs</dt><dd>Readahead {p.minAppVersion}</dd></>}
+          </dl>
+          <p class="links">
+            <a href={`${REPO}/tree/main/plugins/${p.id}`}>Its code</a>
+            <a href={issue('plugin_broken')}>It does not work</a>
+            <a href={issue('plugin_report')}>Report it</a>
+          </p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</Base>

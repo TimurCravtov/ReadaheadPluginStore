@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets'
+import Base from '../layouts/Base.astro'
+import Author from '../components/Author.astro'
+import { plugins } from '../lib/plugins'
+import { BASE, READAHEAD, REPO, WEB_APP, issue } from '../lib/site'
+
+const count = `${plugins.length} ${plugins.length === 1 ? 'plugin' : 'plugins'}`
+---
+<Base title="Plugins for Readahead" description="Small programs that add to Readahead, the ebook reader: look words up, leave voice notes, read in another way. Search them and see what each may do.">
+  <main>
+    <section class="open">
+      <h1>Plugins for Readahead</h1>
+      <p class="lead">Small programs that add to your ebook reader. Someone reads the code of each one before it gets in here.</p>
+      <form class="find" role="search" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="search" name="q" placeholder="Search plugins" aria-label="Search plugins" autocomplete="off" spellcheck="false">
+      </form>
+      <p class="count" aria-live="polite" data-all={count}>{count}</p>
+    </section>
+
+    <ul class="cards">
+      {plugins.map((p, i) => (
+        <li class="card" data-name={p.name} data-words={p.words}>
+          <Image src={p.banner} alt="" widths={[400, 720, 1080]} sizes="(max-width: 700px) 100vw, (max-width: 1080px) 50vw, 350px" loading={i < 6 ? 'eager' : 'lazy'} />
+          <div class="card-in">
+            <h2><a href={`${BASE}${p.id}/`}>{p.name}</a></h2>
+            <p class="by"><Author plugin={p} /></p>
+            <p>{p.short}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="none" hidden>No plugin for “<span></span>” yet. <a href={issue('plugin_idea')}>Suggest one</a>, or make it yourself.</p>
+
+    <section class="part" id="add">
+      <h2>Add one to Readahead</h2>
+      <ol class="steps">
+        <li><strong>Open Settings → Plugins</strong> in <a href={READAHEAD}>the app</a> or its <a href={WEB_APP}>web version</a>. You need a version newer than 0.15.0.</li>
+        <li><strong>Find it under Plugin store</strong> and press Install.</li>
+        <li><strong>See what it may do.</strong> It can use only what is listed there, and you can remove it at any time.</li>
+      </ol>
+    </section>
+
+    <section class="part" id="make">
+      <h2>Make your own</h2>
+      <div>
+        <p>A plugin is plain JavaScript, with nothing to build. Load its folder in Readahead, and it starts again each time you save.</p>
+        <p class="links">
+          <a href={`${REPO}#plugin-format`}>The format</a>
+          <a href={`${REPO}/tree/main/examples/SamplePlugin`}>A sample to copy</a>
+          <a href={`${REPO}/blob/main/readahead.d.ts`}>The API</a>
+          <a href={`${REPO}#contributing`}>Add it to the store</a>
+          <a href={issue('api_needed')}>Ask for something the API lacks</a>
+        </p>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.find')!
+  const input = form.querySelector('input')!
+  const list = document.querySelector('.cards')!
+  const count = document.querySelector<HTMLElement>('.count')!
+  const none = document.querySelector<HTMLElement>('.none')!
+  /** Without case and accents, so that "resume" finds "Résumé". */
+  const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  const cards = [...list.querySelectorAll<HTMLElement>('.card')].map((el) => ({ el, name: plain(el.dataset.name!), words: plain(el.dataset.words!) }))
+
+  function find() {
+    const typed = input.value.trim()
+    const terms = plain(typed).split(/\s+/).filter(Boolean)
+    const found = cards.filter((c) => terms.every((t) => c.words.includes(t)))
+    // Those with the words in their name come first.
+    const inName = (c: (typeof cards)[number]) => terms.length > 0 && terms.every((t) => c.name.includes(t))
+    list.replaceChildren(...[...found.filter(inName), ...found.filter((c) => !inName(c))].map((c) => c.el))
+    count.textContent = typed ? `${found.length} of ${count.dataset.all}` : count.dataset.all!
+    none.hidden = found.length > 0
+    none.querySelector('span')!.textContent = typed
+    // The search is in the address, so it can be shared and is there after going back.
+    const url = new URL(location.href)
+    if (typed) url.searchParams.set('q', typed)
+    else url.searchParams.delete('q')
+    if (url.href !== location.href) history.replaceState(null, '', url)
+  }
+  form.hidden = false
+  input.value = new URL(location.href).searchParams.get('q') ?? ''
+  if (input.value) find()
+  input.addEventListener('input', find)
+  form.addEventListener('submit', (e) => e.preventDefault())
+  addEventListener('pageshow', () => input.value && find())
+  addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || document.activeElement === input) return
+    e.preventDefault()
+    input.focus()
+  })
+</script>
