@@ -48,10 +48,10 @@ export async function storeOf(api) {
         return null
       }
     },
-    /** Gives back whether there was room for it. */
-    async keepBook(id, work) {
+    /** `scans`: how many of its pages are scans, and how many are read. Gives back whether there was room for it. */
+    async keepBook(id, work, scans) {
       const packed = await pack(work)
-      all.books[id] = { at: Date.now(), work: packed }
+      all.books[id] = { at: Date.now(), scans, work: packed }
       await save(id)
       return !!all.books[id]
     },
@@ -60,6 +60,7 @@ export async function storeOf(api) {
       delete all.books[id]
       await api.data.save(all)
     },
-    hasBook: (id) => !!all.books[id],
+    /** Of a book that is begun: { at, scans: { all, read } }, or null. */
+    begun: (id) => (all.books[id] ? { at: all.books[id].at, scans: all.books[id].scans } : null),
   }
 }

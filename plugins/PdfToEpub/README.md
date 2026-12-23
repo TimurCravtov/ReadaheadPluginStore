@@ -4,7 +4,7 @@ Makes a PDF into an EPUB with text that flows: headings, tables, footnotes and p
 
 ## Longer description
 
-Choose Convert to EPUB in the ⋯ menu of a PDF, or open the PDF to EPUB page and pick one. Each page is shown as it looks, with a box over every part that was found, and beside it is what it becomes in the book. When you are happy with it, press Make the EPUB: it is added to your library as a book of its own, and the PDF stays as it is.
+Choose Convert to EPUB in the ⋯ menu of a PDF, or open the PDF to EPUB page and pick one there, or add a new one. Each page is shown as it looks, with a box over every part that was found, and beside it is what it becomes in the book. When you are happy with it, press Make the EPUB: it is added to your library as a book of its own, and the PDF stays as it is.
 
 **Text.** A page that has text is never guessed at: its words are taken as they are. Lines become paragraphs again, words split at the end of a line are joined, and columns are read one after the other. It finds headings, lists, quotations, footnotes, captions, tables, formulas and links, and leaves out the headers and page numbers. The contents come from the PDF, or from its headings.
 
@@ -18,7 +18,7 @@ It does its best with books, papers and reports. Pages with a free layout, such 
 
 **Settings.** The language of scans, how sharp pictures are, whether page headers and numbers are left out, and whether the first page is the cover.
 
-**Permissions.** `library:read`, to list your PDFs with their titles. `library:files`, to read the PDF you pick. `library:add`, to put the finished EPUB in your library.
+**Permissions.** `library:read`, to list your PDFs with their titles and covers. `library:files`, to read the PDF you pick. `library:add`, to put the finished EPUB in your library, and a PDF you add on its page.
 
 It works offline and does not use the network at all: everything it needs, for all its languages, is in the plugin.
 

@@ -22,7 +22,7 @@ export default {
     function clear() {
       view?.close?.()
       view = null
-      element?.classList.remove('desk')
+      element?.classList.remove('desk', 'start')
       element?.replaceChildren()
     }
 
@@ -30,7 +30,8 @@ export default {
       const mine = ++turn
       clear()
       const { openShelf } = await import('./view/shelf.js')
-      if (mine === turn && element) await openShelf(api, t, store, element, work)
+      const books = await api.library.books()
+      if (mine === turn && element) view = openShelf(api, t, store, element, { books, session, onPick: work })
     }
 
     async function sessionFor(book, isWanted) {

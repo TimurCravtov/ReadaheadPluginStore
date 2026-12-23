@@ -197,7 +197,7 @@ export function openDesk(api, t, session, element, { onBack, onMake }) {
     make.disabled = session.looked < 1
   }
   const make = el('button', { class: 'ra-main', onclick: () => (text.save(), onMake()) }, t.make)
-  const head = el('header', { class: 'top' }, el('button', { class: 'ghost nav', title: t.all, 'aria-label': t.all, onclick: onBack }, icon('before')), el('div', { class: 'about' }, el('h1', {}, session.book.title), status), spoken, pause, make)
+  const head = el('header', { class: 'top' }, el('button', { class: 'ghost all', title: t.all, 'aria-label': t.all, onclick: onBack }, icon('all'), el('span', {}, t.all)), el('div', { class: 'about' }, el('h1', {}, session.book.title), status), spoken, pause, make)
 
   // ---- One at a time where there is no room for all
   const names = ['pages', 'page', 'text']

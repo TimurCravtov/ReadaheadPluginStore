@@ -227,6 +227,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   const paces = []
   session.scansLeft = () => pages.filter((p) => p.state === 'queued' || p.state === 'reading').length
   session.scansRead = () => pages.filter((p) => p.scan && howOf(p) === 'scan').length
+  session.scans = () => ({ all: session.scansLeft() + session.scansRead(), read: session.scansRead() })
   /** In milliseconds, or null while nobody can tell. */
   session.timeLeft = () => {
     const last = paces.slice(-8)
@@ -323,6 +324,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
             paces.push(performance.now() - began)
           }
         } catch (e) {
+          if (closed) return
           console.warn(`Page ${p.number} could not be read as a scan:`, e)
           p.state = 'failed'
           // Something is wrong with more than this page.
@@ -570,7 +572,7 @@ export async function openSession(api, store, book, { t, password, onChange }) {
           ...(scan && { scan: { ...scan, runs: scan.runs.map((r) => ({ ...small(r), size: near(r.size), sure: near(r.sure) })), pictures: scan.pictures.map(small), rules: scan.rules.map(small) } }),
           ...(touched && { touched, blocks: list }),
         })),
-      })
+      }, session.scans())
       if (isKept || session.tooLarge) return
     } catch (e) {
       console.warn('What was done so far could not be kept:', e)
