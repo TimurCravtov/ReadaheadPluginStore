@@ -133,7 +133,17 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 2. Press **Load a folder** and pick your plugin's folder.
 3. Save a file, and the plugin starts again by itself.
 
-What goes wrong is shown on the plugin's card there. Plugins do not run on Android yet.
+What goes wrong is shown on the plugin's card there.
+
+A `.zip` of the folder can be added too, and is the only way on Android and in the [web version](https://readahead.someshelf.com). `api.folder` cannot be used on either: check `api.app.folders`, and use `api.saveFile` instead.
+
+On a phone, a plugin that is stuck stops the whole app, so do long work in parts. Buttons get the size of a finger there unless you give them one.
+
+In the web version:
+
+- `api.fetch` reaches only websites that let web pages read them (CORS), and follows no redirects.
+- Files that `import` each other in a circle do not work, nor `import()` with a name put together by the code.
+- Use `api.asset('picture.png')` for the address of a file of your own.
 
 ## How it runs
 

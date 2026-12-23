@@ -17,14 +17,19 @@ export interface Api {
     version: string
     /** The language of the app, such as 'en'. */
     language: string
-    platform: 'windows' | 'macos' | 'linux'
+    platform: 'windows' | 'macos' | 'linux' | 'android' | 'web'
     mobile: boolean
+    /** Whether `api.folder` can be used: only on a computer, not on a phone or in the web version. */
+    folders: boolean
     /** A book can have a window of its own. Do what needs doing only once (a sync at the start) in 'library'. */
     window: 'library' | 'book'
   }
 
   /** Make an element: `api.el('button', { class: 'ghost', onclick: save }, 'Save')`. HTML as text is not accepted. */
   el(tag: string, attributes?: Record<string, unknown> | null, ...children: unknown[]): HTMLElement
+
+  /** The address of one of the plugin's own files, for a picture, a sound or a font. */
+  asset(path: string): string
 
   // ---- Places in the app
 
@@ -167,7 +172,7 @@ export interface Api {
 
   /** Ask a website, over https only. [network:<domain>, one for each] */
   fetch(url: string, options?: { method?: string; headers?: Record<string, string> | Headers; body?: string }): Promise<Answer>
-  /** Text files in the one folder the reader picks. [fs:folder] */
+  /** Text files in the one folder the reader picks, where `api.app.folders` is true. [fs:folder] */
   folder: {
     /** null until one is picked. */
     path(): Promise<string | null>

@@ -126,13 +126,15 @@ export default {
       }),
     })
 
-    // ---- Files, in the one folder the reader picks.
+    // ---- Files, in the one folder the reader picks. A phone and the web version have none: there it is saved once.
     async function exportNotes() {
       const book = await api.reader.book()
       if (!book) return
-      if (!(await api.folder.path()) && !(await api.folder.choose())) return
       const name = `${book.title.replace(/[\\/:*?"<>|]/g, ' ').trim()}.md`
-      await api.folder.write(name, toMarkdown(book, await api.highlights.list(book.id)))
+      const text = async () => toMarkdown(book, await api.highlights.list(book.id))
+      if (!api.app.folders) return api.saveFile(name, await text())
+      if (!(await api.folder.path()) && !(await api.folder.choose())) return
+      await api.folder.write(name, await text())
       api.notice(`Wrote ${name}`)
     }
 
