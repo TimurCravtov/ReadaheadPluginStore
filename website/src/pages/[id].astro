@@ -9,7 +9,7 @@ export const getStaticPaths = () => plugins.map((plugin) => ({ params: { id: plu
 const { plugin: p } = Astro.props as { plugin: Plugin }
 const shared = await getImage({ src: p.banner, width: 1200, format: 'png' })
 ---
-<Base title={`${p.name}: a plugin for Readahead`} description={p.short} path={`${p.id}/`} picture={new URL(shared.src, ORIGIN).href}>
+<Base title={`${p.name} :: A plugin for Readahead`} description={p.short} path={`${p.id}/`} picture={new URL(shared.src, ORIGIN).href}>
   <main class="one">
     <p class="back"><a href={BASE}>All plugins</a></p>
     <div class="intro">
