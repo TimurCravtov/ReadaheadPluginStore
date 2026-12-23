@@ -3,6 +3,7 @@
   "name": "Dictionary",
   "version": "1.0.0",
   "author": "Readahead",
+  "authorUrl": "https://timurcravtov.github.io/Readahead/",
   "onDemand": true,
   "permissions": ["reader:selection", "library:read", "network:en.wiktionary.org"]
 }

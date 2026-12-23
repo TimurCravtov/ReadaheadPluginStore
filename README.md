@@ -31,6 +31,7 @@
 - [Permissions](#permissions)
 - [UI classes](#ui-classes)
 - [Data types](#data-types)
+- [Rules](#rules)
 - [Verified plugins](#verified-plugins)
 - [Contributing](#contributing)
 
@@ -80,6 +81,7 @@ A plugin is plain JavaScript, with nothing to build. `manifest.json` names it an
   "name": "My plugin",
   "version": "1.0.0",
   "author": "Your name",
+  "authorUrl": "https://example.com",
   "permissions": ["highlights:read"],
   "settings": [
     { "key": "color", "name": "Color", "type": "color", "default": "#4fb866" }
@@ -87,7 +89,7 @@ A plugin is plain JavaScript, with nothing to build. `manifest.json` names it an
 }
 ```
 
-`author`, `settings` and `minAppVersion` can be left out. Readahead draws the settings and keeps their values. A setting is a `toggle`, `text`, `number` (with `min`, `max` and `step`), `select` (with `options`) or `color`. A `text` with `"secret": true` is for a key or a password: it is shown as dots, but is kept in the app's database as it is, not encrypted.
+`author`, `authorUrl`, `settings` and `minAppVersion` can be left out. `authorUrl` is your website, or your page on GitHub or anywhere else: your name in Readahead leads there. It must start with `https://`. Readahead draws the settings and keeps their values. A setting is a `toggle`, `text`, `number` (with `min`, `max` and `step`), `select` (with `options`) or `color`. A `text` with `"secret": true` is for a key or a password: it is shown as dots, but is kept in the app's database as it is, not encrypted.
 
 A plugin that only waits for a click can say `"onDemand": true`. It is then started when something it added is first used, not with the app, and hears no events before that.
 
@@ -125,8 +127,19 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | A website | `api.fetch`, with `network:<domain>` |
 | Files in one folder | `api.folder`, with `fs:folder` |
 | A text file, saved where the reader picks | `api.saveFile` |
+| Things that sync to the reader's other devices | `api.items` |
+| Things for this device only | `api.data` |
 
 `api.fetch` has no cookies and no sign-in window, so a plugin for a website needs one with an API and a key the reader can paste into a `secret` setting.
+
+### What it keeps
+
+`api.items` keeps things one by one, each under a key: a saved word, a card, a goal. They sync with the reader's library, and two devices that each add one end up with both. `api.data` keeps one value, on this device only: use it for what can be lost, such as what was looked up last. Settings sync too, except a `secret` one.
+
+```js
+await api.items.set('petrichor', { gloss: 'the smell of rain', at: Date.now() })
+const all = await api.items.all() // { petrichor: { ... } }
+```
 
 ## Trying your plugin
 
@@ -149,10 +162,10 @@ In the web version:
 ## How it runs
 
 - Each plugin runs in a sandboxed frame of its own. It cannot see the app's page, its files or other plugins: `api` is all it has.
-- It has no network but `api.fetch`, and no `localStorage`: use `api.data`.
+- It has no network but `api.fetch`, and no `localStorage`: use `api.items` or `api.data`.
 - HTML as text (`innerHTML`) is off. Use `api.el`, or the DOM.
 - To have the keyboard in a field when a panel, page or dialog opens, give the field `autofocus`. `focus()` works once the frame has the keyboard, which is a moment later.
-- It runs once in every window, and a book can have a window of its own. Listen to `api.data.onChange`, so one window does not undo what another saved, and do what needs doing only once when `api.app.window` is `'library'`.
+- It runs once in every window, and a book can have a window of its own. Listen to `api.items.onChange` and `api.data.onChange`, so one window does not undo what another saved, and do what needs doing only once when `api.app.window` is `'library'`.
 - Timers may be slowed to about once a second while none of the plugin is on screen.
 - A plugin that gets stuck, or tries to leave its page, is stopped.
 
@@ -160,7 +173,7 @@ In the web version:
 
 Every plugin must have a `README.md` with exactly these two sections, in this order:
 
-1. **Short description**: one or two sentences saying what the plugin does. Readahead shows this in the plugin list.
+1. **Short description**: one or two sentences saying what the plugin does. Readahead shows this in the plugin list. It can have links, as `[words](https://example.com)`.
 2. **Longer description**: the full story: what it does, how to use it, which permissions it asks for and why, and anything it sends over the network.
 
 ```md
@@ -362,6 +375,17 @@ These are the main things in Readahead that a plugin will see. The fields match 
 
 </details>
 
+## Rules
+
+What a plugin has to be to get into the store, and stay there:
+
+- **It does something for the reader.** A plugin that is only there to advertise its author, a product, a website or a channel is not accepted. Neither is one that does so little that the link is the point of it.
+- **Links stay in their place.** Your website goes in `authorUrl`, and in the README where it helps to understand the plugin. Inside the plugin there are no ads, banners, pop-ups or requests for reviews, follows or money.
+- **It is honest.** The name, banner and description say what it does. What it sends over the network, and to whom, is in the README. If it needs an account or costs money somewhere, the short description says so.
+- **It asks for no more than it needs,** and the README says why for each permission.
+- **It is readable.** The code is as you wrote it, not minified or put together from text while it runs.
+- **`Readahead` is not your name.** That author is for the plugins made by Readahead itself, which are marked **Official** in the app. Use your own name or the one you go by.
+
 ## Verified plugins
 
 The store only lists plugins that have been reviewed. A verified plugin is signed, so Readahead can tell that its files have not changed since the review. A new version needs a new review.
@@ -371,5 +395,7 @@ Signing is not there yet. Readahead lists what is in `plugins/` on the main bran
 Plugins from anywhere else are added from a folder, a `.zip` or a GitHub link in developer mode, which is off by default.
 
 ## Contributing
+
+A plugin comes into the store as version `1.0.0`. After that, raise `version` in `manifest.json` with every change: the last number for a fix, the middle one for something new, and the first one when it works differently from before. Readahead shows an update only when the number is higher.
 
 Plugins are not accepted yet. The plugin system is in Readahead's code, and not in a release so far.

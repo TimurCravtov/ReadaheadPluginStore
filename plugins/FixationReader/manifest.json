@@ -1,8 +1,9 @@
 {
   "id": "FixationReader",
   "name": "FixationReader",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "author": "Readahead",
+  "authorUrl": "https://timurcravtov.github.io/Readahead/",
   "permissions": ["reader:content"],
   "settings": [
     { "key": "on", "name": "Bold word starts", "type": "toggle", "default": true },

@@ -101,7 +101,20 @@ export interface Api {
     /** Gets the keys that changed. Gives back a way to stop listening. */
     onChange(handler: (changed: string[]) => unknown): () => void
   }
-  /** Anything that can be JSON, up to 5 MB. */
+  /**
+   * Things kept one by one, each under a key of up to 200 characters, 5 MB in all. They sync to the reader's other
+   * devices, where the last change of each counts: use one item for each thing the reader would not want to lose.
+   */
+  items: {
+    /** Every item, by its key. */
+    all(): Promise<Record<string, any>>
+    /** Anything that can be JSON; null removes it. */
+    set(key: string, value: unknown): Promise<void>
+    remove(key: string): Promise<void>
+    /** Gets the keys that were changed by a sync or in another window. Gives back a way to stop listening. */
+    onChange(handler: (changed: string[]) => unknown): () => void
+  }
+  /** One value, anything that can be JSON, up to 5 MB. It stays on this device. */
   data: {
     load(): Promise<any>
     save(value: unknown): Promise<void>

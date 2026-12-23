@@ -45,20 +45,32 @@ export default {
     const t = wordsIn(app.language)
     document.head.append(el('style', {}, LOOK))
 
-    // ---- What is kept: { saved: [{ word, language, gloss, at, book }], recent: [word] }
-    let kept
+    // ---- What is kept: the saved words, each an item of its own so that they sync, and the last ones looked up here
+    let kept = { saved: [], recent: [] }
     let redraw = () => {}
-    const take = (value) => (kept = { saved: value?.saved ?? [], recent: value?.recent ?? [] })
-    take(await api.data.load())
+    async function load() {
+      const [here, words] = await Promise.all([api.data.load(), api.items.all()])
+      const saved = Object.entries(words).map(([word, about]) => ({ word, ...about }))
+      kept = { saved: saved.sort((a, b) => b.at - a.at), recent: here?.recent ?? [] }
+      redraw()
+      return here
+    }
+    const before = await load()
+    // The first Dictionary kept the words together with the rest.
+    if (before?.saved) {
+      for (const { word, ...about } of before.saved) if (!kept.saved.some((s) => s.word === word)) await api.items.set(word, about)
+      await api.data.save({ recent: kept.recent })
+      await load()
+    }
     let last = Promise.resolve()
-    /** Change it, starting from what is there now: another window may have saved something since. */
-    const change = (how) =>
-      (last = last.then(async () => {
-        how(take(await api.data.load()))
-        await api.data.save(kept)
-        redraw()
-      }))
-    api.data.onChange((value) => (take(value), redraw()))
+    /** Change something, one change at a time, and show it. */
+    const change = (how) => {
+      const done = last.then(how).then(load)
+      last = done.catch(() => {}) // one that fails does not hold up the next
+      return done
+    }
+    api.data.onChange(load)
+    api.items.onChange(load)
 
     const isSaved = (word) => kept.saved.find((s) => s.word === word)
 
@@ -123,10 +135,11 @@ export default {
         async onclick() {
           const was = isSaved(word)
           const first = found.groups[0]
-          await change((k) => {
-            k.saved = k.saved.filter((s) => s.word !== word)
-            if (!was) k.saved.unshift({ word, language: first.language, gloss: textOf(first.senses[0].definitions[0].text).slice(0, 300), at: Date.now(), book })
-          })
+          await change(() =>
+            was
+              ? api.items.remove(word)
+              : api.items.set(word, { language: first.language, gloss: textOf(first.senses[0].definitions[0].text).slice(0, 300), at: Date.now(), book }),
+          )
           label()
         },
       })
@@ -149,7 +162,7 @@ export default {
         if (!found) return void wait.replaceChildren(t.nothing(clean(words)))
         const footer = el('div', { class: 'foot' }, el('a', { href: pageOf(found.word), class: 'ra-quiet' }, t.source), more, saveButton(found, book ?? isSaved(found.word)?.book))
         box.replaceChildren(...[found.word !== clean(words) && el('h2', {}, found.word), entry(found, onWord), footer].filter(Boolean))
-        change((k) => (k.recent = [found.word, ...k.recent.filter((w) => w !== found.word)].slice(0, RECENT)))
+        change(() => api.data.save({ recent: [found.word, ...kept.recent.filter((w) => w !== found.word)].slice(0, RECENT) }))
       } catch (e) {
         console.warn(e)
         if (still()) wait.replaceChildren(t.failed, el('button', { onclick: () => look(box, words, { onWord, at, more }) }, t.again))
@@ -225,7 +238,7 @@ export default {
                           el('span', {}, el('strong', {}, s.word), el('span', { class: 'ra-quiet' }, `  ${s.language}${s.book ? ` · ${s.book.title}` : ''}`)),
                           el('span', { class: 'gloss' }, s.gloss),
                         ),
-                        el('button', { class: 'ghost nav', title: t.remove, 'aria-label': `${t.remove}: ${s.word}`, onclick: () => change((k) => (k.saved = k.saved.filter((x) => x.word !== s.word))) }, '✕'),
+                        el('button', { class: 'ghost nav', title: t.remove, 'aria-label': `${t.remove}: ${s.word}`, onclick: () => change(() => api.items.remove(s.word)) }, '✕'),
                       ),
                     ),
                   )
