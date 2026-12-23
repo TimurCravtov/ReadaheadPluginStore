@@ -45,6 +45,7 @@ This repository is the plugin store for [Readahead](https://github.com/TimurCrav
 | --- | --- |
 | [Dictionary](plugins/Dictionary) | Looks up a word while you read, and keeps the ones worth remembering. |
 | [FixationReader](plugins/FixationReader) | Bolds the first letters of every word, like bionic reading. |
+| [VoiceNotes](plugins/VoiceNotes) | Records a voice note on a sentence, and plays it back where you left it. |
 
 ## Layout
 
@@ -124,6 +125,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | Books, highlights, bookmarks and characters | `api.library`, `api.highlights`, `api.bookmarks`, `api.characters` |
 | Opening a book, at a place in it | `api.library.open` |
 | Knowing when a book opens, a page turns or a highlight changes | `api.on` |
+| The microphone, while the plugin is on screen | `api.microphone.record` |
 | A website | `api.fetch`, with `network:<domain>` |
 | Files in one folder | `api.folder`, with `fs:folder` |
 | A text file, saved where the reader picks | `api.saveFile` |
@@ -251,6 +253,15 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 | --- | --- |
 | `fs:folder` | Read and write text files in one folder the reader picks, such as a notes vault. |
 | `network:<domain>` | Talk to one named website, such as `network:api.example.com`. One entry per domain. |
+
+</details>
+
+<details>
+<summary><b>Microphone</b></summary>
+
+| Permission | Lets the plugin |
+| --- | --- |
+| `microphone` | Record, while its dialog, panel or page is open. Readahead shows a red dot beside the title, and lets go of the microphone when it closes. The system asks the reader too, the first time. |
 
 </details>
 

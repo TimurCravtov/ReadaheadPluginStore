@@ -1,0 +1,64 @@
+{
+  "id": "VoiceNotes",
+  "name": "Voice notes",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://timurcravtov.github.io/Readahead/",
+  "onDemand": true,
+  "permissions": ["reader:selection", "library:read", "highlights:read", "highlights:write", "microphone"],
+  "settings": [
+    {
+      "key": "quality",
+      "name": "Quality",
+      "description": "All notes together can take 5 MB, so that they sync. In Opus that is about 30 minutes of low, 15 of standard or 8 of high quality.",
+      "type": "select",
+      "default": "standard",
+      "options": [
+        { "value": "low", "name": "Low" },
+        { "value": "standard", "name": "Standard" },
+        { "value": "high", "name": "High" }
+      ]
+    },
+    {
+      "key": "format",
+      "name": "Format",
+      "description": "AAC plays on older Apple devices too, but fits only about 5 minutes. A device that cannot record in one uses the other.",
+      "type": "select",
+      "default": "opus",
+      "options": [
+        { "value": "opus", "name": "Opus" },
+        { "value": "aac", "name": "AAC" }
+      ]
+    },
+    { "key": "noise", "name": "Reduce background noise", "type": "toggle", "default": true },
+    {
+      "key": "most",
+      "name": "Longest note",
+      "description": "In minutes. A recording is saved by itself when it gets there.",
+      "type": "number",
+      "default": 3,
+      "min": 1,
+      "max": 15,
+      "step": 1
+    },
+    {
+      "key": "start",
+      "name": "Start recording at once",
+      "description": "When you press Voice note on words that have none yet.",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "mark",
+      "name": "Mark the words",
+      "description": "Press the mark in the book to hear the note again.",
+      "type": "select",
+      "default": "underline",
+      "options": [
+        { "value": "underline", "name": "Underline" },
+        { "value": "highlight", "name": "Highlight" },
+        { "value": "none", "name": "No mark" }
+      ]
+    }
+  ]
+}

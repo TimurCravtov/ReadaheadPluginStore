@@ -181,6 +181,29 @@ export interface Api {
     style(css: string): Promise<void>
   }
 
+  // ---- The microphone
+
+  /** [microphone] */
+  microphone: {
+    /**
+     * Start recording, in mono. Only while a dialog, panel or page of the plugin's is open: the app shows a red dot beside
+     * its title, and lets go of the microphone when it closes. What was recorded until then can still be had with `stop`,
+     * in the `close` of the dialog. One recording at a time.
+     * Rejected with a `reason` when there is none to be had: 'denied' by the reader or the system, 'missing', or
+     * 'unavailable' on this device.
+     */
+    record(options?: {
+      /** 'opus' is small. 'aac' plays on older devices too, but takes 96 kbit/s or more on some. The other one if this device lacks it. */
+      format?: 'opus' | 'aac'
+      /** In bits a second, 8000 to 256000; 32000 if left out. */
+      bitrate?: number
+      /** true if left out. */
+      noiseReduction?: boolean
+      /** End it by itself after so many seconds, up to 3600; 300 if left out. */
+      most?: number
+    }): Promise<Recording>
+  }
+
   // ---- Outside the app
 
   /** Ask a website, over https only. [network:<domain>, one for each] */
@@ -195,6 +218,19 @@ export interface Api {
     read(path: string): Promise<string>
     write(path: string, content: string): Promise<void>
   }
+}
+
+export interface Recording {
+  /** What is being recorded, such as 'audio/webm;codecs=opus'. */
+  type: string
+  /** For a clock and a meter: `size` is in bytes, `level` from 0 to 1. `over`: it has ended by itself, so take it with `stop`. */
+  now(): Promise<{ seconds: number; size: number; level: number; over: boolean }>
+  pause(): Promise<void>
+  resume(): Promise<void>
+  /** End it, and get what was recorded: once. */
+  stop(): Promise<{ bytes: Uint8Array<ArrayBuffer>; type: string; seconds: number }>
+  /** End it and throw it away. */
+  cancel(): Promise<void>
 }
 
 export interface Added {
