@@ -1,0 +1,33 @@
+name: Report a plugin
+description: A plugin in the store is an ad, dishonest, harmful, a copy, or should not be there for another reason
+title: "[Report] "
+labels: [plugin report]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Which plugin, and its version
+      placeholder: Dictionary 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: why
+    attributes:
+      label: What is wrong with it?
+      options:
+        - It is an ad, or asks for money, reviews or follows
+        - It does something it does not say
+        - It harms the reader, their books or their data
+        - It does what Readahead or another plugin does already
+        - It uses someone's work without their permission
+        - It has been broken for long, and nobody fixes it
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: How can it be seen?
+      description: What it does and where, with a link to the line of code or a screenshot if you can.
+    validations:
+      required: true

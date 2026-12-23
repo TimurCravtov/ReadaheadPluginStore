@@ -1,0 +1,50 @@
+# Checks a pull request against the README: that what it adds is a plugin, with the files, sizes and format it should
+# have, and that its branch is named after what it does. The code of a plugin is read and never run.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A pull request can come from anyone, so this can read and nothing else, and knows no secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Plugin check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # For a pull request this is main with it merged in, and the commit before is main itself.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # The check as it is on main: a pull request cannot change what it is held to.
+      - name: Check the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH: ${{ github.head_ref }}
+          KEEPER: ${{ contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association) }}
+        run: |
+          git worktree add --quiet --detach "$RUNNER_TEMP/main" HEAD^1
+          node --experimental-vm-modules --disable-warning=ExperimentalWarning "$RUNNER_TEMP/main/scripts/check.mjs" --pr
+
+      - name: Check every plugin
+        if: github.event_name == 'push'
+        run: npm run check -- --all
+
+      - name: Test the check itself
+        if: always()
+        run: npm test

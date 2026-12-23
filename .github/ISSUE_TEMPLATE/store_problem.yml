@@ -1,0 +1,25 @@
+name: Something else about the store
+description: This README, the API's description, the sample plugin or the check of pull requests is wrong or unclear
+title: "[Store] "
+labels: [store]
+body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - The README
+        - readahead.d.ts
+        - The sample plugin
+        - The check of pull requests
+        - The list of plugins in Readahead
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong or missing?
+      description: For the check, a link to the pull request or what it printed.
+    validations:
+      required: true

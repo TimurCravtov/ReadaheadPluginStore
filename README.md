@@ -12,7 +12,7 @@
 [![readahead](https://img.shields.io/badge/for-Readahead-a4202a?style=flat-square)](https://github.com/TimurCravtov/Readahead)
 [![release](https://img.shields.io/github/v/release/TimurCravtov/Readahead?style=flat-square&color=a4202a&logo=github&logoColor=white&label=readahead)](https://github.com/TimurCravtov/Readahead/releases/latest)
 [![plugins](https://img.shields.io/badge/plugins-plain%20JavaScript-2d2d2d?style=flat-square)](#plugin-format)
-[![status](https://img.shields.io/badge/status-in%20design-2d2d2d?style=flat-square)](#contributing)
+[![contributions](https://img.shields.io/badge/new%20plugins-welcome-2d2d2d?style=flat-square)](#contributing)
 
 [Try Readahead](https://readahead.someshelf.com) · [Download](https://github.com/TimurCravtov/Readahead/releases/latest) · [Website](https://timurcravtov.github.io/Readahead/)
 
@@ -34,10 +34,16 @@
 - [Rules](#rules)
 - [Verified plugins](#verified-plugins)
 - [Contributing](#contributing)
+  - [Adding a plugin](#adding-a-plugin)
+  - [Updating or removing one](#updating-or-removing-one)
+  - [What is checked](#what-is-checked)
+  - [Not accepted, or taken out](#not-accepted-or-taken-out)
+  - [When the API lacks something](#when-the-api-lacks-something)
+  - [Issues](#issues)
 
 ## About
 
-This repository is the plugin store for [Readahead](https://github.com/TimurCravtov/Readahead), an ebook reader for Windows and Android. [Try it live](https://readahead.someshelf.com) or [download it](https://github.com/TimurCravtov/Readahead/releases/latest).
+This repository is the plugin store for [Readahead](https://github.com/TimurCravtov/Readahead), an ebook reader for computers and phones. [Try it live](https://readahead.someshelf.com) or [download it](https://github.com/TimurCravtov/Readahead/releases/latest).
 
 ## Plugins
 
@@ -90,7 +96,7 @@ A plugin is plain JavaScript, with nothing to build. `manifest.json` names it an
 }
 ```
 
-`author`, `authorUrl`, `settings` and `minAppVersion` can be left out. `authorUrl` is your website, or your page on GitHub or anywhere else: your name in Readahead leads there. It must start with `https://`. Readahead draws the settings and keeps their values. A setting is a `toggle`, `text`, `number` (with `min`, `max` and `step`), `select` (with `options`) or `color`. A `text` with `"secret": true` is for a key or a password: it is shown as dots, but is kept in the app's database as it is, not encrypted.
+`author`, `authorUrl`, `settings` and `minAppVersion` can be left out, but the store needs an `author`. `authorUrl` is your website, or your page on GitHub or anywhere else: your name in Readahead leads there. It must start with `https://`. Readahead draws the settings and keeps their values. A setting is a `toggle`, `text`, `number` (with `min`, `max` and `step`), `select` (with `options`) or `color`. A `text` with `"secret": true` is for a key or a password: it is shown as dots, but is kept in the app's database as it is, not encrypted.
 
 A plugin that only waits for a click can say `"onDemand": true`. It is then started when something it added is first used, not with the app, and hears no events before that.
 
@@ -192,7 +198,7 @@ book, in a folder you pick. ...
 Permissions: `highlights:read`, `fs:folder`. It does not use the network.
 ```
 
-A plugin without both sections is not reviewed.
+A plugin without both sections is not reviewed. The short description can have 400 characters, which is as much as Readahead shows.
 
 ## Permissions
 
@@ -408,6 +414,111 @@ Plugins from anywhere else are added from a folder, a `.zip` or a GitHub link in
 
 ## Contributing
 
-A plugin comes into the store as version `1.0.0`. After that, raise `version` in `manifest.json` with every change: the last number for a fix, the middle one for something new, and the first one when it works differently from before. Readahead shows an update only when the number is higher.
+Anyone can add a plugin. You open a pull request, a check looks at its format in a minute, and then a person reads the code, tries it and says whether it goes in.
 
-Plugins are not accepted yet. The plugin system is in Readahead's code, and not in a release so far.
+Plugins need a Readahead newer than 0.15.0.
+
+If you are not sure your idea fits, [ask first](https://github.com/TimurCravtov/ReadaheadPluginStore/issues/new?template=plugin_idea.yml). It costs you nothing, and someone may be at work on the same.
+
+### Branches
+
+The name of the branch says what the pull request does:
+
+| To | Name the branch | It changes only |
+| --- | --- | --- |
+| Add a plugin | `plugin-add/MyPlugin` | `plugins/MyPlugin/`, and a new row under [Plugins](#plugins) |
+| Update one | `plugin-update/MyPlugin` | `plugins/MyPlugin/`, and its row if that has to change |
+| Remove one | `plugin-remove/MyPlugin` | The same two, both deleted |
+
+`MyPlugin` is the name of the plugin's folder, written the same way. One pull request is for one plugin. For anything else, such as a mistake in this README, name the branch as you like and leave `plugins/` alone.
+
+### Adding a plugin
+
+1. Fork this repository and make the branch:
+
+   ```sh
+   git switch -c plugin-add/MyPlugin
+   ```
+
+2. Make the folder `plugins/MyPlugin/`. You can start from a copy of [SamplePlugin](examples/SamplePlugin), which uses most of the API.
+
+3. Put the four files in it:
+
+   | File | What it has to be |
+   | --- | --- |
+   | `manifest.json` | The [format](#plugin-format) above. `id` is the folder's name, `version` is `1.0.0`, and `author` is you. |
+   | `main.js` | Plain JavaScript, as you wrote it, with `export default { onload(api) {} }`. It can load other `.js` files of the plugin. |
+   | `README.md` | The [two sections](#plugin-readme), with a reason for every permission. |
+   | `banner.png` | A [16:9 PNG](#banner) of 1280 by 720 pixels, up to 500 KB. |
+
+   Pictures, fonts and other files of its own can go beside them: at most 200 files and 10 MB together.
+
+4. [Try it](#trying-your-plugin) in Readahead, in a light and a dark theme, and on a phone if you can.
+
+5. Add a row for it to the table under [Plugins](#plugins).
+
+6. Run the check. It needs [Node.js](https://nodejs.org) 22.18 or newer, and nothing to install:
+
+   ```sh
+   npm run check -- plugins/MyPlugin
+   ```
+
+7. Open the pull request, and fill in what it asks.
+
+### Updating or removing one
+
+Raise `version` in `manifest.json` with every change: the last number for a fix, the middle one for something new, and the first one when it works differently from before. Readahead shows an update only when the number is higher. If the new version asks for more permissions, it does not run until the reader agrees, so ask for them only when you need them.
+
+If the plugin is not yours, say so. Its author is asked before the change goes in.
+
+To take your own plugin out, delete its folder and its row. People who have it keep it, and get no more updates.
+
+### What is checked
+
+The check runs by itself on every pull request, and says what to fix. It reads the code and never runs it. It looks at:
+
+- the name of the branch, and that nothing else is changed;
+- the four files, their names and sizes, and that there are no programs or archives among them;
+- the manifest, by the same rules as Readahead;
+- the version, and that the id and the name are not taken;
+- the banner's format, size and shape;
+- the README's two sections, and that every permission is in it;
+- that the code can be read, is not minified, and loads only files that are there.
+
+Then a person looks at what no check can tell: whether the plugin is useful, does what it says, looks right in Readahead, is safe, and keeps to the [rules](#rules). They may ask for changes. A green check means the format is right, not that the plugin is accepted.
+
+### Not accepted, or taken out
+
+A plugin is not accepted, or is taken out of the store later, when:
+
+- **It is an ad,** or is there mostly to lead to a product, a website or a channel, or to ask for money.
+- **It is there already.** Readahead itself or a plugin in the store does the same. A person decides this, not the check. If yours does it better, say how, or offer the change to the plugin that is there.
+- **It is not good enough:** it breaks, it slows reading down, it looks out of place, it does too little to be worth installing, or it was clearly never tried.
+- **It is not safe or not honest:** it does something it does not say, sends more than it has to, hides its code, or goes around the limits of plugins.
+- **It is not yours to share:** it uses code, pictures or a name without permission.
+- **It is left behind:** it no longer works with Readahead, and nobody fixes it.
+
+You are told why in the pull request, and can fix it and ask again. For a plugin that is in the store, its author hears first, in an issue, and gets time to fix it. One that harms readers is taken out at once.
+
+A plugin that was taken out stays with the people who have it, until they remove it.
+
+If you see a plugin in the store that should not be there, [report it](https://github.com/TimurCravtov/ReadaheadPluginStore/issues/new?template=plugin_report.yml).
+
+### When the API lacks something
+
+Some plugins need something that plugins cannot do yet. Don't work around it: that breaks with the next version, and is not accepted.
+
+[Ask for it here](https://github.com/TimurCravtov/ReadaheadPluginStore/issues/new?template=api_needed.yml), in this repository and not in Readahead's. Say what the plugin is, what it needs and what for. A request with a real plugin behind it is the easiest to say yes to. What is added goes into [`readahead.d.ts`](readahead.d.ts).
+
+If your plugin makes sense without it, add it now and update it later.
+
+### Issues
+
+| For | Use |
+| --- | --- |
+| A plugin you would like to have, or to make | [Plugin idea](https://github.com/TimurCravtov/ReadaheadPluginStore/issues/new?template=plugin_idea.yml) |
+| A plugin that does not work | [A plugin is broken](https://github.com/TimurCravtov/ReadaheadPluginStore/issues/new?template=plugin_broken.yml) |
+| Something your plugin needs from Readahead | [The plugin API lacks something](https://github.com/TimurCravtov/ReadaheadPluginStore/issues/new?template=api_needed.yml) |
+| A plugin that should not be in the store | [Report a plugin](https://github.com/TimurCravtov/ReadaheadPluginStore/issues/new?template=plugin_report.yml) |
+| This README, the sample or the check | [Something else about the store](https://github.com/TimurCravtov/ReadaheadPluginStore/issues/new?template=store_problem.yml) |
+| Readahead itself | [Readahead's own issues](https://github.com/TimurCravtov/Readahead/issues/new/choose) |

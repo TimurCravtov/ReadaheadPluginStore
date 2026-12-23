@@ -1,0 +1,65 @@
+name: The plugin API lacks something
+description: Your plugin needs something from Readahead that plugins cannot do yet
+title: "[API] "
+labels: [api needed]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        First look in [What a plugin can do](https://github.com/TimurCravtov/ReadaheadPluginStore#what-a-plugin-can-do) and [readahead.d.ts](https://github.com/TimurCravtov/ReadaheadPluginStore/blob/main/readahead.d.ts), which has the whole API.
+  - type: textarea
+    id: plugin
+    attributes:
+      label: What is the plugin, and what does it do for the reader?
+      description: A link to its code helps, if there is some.
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: What is it about?
+      options:
+        - The open book (its text, pages or look)
+        - Selected words
+        - Highlights, notes, bookmarks or characters
+        - The library and details of books
+        - Buttons, panels, pages, dialogs or widgets
+        - Settings of a plugin
+        - Websites and signing in
+        - Files
+        - Sound, the microphone or reading aloud
+        - Keeping and syncing data
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What does it need, and what for?
+      description: What the plugin would do with it, and when.
+      placeholder: To show the word of the day, it needs to know when the reader opens the app, because...
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try with what there is?
+      description: And why was it not enough?
+    validations:
+      required: true
+  - type: dropdown
+    id: without
+    attributes:
+      label: Does the plugin make sense without it?
+      options:
+        - No, it cannot work without it
+        - Yes, but it would be much better with it
+        - Yes, it would be a small improvement
+    validations:
+      required: true
+  - type: textarea
+    id: sketch
+    attributes:
+      label: How could it look in code?
+      description: Only if you have an idea.
+      render: js

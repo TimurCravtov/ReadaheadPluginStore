@@ -1,0 +1,32 @@
+name: Plugin idea
+description: A plugin you would like to have, or want to make and ask about first
+title: "[Idea] "
+labels: [plugin idea]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would it do?
+      description: What are you trying to do while you read, and what gets in the way today?
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who would make it?
+      options:
+        - I would like to make it
+        - I hope someone else does
+        - I have started already
+    validations:
+      required: true
+  - type: textarea
+    id: like
+    attributes:
+      label: Is there something like it?
+      description: In Readahead, in this store or in another app. What would be different?
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A sketch, a link, or what it would need to use, such as your highlights or a website.

@@ -1,0 +1,62 @@
+name: A plugin is broken
+description: A plugin from the store does not work, or stopped working
+title: "[Broken] "
+labels: [plugin broken]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Which plugin, and its version
+      description: Both are on its card in Settings → Plugins.
+      placeholder: Dictionary 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen
+      placeholder: |
+        1. Open a book
+        2. Select a word
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: problems
+    attributes:
+      label: What its card says
+      description: If the plugin's card in Settings → Plugins has "problems", open them and paste them here.
+      render: text
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - Windows
+        - Mac
+        - Linux
+        - Android
+        - iPhone or iPad
+        - Web version
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Readahead version
+      description: In Settings, under About
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshots or anything else
+      description: Please don't attach books you may not share.

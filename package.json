@@ -1,0 +1,10 @@
+{
+  "name": "readahead-plugin-store",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "check": "node --experimental-vm-modules --disable-warning=ExperimentalWarning scripts/check.mjs",
+    "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning --test scripts/check.test.mjs"
+  }
+}

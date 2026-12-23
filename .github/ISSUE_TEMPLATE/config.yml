@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A problem with Readahead itself
+    url: https://github.com/TimurCravtov/Readahead/issues/new/choose
+    about: The app, a book that won't open, sync. Not a plugin.
+  - name: How to make and add a plugin
+    url: https://github.com/TimurCravtov/ReadaheadPluginStore#contributing
+    about: The format, the rules, and how a plugin gets into the store.
