@@ -62,10 +62,12 @@ export async function storeOf(api) {
         return null
       }
     },
+    /** Gives back whether there was room for it. */
     async keepBook(id, work) {
       const packed = await pack(work)
       all.books[id] = { at: Date.now(), work: packed }
       await save(id)
+      return !!all.books[id]
     },
     async dropBook(id) {
       if (!all.books[id]) return

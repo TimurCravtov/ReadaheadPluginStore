@@ -28,7 +28,7 @@ export const LOOK = `
   .leaf:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); }
   .leaf[aria-current] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
   .paper { display: block; width: 86px; aspect-ratio: 0.707; overflow: hidden; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px color-mix(in srgb, #000 14%, transparent); }
-  .paper canvas { display: block; width: 100%; height: 100%; }
+  .paper img { display: block; width: 100%; height: 100%; }
   .leaf[data-state='skip'] .paper { opacity: 0.35; }
   .leaf .under { display: flex; gap: 0.35rem; font-variant-numeric: tabular-nums; }
   .leaf[data-state='failed'] .mark, .leaf[data-state='unsure'] .mark { color: var(--danger); font-weight: 700; }
@@ -120,7 +120,12 @@ export const LOOK = `
     .desk[data-tab='page'] .side.sheet, .desk[data-tab='text'] .side.text { display: flex; }
     .side.text { border: none; }
     .top { flex-wrap: wrap; }
-    .top .about { flex-basis: 55%; }
+    .top .about { flex: 1 1 0; }
+    .top select, .top .ghost:not(.nav) { order: 1; }
+    .side .tools { gap: 0; }
+    .cutter span { display: none; }
+    .cutbar button, .cutbar .to { white-space: nowrap; }
+    .cutbar .line { flex-wrap: wrap; }
   }
   html.mobile .desk input.number, html.mobile .desk select.mode, html.mobile .desk select.kind { height: 40px; }
 `

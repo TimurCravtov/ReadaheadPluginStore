@@ -101,6 +101,7 @@ const en = {
   size: (mb) => `${mb} MB`,
   stay: 'Stay here',
   open: 'Open it',
+  notKept: (title) => `There is no room to keep your work on “${title}”. Make the EPUB before you close the app.`,
   notMade: 'The book could not be made. Nothing you did here is lost: close this and try again.',
 }
 const fr = {
@@ -203,6 +204,7 @@ const fr = {
   size: (mb) => `${mb} Mo`,
   stay: 'Rester ici',
   open: 'L’ouvrir',
+  notKept: (title) => `Il n’y a pas la place de garder votre travail sur « ${title} ». Créez l’EPUB avant de fermer l’application.`,
   notMade: 'Le livre n’a pas pu être créé. Rien n’est perdu : fermez ceci et réessayez.',
 }
 const ro = {
@@ -305,6 +307,7 @@ const ro = {
   size: (mb) => `${mb} MB`,
   stay: 'Rămâi aici',
   open: 'Deschide',
+  notKept: (title) => `Nu e loc pentru a păstra ce ai făcut la „${title}”. Creează EPUB-ul înainte să închizi aplicația.`,
   notMade: 'Cartea nu a putut fi creată. Nu s-a pierdut nimic: închide și încearcă din nou.',
 }
 /** 1 страница, 2 страницы, 5 страниц. */
@@ -409,6 +412,7 @@ const ru = {
   size: (mb) => `${mb} МБ`,
   stay: 'Остаться здесь',
   open: 'Открыть',
+  notKept: (title) => `Не хватает места, чтобы сохранить работу над «${title}». Создайте EPUB, прежде чем закрыть приложение.`,
   notMade: 'Не удалось создать книгу. Ничего не потеряно: закройте это окно и попробуйте ещё раз.',
 }
 

@@ -299,20 +299,28 @@ function kindOf({ runs, pictures, drawings, letters, width, height }) {
   return count || pictures.length || drawings.some((d) => !d.plain) ? 'text' : 'blank'
 }
 
+/** How wide the small picture of a page is, in pixels. */
+const SMALL = 160
+
+/** What is drawn on a page, as a list, and `small`. */
+export async function lookAt(pdf, number, turn) {
+  const { canvas, list } = await pdf.look(number, { turn, wide: SMALL })
+  return { list, small: canvas.toDataURL('image/jpeg', 0.7) }
+}
+
+/** What is on a page, and `small`, a picture of it as an address. */
 export async function readPage(pdf, number, turn = 0) {
   const page = await pdf.page(number)
   const view = await pdf.view(number, turn)
-  const { OPS, AnnotationMode } = pdf.pdfjs
-  // The fonts are there once the page has been gone through.
-  const list = await page.getOperatorList({ intent: 'print', annotationMode: AnnotationMode.DISABLE })
+  // The fonts are there once the page has been drawn.
+  const { small, list } = await lookAt(pdf, number, turn)
   const content = await page.getTextContent()
   const { runs, turned, sides } = readRuns(content, view, fontsOf(page))
   // A wide table is often put on its side: then so is the page, once.
   const side = turned.indexOf(Math.max(...turned))
   if (!turn && side && turned[side] > 200 && turned[side] > 3 * turned[0]) return readPage(pdf, number, 360 - side * 90)
-  const shapes = readShapes(list, view, OPS)
+  const shapes = readShapes(list, view, pdf.pdfjs.OPS)
   const links = await readLinks(pdf, page, view)
-  page.cleanup()
   const { width, height } = view
   const inside = (b) => shareIn(b, { x0: 0, y0: 0, x1: width, y1: height }) > 0
   const read = {
@@ -326,6 +334,7 @@ export async function readPage(pdf, number, turn = 0) {
     drawings: shapes.drawings,
     links,
     sides,
+    small,
   }
   return { ...read, kind: kindOf({ ...read, letters: shapes.letters }) }
 }

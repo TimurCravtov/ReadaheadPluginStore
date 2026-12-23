@@ -501,12 +501,8 @@ function isLittleEndian() {
   return view32[0] === 1;
 }
 function isEvalSupported() {
-  try {
-    new Function("");
-    return true;
-  } catch {
-    return false;
-  }
+  // Readahead: a plugin does not run code made from text.
+  return false;
 }
 class util_FeatureTest {
   static get isLittleEndian() {
@@ -14849,9 +14845,7 @@ class PDFPageProxy {
           }
         }
       }
-      if (intentPrint) {
-        this.#pendingCleanup = true;
-      }
+      // Readahead: what was unpacked for a page is kept until cleanup() is called, also when it is drawn as for a printer.
       this.#tryCleanup();
       if (error) {
         internalRenderTask.capability.reject(error);
@@ -15194,10 +15188,8 @@ class PDFWorker {
       return base.origin === other.origin;
     };
     this._createCDNWrapper = url => {
-      const wrapper = `await import("${url}");`;
-      return URL.createObjectURL(new Blob([wrapper], {
-        type: "text/javascript"
-      }));
+      // Readahead: a plugin has no workers.
+      return url;
     };
     this.fromPort = params => {
       deprecated("`PDFWorker.fromPort` - please use `PDFWorker.create` instead.");
@@ -15372,11 +15364,8 @@ class PDFWorker {
       if (this.#mainThreadWorkerMessageHandler) {
         return this.#mainThreadWorkerMessageHandler;
       }
-      const worker = await import(
-      /*webpackIgnore: true*/
-      /*@vite-ignore*/
-      this.workerSrc);
-      return worker.WorkerMessageHandler;
+      // Readahead: worker.js is loaded before a file is opened, and is found above.
+      throw new Error("worker.js was not loaded");
     };
     return shadow(this, "_setupFakeWorkerGlobal", loader());
   }

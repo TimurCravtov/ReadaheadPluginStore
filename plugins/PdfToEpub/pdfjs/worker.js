@@ -503,12 +503,8 @@ function isLittleEndian() {
   return view32[0] === 1;
 }
 function isEvalSupported() {
-  try {
-    new Function("");
-    return true;
-  } catch {
-    return false;
-  }
+  // Readahead: a plugin does not run code made from text.
+  return false;
 }
 class FeatureTest {
   static get isLittleEndian() {
@@ -6403,11 +6399,8 @@ class JpxImage {
     const path = `${this.#wasmUrl}openjpeg_nowasm_fallback.js`;
     let instance = null;
     try {
-      const mod = await import(
-      /*webpackIgnore: true*/
-      /*@vite-ignore*/
-      path);
-      instance = mod.default();
+      // Readahead: jpx.js does this.
+      throw new Error(path);
     } catch (e) {
       warn(`JpxImage#getJsModule: ${e}`);
     }
@@ -31471,10 +31464,7 @@ class PDFFunction {
     const parser = new PostScriptParser(lexer);
     const code = parser.parse();
     if (factory.isEvalSupported && FeatureTest.isEvalSupported) {
-      const compiled = new PostScriptCompiler().compile(code, domain, range);
-      if (compiled) {
-        return new Function("src", "srcOffset", "dest", "destOffset", compiled);
-      }
+      // Readahead: never so, a plugin does not run code made from text.
     }
     info("Unable to compile PS function");
     const numOutputs = range.length >> 1;

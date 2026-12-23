@@ -67,7 +67,7 @@ export function openDesk(api, t, session, element, { onBack, onMake }) {
   const mode = el('select', { class: 'mode', 'aria-label': t.mode, onchange: () => session.setMode(p, mode.value) }, ['auto', 'text', 'scan', 'picture', 'skip'].map((m) => el('option', { value: m }, t.modes[m])))
   const cutButton = el('button', { class: 'ghost cutter', title: t.cutHelp, onclick: () => (cutting ? endCut() : startCut()) }, icon('crop'), el('span', {}, t.cut))
   const turnButton = el('button', { class: 'ghost nav', title: t.turn, 'aria-label': t.turn, onclick: () => session.turn(p).catch((e) => console.warn(e)) }, icon('turn'))
-  const pageTools = el('div', { class: 'tools' }, stepIcons(el, t, step)[0], number, el('span', { class: 'of' }, `/ ${total}`), stepIcons(el, t, step)[1], mode, cutButton, turnButton, el('span', { class: 'gap' }), sheet.zooms)
+  const pageTools = el('div', { class: 'tools' }, stepIcons(el, t, step)[0], number, el('span', { class: 'of' }, `/ ${total}`), stepIcons(el, t, step)[1], cutButton, turnButton, mode, el('span', { class: 'gap' }), sheet.zooms)
   function drawPageTools() {
     const ready = !!p.raw
     mode.value = p.mode
@@ -246,8 +246,9 @@ export function openDesk(api, t, session, element, { onBack, onMake }) {
   }
   const stop = session.listen((what) => {
     if (closed) return
-    drawStatus()
     strip.update()
+    if (what === 'small') return
+    drawStatus()
     if (what === 'blocks' || what === 'page') refresh()
     // Nothing moves under the reader's hands when it is another page that was read.
     else if (what !== 'part' && !text.isWriting && !cutting && (stateOf() !== state || (what === 'ready' && !p.touched))) refresh()
@@ -262,7 +263,6 @@ export function openDesk(api, t, session, element, { onBack, onMake }) {
       closed = true
       stop()
       element.ownerDocument.removeEventListener('keydown', onKey, true)
-      strip.close()
       sheet.close()
       text.close()
     },

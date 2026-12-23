@@ -1,0 +1,25 @@
+## Short description
+
+Makes a PDF into an EPUB with text that flows: headings, tables, footnotes and pictures too. Scanned pages are read on your device, and you can cut pictures out of any page.
+
+## Longer description
+
+Choose Convert to EPUB in the ⋯ menu of a PDF, or open the PDF to EPUB page and pick one. Each page is shown as it looks, with a box over every part that was found, and beside it is what it becomes in the book. When you are happy with it, press Make the EPUB: it is added to your library as a book of its own, and the PDF stays as it is.
+
+**Text.** A page that has text is never guessed at: its words are taken as they are. Lines become paragraphs again, words split at the end of a line are joined, and columns are read one after the other. It finds headings, lists, quotations, footnotes, captions, tables, formulas and links, and leaves out the headers and page numbers. The contents come from the PDF, or from its headings.
+
+**Scans.** Only a page that is a picture is read with text recognition, in 11 languages: English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Romanian, Russian and Ukrainian. It finds the language itself, straightens the page, and keeps the pictures on it. This takes a few seconds for each page on a computer and longer on a phone. You can read something else meanwhile, and what is done is kept if you close the app.
+
+**Pictures.** Press Cut out and draw a box around any part of a page. Move its edges, trim it, and add it to that page or to another one, use it as the cover, or have the words in it read.
+
+**Changes.** Write in the text, split and join paragraphs, and choose what each part is. A page can be turned, read in another way, put in as a picture, or left out.
+
+It does its best with books, papers and reports. Pages with a free layout, such as magazines and forms, need more help from you, and handwriting is not read.
+
+**Settings.** The language of scans, how sharp pictures are, whether page headers and numbers are left out, and whether the first page is the cover.
+
+**Permissions.** `library:read`, to list your PDFs with their titles. `library:files`, to read the PDF you pick. `library:add`, to put the finished EPUB in your library. `network:cdn.jsdelivr.net`, to download what reads scans, about 0.4 MB once for each language, and the character tables that some Chinese, Japanese and Korean PDFs need.
+
+Your books never leave the device: everything is done on it, and nothing is sent anywhere.
+
+It is built on [pdf.js](https://mozilla.github.io/pdf.js/) by Mozilla and on the language files of [Tesseract](https://github.com/tesseract-ocr/tesseract), both under the Apache License 2.0. The file `NOTICE.md` says what was changed.

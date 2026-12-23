@@ -8,7 +8,7 @@ import { blocksOf } from './read/blocks.js'
 import { documentOf, levelled, prepare } from './read/book.js'
 import { breathe } from './read/breathe.js'
 import { counted, languageOf } from './read/language.js'
-import { placeOf, readPage } from './read/page.js'
+import { lookAt, placeOf, readPage } from './read/page.js'
 import { openPdf } from './read/pdf.js'
 
 /** So often, in milliseconds, what was done is put away. */
@@ -45,7 +45,7 @@ export function withBlock(list, block) {
 }
 
 /** `password` is asked when the PDF has one (read/pdf.js). */
-export async function openSession(api, store, book, { password, onChange }) {
+export async function openSession(api, store, book, { t, password, onChange }) {
   const pdf = await openPdf(api, await api.library.file(book.id), password)
   const kept = await store.book(book.id)
   const info = (await pdf.file.getMetadata().catch(() => null))?.info ?? {}
@@ -95,7 +95,7 @@ export async function openSession(api, store, book, { password, onChange }) {
     },
   }
   const listeners = new Set(onChange ? [onChange] : [])
-  /** `listener` is told 'look', 'ready', 'scan', 'part', 'page' or 'blocks'. Gives back what ends it. */
+  /** `listener` is told 'look', 'ready', 'scan', 'part', 'small', 'page' or 'blocks'. Gives back what ends it. */
   session.listen = (listener) => {
     listeners.add(listener)
     return () => listeners.delete(listener)
@@ -181,7 +181,8 @@ export async function openSession(api, store, book, { password, onChange }) {
     for (const p of pages) {
       if (closed) return
       try {
-        p.raw = prepare(await readPage(pdf, p.number, p.turn))
+        // A scan that was read before is known: only its small picture is missing (drawSmall).
+        p.raw = prepare(p.raw ?? (await readPage(pdf, p.number, p.turn)))
         p.turn = p.raw.turn
         p.state = needs(p) ? 'queued' : 'ready'
       } catch (e) {
@@ -346,6 +347,16 @@ export async function openSession(api, store, book, { password, onChange }) {
     level()
     changed('scan')
     await save()
+    await drawSmall()
+  }
+  async function drawSmall() {
+    for (const p of pages) {
+      if (closed || working) return
+      if (!p.raw || p.raw.small !== undefined) continue
+      p.raw.small = await lookAt(pdf, p.number, p.turn).then((l) => l.small, () => null)
+      changed('small')
+      await breathe()
+    }
   }
 
   async function scan(p, reader) {
@@ -543,23 +554,28 @@ export async function openSession(api, store, book, { password, onChange }) {
     const near = (v) => Math.round(v * 10) / 10
     const small = (b) => ({ ...b, x0: near(b.x0), x1: near(b.x1), ...(b.y !== undefined && { y: near(b.y) }), ...(b.y0 !== undefined && { y0: near(b.y0), y1: near(b.y1) }) })
     try {
-      await store.keepBook(book.id, {
+      const isKept = await store.keepBook(book.id, {
         about: session.about,
-        pages: pages.map(({ mode, turn, tilt, turned, sure, scan, seen, added, touched, blocks: list }) => ({
+        pages: pages.map(({ mode, turn, tilt, turned, sure, scan, seen, added, raw, touched, blocks: list }) => ({
           mode,
           turn,
           tilt,
           turned,
           sure,
           ...(seen && { seen }),
+          ...(scan && raw?.kind === 'scan' && { raw: { ...raw, small: undefined, rules: [], drawings: [], sides: [] } }),
           ...(added?.length && { added }),
           ...(scan && { scan: { ...scan, runs: scan.runs.map((r) => ({ ...small(r), size: near(r.size), sure: near(r.sure) })), pictures: scan.pictures.map(small), rules: scan.rules.map(small) } }),
           ...(touched && { touched, blocks: list }),
         })),
       })
+      if (isKept || session.tooLarge) return
     } catch (e) {
       console.warn('What was done so far could not be kept:', e)
+      if (session.tooLarge) return
     }
+    session.tooLarge = true
+    api.notice(t.notKept(book.title))
   }
   session.save = () => {
     dirty = true

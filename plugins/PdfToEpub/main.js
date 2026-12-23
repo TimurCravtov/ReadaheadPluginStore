@@ -42,6 +42,7 @@ export default {
       session = null
       let left = 0
       const made = await openSession(api, store, book, {
+        t,
         password: (wrong) => askPassword(api, t, wrong),
         onChange(what) {
           if (what !== 'scan' || session !== made) return

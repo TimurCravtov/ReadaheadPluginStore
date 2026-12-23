@@ -67,6 +67,36 @@ export async function openPdf(api, bytes, password) {
 
   const angleOf = (page, turn) => (page.rotate + turn + 360) % 360
 
+  /** The last pages stay ready to be drawn again: to unpack a scan takes far longer than to draw it. */
+  const ready = []
+  const mostReady = api.app?.mobile ? 1 : 3
+  function keep(page) {
+    if (ready.includes(page)) ready.splice(ready.indexOf(page), 1)
+    ready.push(page)
+    while (ready.length > mostReady) ready.shift().cleanup()
+  }
+
+  async function render(number, { scale, box, turn = 0, tilt = 0 }) {
+    const page = await file.getPage(number)
+    const rotation = angleOf(page, turn)
+    const whole = page.getViewport({ scale: 1, rotation })
+    const part = box ?? { x0: 0, y0: 0, x1: whole.width, y1: whole.height }
+    const [w, h] = [part.x1 - part.x0, part.y1 - part.y0]
+    const by = Math.min(scale, Math.sqrt(MOST_PIXELS / (w * h)))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(w * by))
+    canvas.height = Math.max(1, Math.round(h * by))
+    const viewport = page.getViewport({ scale: by, rotation, offsetX: -part.x0 * by, offsetY: -part.y0 * by })
+    // Turned back around the middle of the page.
+    const [x, y] = [(whole.width / 2 - part.x0) * by, (whole.height / 2 - part.y0) * by]
+    const [cos, sin] = [Math.cos((-tilt * Math.PI) / 180), Math.sin((-tilt * Math.PI) / 180)]
+    const transform = tilt ? [cos, sin, -sin, cos, x - x * cos + y * sin, y - x * sin - y * cos] : null
+    keep(page)
+    // As for a printer: drawing for the screen stops while the plugin is not on it.
+    await page.render({ canvas, viewport, transform, intent: 'print', annotationMode: pdfjs.AnnotationMode.DISABLE, background: '#fff' }).promise
+    return { page, canvas }
+  }
+
   return {
     pdfjs,
     file,
@@ -81,26 +111,15 @@ export async function openPdf(api, bytes, password) {
      * Draw a page, or the part of it in `box` (in points, from the top left corner), `scale` pixels to a point. It is a
      * canvas, and on white. `tilt`: how many degrees the page leans to the right, which is undone.
      */
-    draw: (number, { scale, box, turn = 0, tilt = 0 }) =>
+    draw: (number, how) => inTurn(async () => (await render(number, how)).canvas),
+    /** Draw a page small, `wide` pixels across, and give back { canvas, list }: `list` is all that is drawn on it. */
+    look: (number, { turn = 0, wide }) =>
       inTurn(async () => {
         const page = await file.getPage(number)
-        const rotation = angleOf(page, turn)
-        const whole = page.getViewport({ scale: 1, rotation })
-        const part = box ?? { x0: 0, y0: 0, x1: whole.width, y1: whole.height }
-        const [w, h] = [part.x1 - part.x0, part.y1 - part.y0]
-        const by = Math.min(scale, Math.sqrt(MOST_PIXELS / (w * h)))
-        const canvas = document.createElement('canvas')
-        canvas.width = Math.max(1, Math.round(w * by))
-        canvas.height = Math.max(1, Math.round(h * by))
-        const viewport = page.getViewport({ scale: by, rotation, offsetX: -part.x0 * by, offsetY: -part.y0 * by })
-        // Turned back around the middle of the page.
-        const [x, y] = [(whole.width / 2 - part.x0) * by, (whole.height / 2 - part.y0) * by]
-        const [cos, sin] = [Math.cos((-tilt * Math.PI) / 180), Math.sin((-tilt * Math.PI) / 180)]
-        const transform = tilt ? [cos, sin, -sin, cos, x - x * cos + y * sin, y - x * sin - y * cos] : null
-        // As for a printer: drawing for the screen stops while the plugin is not on it.
-        await page.render({ canvas, viewport, transform, intent: 'print', annotationMode: pdfjs.AnnotationMode.DISABLE, background: '#fff' }).promise
-        page.cleanup()
-        return canvas
+        const { canvas } = await render(number, { turn, scale: wide / page.getViewport({ scale: 1, rotation: angleOf(page, turn) }).width })
+        // What pdf.js has just drawn from. To ask for it (getOperatorList) would unpack every picture a second time.
+        const list = [...page._intentStates.values()].map((s) => s.operatorList).find((l) => l?.lastChunk)
+        return { canvas, list: list ?? (await page.getOperatorList({ intent: 'print', annotationMode: pdfjs.AnnotationMode.DISABLE })) }
       }),
     close: () => task.destroy(),
   }
