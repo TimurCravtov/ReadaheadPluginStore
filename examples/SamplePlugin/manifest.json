@@ -3,7 +3,7 @@
   "name": "Sample plugin",
   "version": "1.0.0",
   "author": "Readahead",
-  "authorUrl": "https://timurcravtov.github.io/Readahead/",
+  "authorUrl": "https://readaheadnow.com/",
   "permissions": [
     "reader:content",
     "reader:selection",

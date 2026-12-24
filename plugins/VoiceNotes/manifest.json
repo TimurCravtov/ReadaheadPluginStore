@@ -3,7 +3,7 @@
   "name": "Voice notes",
   "version": "1.1.1",
   "author": "Readahead",
-  "authorUrl": "https://timurcravtov.github.io/Readahead/",
+  "authorUrl": "https://readaheadnow.com/",
   "onDemand": true,
   "permissions": ["reader:selection", "library:read", "highlights:read", "highlights:write", "microphone"],
   "settings": [

@@ -14,9 +14,9 @@
 [![plugins](https://img.shields.io/badge/plugins-plain%20JavaScript-2d2d2d?style=flat-square)](#plugin-format)
 [![contributions](https://img.shields.io/badge/new%20plugins-welcome-2d2d2d?style=flat-square)](#contributing)
 
-**[See and search the plugins](https://timurcravtov.github.io/ReadaheadPluginStore/)**
+**[See and search the plugins](https://plugins.readaheadnow.com/)**
 
-[Try Readahead](https://readahead.someshelf.com) · [Download](https://github.com/TimurCravtov/Readahead/releases/latest) · [Website](https://timurcravtov.github.io/Readahead/)
+[Try Readahead](https://online.readaheadnow.com) · [Download](https://github.com/TimurCravtov/Readahead/releases/latest) · [Website](https://readaheadnow.com/)
 
 </div>
 
@@ -45,11 +45,11 @@
 
 ## About
 
-This repository is the plugin store for [Readahead](https://github.com/TimurCravtov/Readahead), an ebook reader for computers and phones. [Try it live](https://readahead.someshelf.com) or [download it](https://github.com/TimurCravtov/Readahead/releases/latest).
+This repository is the plugin store for [Readahead](https://github.com/TimurCravtov/Readahead), an ebook reader for computers and phones. [Try it live](https://online.readaheadnow.com) or [download it](https://github.com/TimurCravtov/Readahead/releases/latest).
 
 ## Plugins
 
-They are on [the store's website](https://timurcravtov.github.io/ReadaheadPluginStore/) too, with their banners, what each may do, and a search. It is made from this folder: a plugin that is merged shows up there by itself.
+They are on [the store's website](https://plugins.readaheadnow.com/) too, with their banners, what each may do, and a search. It is made from this folder: a plugin that is merged shows up there by itself.
 
 | Plugin | What it does |
 | --- | --- |
@@ -164,7 +164,7 @@ const all = await api.items.all() // { petrichor: { ... } }
 
 What goes wrong is shown on the plugin's card there.
 
-A `.zip` of the folder can be added too, or the link to its folder on GitHub, which are the ways on a phone and in the [web version](https://readahead.someshelf.com). `api.folder` cannot be used on either: check `api.app.folders`, and use `api.saveFile` instead.
+A `.zip` of the folder can be added too, or the link to its folder on GitHub, which are the ways on a phone and in the [web version](https://online.readaheadnow.com). `api.folder` cannot be used on either: check `api.app.folders`, and use `api.saveFile` instead.
 
 On a phone, a plugin that is stuck stops the whole app, so do long work in parts. Buttons get the size of a finger there unless you give them one.
 

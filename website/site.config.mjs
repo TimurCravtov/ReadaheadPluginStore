@@ -2,11 +2,11 @@
 // `url` for one build.
 export default {
   /** The address the site is served at, with its folder if it has one, and no slash at the end. */
-  url: process.env.SITE_URL || 'https://timurcravtov.github.io/ReadaheadPluginStore',
+  url: process.env.SITE_URL || 'https://plugins.readaheadnow.com',
   /** This repository: owner/name. */
   repo: 'TimurCravtov/ReadaheadPluginStore',
   /** Readahead's own website, its web version and its repository. */
-  readahead: 'https://timurcravtov.github.io/Readahead',
-  webApp: 'https://readahead.someshelf.com',
+  readahead: 'https://readaheadnow.com',
+  webApp: 'https://online.readaheadnow.com',
   appRepo: 'TimurCravtov/Readahead',
 }
