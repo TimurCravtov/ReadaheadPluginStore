@@ -55,6 +55,7 @@ They are on [the store's website](https://plugins.readaheadnow.com/) too, with t
 | --- | --- |
 | [Dictionary](plugins/Dictionary) | Looks up a word while you read, and keeps the ones worth remembering. |
 | [FixationReader](plugins/FixationReader) | Bolds the first letters of every word, like bionic reading. |
+| [Library3D](plugins/Library3D) | Your library as a cozy room to walk around in, with a fire, rain and a cat. |
 | [PdfToEpub](plugins/PdfToEpub) | Makes a PDF into an EPUB that flows, reads scanned pages, and cuts pictures out of them. |
 | [VoiceNotes](plugins/VoiceNotes) | Records a voice note on a sentence, and plays it back where you left it. |
 
@@ -130,12 +131,14 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | A dialog | `api.openDialog` |
 | A panel at the side | `api.addPanel` |
 | A page with the whole window, and a button for it in the library's title bar | `api.addPage` |
+| Another way to show the whole library, in place of the shelf | `api.addLibraryView` |
 | A widget at the top of the library, beside Continue reading | `api.addWidget` |
 | A small picture at the end of words in a book, and a button under them in the lists of notes | `api.addSigns` |
 | The list of commands (Ctrl+P), with a hotkey | `api.addCommand` |
 | The settings over an open book, in the Plugins tab | `settings` in the manifest, and commands |
 | Books, highlights, bookmarks and characters | `api.library`, `api.highlights`, `api.bookmarks`, `api.characters` |
 | Opening a book, at a place in it | `api.library.open` |
+| The reader's folders, and the app's dialog with a book's details | `api.library.folders` and `api.library.show` |
 | The cover and the file of a book, and adding a book | `api.library.cover`, `api.library.file` and `api.library.add` |
 | Knowing when a book opens, a page turns or a highlight changes | `api.on` |
 | The microphone, while the plugin is on screen | `api.microphone.record` |
@@ -355,6 +358,7 @@ These are the main things in Readahead that a plugin will see. The fields match 
 | `read` | Marked read or unread by the reader, or `null` if never. |
 | `tags` | The reader's tags. |
 | `series`, `seriesIndex`, `publisher`, `language`, `published`, `isbn`, `description` | As in the file, or empty. |
+| `folder` | The id of the folder it is in, or `null`. |
 
 </details>
 

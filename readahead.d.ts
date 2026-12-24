@@ -83,6 +83,19 @@ export interface Api {
     close?(): unknown
   }): Added & { show(given?: unknown): Promise<void>; hide(): Promise<void> }
   /**
+   * Another way to show the library, in place of the usual shelf: it gets all the room under the title bar. The reader
+   * goes from one to the other with the buttons beside the usual ones, and the app remembers which it was. The first time
+   * yours is there it is shown at once. `close` is called when another is chosen, and when a book is opened. Since
+   * Readahead 0.18: look whether `api.addLibraryView` is there, or set `minAppVersion`.
+   */
+  addLibraryView(view: {
+    id: string
+    name: string
+    icon?: string
+    open(element: HTMLElement): unknown
+    close?(): unknown
+  }): Added
+  /**
    * A widget at the top of the library. The app draws it from what `render` gives back; null hides it. The reader can
    * hide it too, and choose the order. It is drawn again each time the library is shown, and when you call `refresh`.
    */
@@ -158,6 +171,10 @@ export interface Api {
   library: {
     books(): Promise<Book[]>
     book(id: string): Promise<Book>
+    /** The reader's folders. `parent` is the folder one is in, or null. Since Readahead 0.18. */
+    folders(): Promise<{ id: string; name: string; parent: string | null }[]>
+    /** Show the app's own dialog with a book's details. Since Readahead 0.18. */
+    show(id: string): Promise<void>
     /** The picture on its cover, or null if it has none. Show it with URL.createObjectURL. */
     cover(id: string): Promise<Blob | null>
     /** Open it where it was left, or at a place in it. */
@@ -371,6 +388,8 @@ export interface Book {
   /** As in the file: not every book has a real ISBN here. */
   isbn: string
   description: string
+  /** The id of the folder it is in, or null. Since Readahead 0.18. */
+  folder: string | null
 }
 
 export interface Position {
