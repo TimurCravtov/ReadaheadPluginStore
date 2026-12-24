@@ -17,7 +17,7 @@ export interface Api {
     version: string
     /** The language of the app, such as 'en'. */
     language: string
-    platform: 'windows' | 'macos' | 'linux' | 'android' | 'web'
+    platform: 'windows' | 'macos' | 'linux' | 'android' | 'ios' | 'web'
     mobile: boolean
     /** Whether `api.folder` can be used: only on a computer, not on a phone or in the web version. */
     folders: boolean
