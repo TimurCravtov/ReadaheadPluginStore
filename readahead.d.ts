@@ -162,6 +162,26 @@ export interface Api {
     /** The same plugin saved something in another window: take it over, or the next `save` here undoes it. */
     onChange(handler: (value: any) => unknown): () => void
   }
+  /**
+   * Binary files kept on this device only (such as downloaded offline models), up to 64 MB per file and 512 MB in all.
+   * They do not sync, and are removed when the plugin is uninstalled. Look whether `api.cache` is there, or set
+   * `minAppVersion`.
+   */
+  cache: {
+    /** Every stored file, with its key and size in bytes. */
+    list(): Promise<{ key: string; size: number }[]>
+    /** The bytes stored under `key`, or null if there is none. */
+    get(key: string): Promise<Uint8Array<ArrayBuffer> | null>
+    /** Store bytes under `key`, replacing any existing value. */
+    set(key: string, bytes: Uint8Array<ArrayBuffer>): Promise<void>
+    /** Remove `key`, if it exists. */
+    remove(key: string): Promise<void>
+    /**
+     * Download an `https://` URL directly into the cache without holding base64 in memory. Enforces `network:<domain>`
+     * on the URL and every redirect, and checks `sha256` (64 hex chars) when given.
+     */
+    fetch(key: string, url: string, options?: { sha256?: string }): Promise<{ key: string; size: number }>
+  }
 
   // ---- The library
 
