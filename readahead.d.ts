@@ -13,6 +13,8 @@ export interface Plugin {
 
 /** A photo the reader took: a JPEG, upright, at most 3200 pixels high or wide. */
 export interface Photo {
+  /** Counts them, from 1. */
+  number: number
   bytes: Uint8Array<ArrayBuffer>
   width: number
   height: number
@@ -305,9 +307,29 @@ export interface Api {
         hint?: string
         /** It closes by itself after so many, up to 1000. */
         most?: number
+        /** Each photo is shown over the camera until `show` puts something in its place. */
+        preview?: boolean
       },
       onPhoto: (photo: Photo) => unknown,
     ): Promise<number>
+    /**
+     * With `preview`: show what became of a photo, a little at a time. What is left out stays as it was. Gives back false
+     * when it is of no use any more, as the reader has taken another or closed the camera.
+     */
+    show(view: {
+      /** The `number` of the photo. */
+      number: number
+      /** Which picture, from 0 to 3: a photo can become more than one. 0 if left out. */
+      at?: number
+      /** A JPEG of up to 4 MB. It comes first, and takes the marks of the last one away. */
+      picture?: Uint8Array
+      /** Parts that stand out, from 0 to 1 of the picture, added to those there are. `weak`: what is there is not good. */
+      marks?: { x0: number; y0: number; x1: number; y1: number; weak?: boolean }[]
+      /** How much is done, from 0 to 1. At 1 the preview soon makes room for the next photo. */
+      part?: number
+      /** A few words over it, up to 80 letters. */
+      note?: string
+    }): Promise<boolean>
   }
 
   // ---- Outside the app
