@@ -1,5 +1,7 @@
 // PDF to EPUB: a page where a PDF from the library is read, looked over, and made into a book of flowing text. What reads
-// it is in read/ (text, columns, tables) and ocr/ (scans), what writes the book in book/, and the screens in view/.
+// it is in read/ (text, columns, tables) and ocr/ (scans), what writes the book in book/, and the screens in view/. A
+// paper book becomes such a PDF first: photo/ makes flat pages out of photos, and draft.js keeps them.
+import { draftSize } from './draft.js'
 import { LOOK } from './look.js'
 import { startMaking } from './making.js'
 import { storeOf } from './store.js'
@@ -25,7 +27,7 @@ export default {
     function clear() {
       view?.close?.()
       view = null
-      element?.classList.remove('desk', 'start', 'opens')
+      element?.classList.remove('desk', 'start', 'opens', 'scan', 'looks')
       element?.replaceChildren()
     }
 
@@ -33,8 +35,31 @@ export default {
       const mine = ++turn
       clear()
       const { openShelf } = await import('./view/shelf.js')
-      const books = await api.library.books()
-      if (mine === turn && element) view = openShelf(api, t, store, element, { books, session, onPick: work })
+      const [books, scanned] = await Promise.all([api.library.books(), draft ? draft.all().length : draftSize(api)])
+      if (mine === turn && element) view = openShelf(api, t, store, element, { books, session, scanned, onPick: work, onScan: scan })
+    }
+
+    /** The paper book being photographed. Its pages go on being made flat while the reader is elsewhere. */
+    let draft = null
+    async function scan() {
+      const mine = ++turn
+      clear()
+      const [{ openScan }, { openDraft }] = await Promise.all([import('./view/scan.js'), import('./draft.js')])
+      const opened = draft ?? (await openDraft(api))
+      // Two that were asked for at once are the same one.
+      draft ??= opened
+      if (mine !== turn || !element) return
+      view = openScan(api, t, draft, element, {
+        onBack: shelf,
+        async onMade(book, hasCover, drop) {
+          // It is known what each page is: the cover is no text to be read, and without one the first page is not a cover.
+          const pages = draft.all().map((p, i) => ({ mode: hasCover && !i ? 'picture' : 'auto', turn: 0, tilt: 0 }))
+          await store.keepBook(book.id, { about: { title: book.title, author: '', language: '', cover: hasCover ? 1 : 0 }, pages }, { scans: { all: pages.length, read: 0 }, toMake: false })
+          await drop()
+          if (element && mine === turn) await work(book)
+          else api.notice(t.isMade(book.title))
+        },
+      })
     }
 
     /** `isQuiet`: the reader has not asked for it now, and is not asked for a password. */
@@ -114,6 +139,7 @@ export default {
         // By its own name it opens at the start, where what is being worked on comes first.
         const book = given?.id ? await api.library.book(given.id).catch(() => null) : null
         if (book) await work(book, given?.isMaking)
+        else if (given?.isScan) await scan()
         else await shelf()
       },
       close() {
@@ -125,6 +151,7 @@ export default {
       },
     })
     api.addBookAction({ id: 'convert', name: t.convert, icon: 'swap', formats: ['pdf'], run: (book) => page.show({ id: book.id }) })
+    api.addCommand({ id: 'scan', name: t.scanBook, icon: 'camera', where: 'library', run: () => page.show({ isScan: true }) })
     api.settings.onChange(() => session?.settle())
 
     // ---- In the library: the book that is being made

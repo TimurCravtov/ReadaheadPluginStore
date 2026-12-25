@@ -178,6 +178,47 @@ export const LOOK = `
   .grid .words { min-width: 1.5rem; min-height: 1.2em; }
   .say { margin: 0 0 0.7rem; padding: 0.55rem 0.75rem; border-radius: 10px; font-family: system-ui, sans-serif; font-size: 0.85rem; color: var(--muted); background: color-mix(in srgb, var(--fg) 5%, transparent); }
 
+  /* A paper book: its pages as they are photographed, and one of them looked at closely. */
+  .ra-page.scan { padding: 0; gap: 0; overflow: hidden; }
+  .scan { --line: color-mix(in srgb, var(--fg) 11%, transparent); }
+  .scan .top { border-bottom: 1px solid var(--line); }
+  .scan .top .title { width: 100%; max-width: 28rem; height: 34px; padding: 0 0.6rem; border-radius: 9px; font-weight: 600; }
+  .scan .top .status { padding-left: 0.6rem; }
+  .scan-room { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem 1.4rem 3rem; }
+  .scan .help { max-width: 40rem; margin-bottom: 1.1rem; line-height: 1.5; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 1.1rem 0.9rem; }
+  .shot { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; padding: 0; border: none; text-align: center; background: none; }
+  .sheet-of { display: grid; place-items: center; width: 100%; aspect-ratio: 0.68; overflow: hidden; border-radius: 8px; background: color-mix(in srgb, var(--fg) 6%, transparent); box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 0 0 1px var(--line); }
+  .sheet-of img { width: 100%; height: 100%; object-fit: contain; }
+  .shot:hover .sheet-of { box-shadow: 0 0 0 2px var(--accent); }
+  .shot .under { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .shot[data-state='failed'] .mark { font-size: 1.6rem; font-weight: 700; color: var(--danger); }
+  .slot .sheet-of { align-content: center; gap: 0.6rem; padding: 0.6rem; border: 2px solid color-mix(in srgb, var(--fg) 22%, transparent); box-shadow: none; font-size: 0.85rem; color: var(--muted); background: none; }
+  .shot.slot .sheet-of:hover { border-color: var(--accent); color: var(--accent); box-shadow: none; }
+  .shot.slot:hover .sheet-of:not(:hover) { box-shadow: none; }
+  .slot .small { padding: 0.2rem 0.4rem; font-size: 0.78rem; color: var(--muted); }
+  .waits { width: 26px; height: 26px; border: 2.5px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: waits 0.9s linear infinite; }
+  @keyframes waits { to { rotate: 1turn; } }
+  html.no-motion .waits { animation-duration: 4s; }
+  .looks > :not(.cut-page) { display: none; }
+  .cut-page { flex: 1; min-height: 0; display: flex; flex-direction: column; outline: none; }
+  .cut-page .hint { flex: none; min-width: 3.6rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .cut-page .tools .ra-main { height: 34px; margin-left: 0.4rem; padding: 0 1rem; }
+  .cut-page .help { margin: 0; padding: 0.6rem 1rem 0; }
+  .both { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; padding: 0.8rem 1.6rem 1.6rem; }
+  .both > * { min-width: 0; min-height: 0; }
+  /* As large as there is room for, both ways. */
+  .photo-of { position: relative; place-self: center; width: min(100%, calc((100vh - 170px) * var(--ratio, 0.75))); aspect-ratio: var(--ratio, 0.75); touch-action: none; user-select: none; -webkit-user-select: none; }
+  .photo-of canvas, .photo-of svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .photo-of canvas { border-radius: 6px; }
+  .photo-of .shade { fill: rgb(0 0 0 / 0.45); fill-rule: evenodd; }
+  .photo-of .edge { fill: none; stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+  .dot { position: absolute; width: 26px; height: 26px; margin: -13px; padding: 0; border: 3px solid var(--accent); border-radius: 50%; background: rgb(255 255 255 / 0.55); cursor: grab; }
+  .dot:hover { border-color: var(--accent); background: #fff; }
+  .dot.held { background: transparent; cursor: grabbing; }
+  .result { display: grid; place-items: center; }
+  .result img { max-width: 100%; max-height: calc(100vh - 170px); border-radius: 4px; box-shadow: 0 1px 6px rgb(0 0 0 / 0.25); }
+
   /* No room for all three: one at a time. */
   @media (max-width: 860px) {
     .desk > .columns { grid-template-columns: minmax(0, 1fr); }
@@ -202,6 +243,11 @@ export const LOOK = `
     .find { flex: 1 1 100%; }
     .start .over p { flex-basis: 100%; }
     .shelf { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+    .scan-room { padding: 0.8rem 0.9rem 2.5rem; }
+    .shots { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.9rem 0.7rem; }
+    .cut-page .ghost:not(.nav) span { display: none; }
+    .both { grid-template-columns: none; grid-template-rows: minmax(0, 1fr); padding: 0.7rem 0.9rem 1.2rem; }
+    .result { display: none; }
     .side .tools { gap: 0; }
     .cutter span { display: none; }
     .cutbar button, .cutbar .to { white-space: nowrap; }
