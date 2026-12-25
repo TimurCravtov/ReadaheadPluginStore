@@ -15,14 +15,38 @@ export function openScan(api, t, draft, element, { onBack, onMade }) {
   // ---- Taking photos
   /** `where` is as for draft.add. */
   async function shoot(where, most) {
-    const isCover = where?.at === 'cover'
+    const isCover = where?.at === 'cover' || (where?.instead && where.instead === draft.cover)
+    let unfollow = () => {}
     try {
-      await api.camera.take({ title: isCover ? t.scanCover : t.scanPages, hint: isCover ? t.coverHint : t.pagesHint, most }, async ({ bytes }) => {
-        await keep(bytes, where)
+      await api.camera.take({ title: isCover ? t.scanCover : t.scanPages, hint: isCover ? t.coverHint : t.pagesHint, most, preview: true }, async ({ bytes, number }) => {
+        const page = await keep(bytes, where)
+        unfollow()
+        if (page) unfollow = draft.follow(page, showing(number))
       })
     } catch (e) {
       console.warn('No photos were taken:', e)
       api.notice(e?.reason === 'denied' ? t.cameraDenied : t.noCamera)
+    } finally {
+      unfollow()
+    }
+  }
+  /** Shows over the camera what becomes of a photo: the page in it, and its words as they are read. */
+  function showing(number) {
+    const pictures = []
+    /** Marks that were not shown yet: not every line is worth a message. */
+    const more = []
+    let last = 0
+    const show = (view) => api.camera.show({ number, ...view }).catch((e) => console.warn('It could not be shown:', e))
+    return ({ at, picture, marks = [], part, again, isDone, sure, hasFailed }) => {
+      if (hasFailed) return show({ at, note: t.shotFailed })
+      if (picture) pictures[at] = picture
+      // What was marked in the wrong language goes.
+      if (again) more[at] = []
+      if (picture || again) return show({ at, picture: pictures[at], ...(isDone && { part: 1 }) })
+      ;(more[at] ??= []).push(...marks)
+      if (!isDone && performance.now() - last < 120) return
+      last = performance.now()
+      show({ at, marks: more[at].splice(0), part, ...(isDone && sure < 0.8 && { note: t.hardToRead }) })
     }
   }
   async function keep(bytes, where) {
@@ -65,19 +89,20 @@ export function openScan(api, t, draft, element, { onBack, onMade }) {
   }
   /** A page in the list. It stays the same one while others come and go, or all pictures would be loaded again. */
   function faceOf(page, name) {
-    const key = `${page.state} ${page.turn} ${page.corners?.join()}`
+    const key = `${page.state} ${page.turn} ${page.corners?.join()} ${draft.isUnsure(page)}`
     let face = faces.get(page.id)
     if (face?.key !== key) {
       const holder = el('span', { class: 'sheet-of' })
       holder.page = page
       if (page.state === 'ready') watcher.observe(holder)
       else holder.append(page.state === 'failed' ? el('span', { class: 'mark' }, '!') : el('span', { class: 'waits' }))
+      if (draft.isUnsure(page)) holder.dataset.warns = '?'
       const label = el('span', { class: 'under' })
       face = { key, label, box: el('button', { class: 'shot', 'data-state': page.state, onclick: () => page.state !== 'waiting' && look(page) }, holder, label) }
       faces.set(page.id, face)
     }
     face.label.textContent = page.state === 'failed' ? t.shotFailed : name
-    face.box.title = name
+    face.box.title = draft.isUnsure(page) ? `${name}: ${t.hardToRead}` : name
     return face.box
   }
 

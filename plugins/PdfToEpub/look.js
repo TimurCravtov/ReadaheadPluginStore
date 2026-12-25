@@ -189,6 +189,8 @@ export const LOOK = `
   .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 1.1rem 0.9rem; }
   .shot { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; padding: 0; border: none; text-align: center; background: none; }
   .sheet-of { display: grid; place-items: center; width: 100%; aspect-ratio: 0.68; overflow: hidden; border-radius: 8px; background: color-mix(in srgb, var(--fg) 6%, transparent); box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 0 0 1px var(--line); }
+  .sheet-of { position: relative; }
+  .sheet-of[data-warns]::after { content: attr(data-warns); position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.8rem; font-weight: 700; color: #fff; background: rgb(200 60 30); }
   .sheet-of img { width: 100%; height: 100%; object-fit: contain; }
   .shot:hover .sheet-of { box-shadow: 0 0 0 2px var(--accent); }
   .shot .under { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }

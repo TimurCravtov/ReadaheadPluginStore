@@ -1,6 +1,6 @@
 // Has photos worked on (tasks.js) on a thread of its own. Where there can be none it is done here.
 
-/** Gives back { look, flat } of tasks.js, and `close`. */
+/** Gives back the tasks of tasks.js, and `close`. */
 export async function openPhotos(api) {
   let thread
   try {
@@ -12,20 +12,27 @@ export async function openPhotos(api) {
   }
   let last = 0
   const waiting = new Map()
-  thread.onmessage = ({ data: { id, value, error } }) => {
-    const { done, fail } = waiting.get(id)
+  thread.onmessage = ({ data: { id, value, told, error } }) => {
+    const one = waiting.get(id)
+    if (!one) return
+    if (told) {
+      if (one.stopped()) thread.postMessage({ id, stop: true })
+      else one.progress(told)
+      return
+    }
     waiting.delete(id)
-    if (error) fail(new Error(error))
-    else done(value)
+    if (error) one.fail(new Error(error))
+    else one.done(value)
   }
-  const ask = (name) => (...args) =>
+  const ask = (name, args, { progress = () => {}, stopped = () => false } = {}) =>
     new Promise((done, fail) => {
-      waiting.set(++last, { done, fail })
+      waiting.set(++last, { done, fail, progress, stopped })
       thread.postMessage({ id: last, name, args })
     })
   return {
-    look: ask('look'),
-    flat: ask('flat'),
+    look: (bytes, how) => ask('look', [bytes, how]),
+    flat: (bytes, place, isCover) => ask('flat', [bytes, place, isCover]),
+    read: (bytes, how, tell) => ask('read', [bytes, how], tell),
     close() {
       thread.terminate()
       for (const { fail } of waiting.values()) fail(new Error('It was closed'))

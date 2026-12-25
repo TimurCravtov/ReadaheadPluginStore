@@ -53,8 +53,10 @@ export default {
         onBack: shelf,
         async onMade(book, hasCover, drop) {
           // It is known what each page is: the cover is no text to be read, and without one the first page is not a cover.
-          const pages = draft.all().map((p, i) => ({ mode: hasCover && !i ? 'picture' : 'auto', turn: 0, tilt: 0 }))
-          await store.keepBook(book.id, { about: { title: book.title, author: '', language: '', cover: hasCover ? 1 : 0 }, pages }, { scans: { all: pages.length, read: 0 }, toMake: false })
+          // The words that were read already are not read again.
+          const read = await draft.scans()
+          const pages = read.map((scan, i) => ({ mode: hasCover && !i ? 'picture' : 'auto', turn: 0, tilt: scan?.tilt ?? 0, ...(scan && { scan, sure: scan.sure }) }))
+          await store.keepBook(book.id, { about: { title: book.title, author: '', language: '', cover: hasCover ? 1 : 0 }, pages }, { scans: { all: pages.length - (hasCover ? 1 : 0), read: read.filter(Boolean).length }, toMake: false })
           await drop()
           if (element && mine === turn) await work(book)
           else api.notice(t.isMade(book.title))

@@ -149,6 +149,7 @@ const en = {
   cameraDenied: 'The camera is not allowed here. Allow it in the settings of your device, or pick photos you have.',
   noCamera: 'There is no camera to use here. You can pick photos you have.',
   noRoom: 'There is no more room for photos here. Make a book of these pages first.',
+  hardToRead: 'Hard to read: take it again?',
 }
 const fr = {
   name: 'PDF en EPUB',
@@ -298,6 +299,7 @@ const fr = {
   cameraDenied: 'L’appareil photo n’est pas autorisé ici. Autorisez-le dans les réglages de votre appareil, ou choisissez des photos.',
   noCamera: 'Il n’y a pas d’appareil photo ici. Vous pouvez choisir des photos.',
   noRoom: 'Il n’y a plus de place pour des photos ici. Faites d’abord un livre de ces pages.',
+  hardToRead: 'Difficile à lire : la reprendre ?',
 }
 const ro = {
   name: 'PDF în EPUB',
@@ -447,6 +449,7 @@ const ro = {
   cameraDenied: 'Camera nu este permisă aici. Permite-o în setările dispozitivului sau alege fotografii.',
   noCamera: 'Nu există o cameră aici. Poți alege fotografii.',
   noRoom: 'Nu mai este loc pentru fotografii aici. Fă mai întâi o carte din aceste pagini.',
+  hardToRead: 'Greu de citit: faci alta?',
 }
 /** 1 страница, 2 страницы, 5 страниц. */
 const pick = (n, one, few, many) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? few : many)
@@ -598,6 +601,7 @@ const ru = {
   cameraDenied: 'Камера здесь не разрешена. Разрешите её в настройках устройства или выберите готовые фото.',
   noCamera: 'Здесь нет камеры. Можно выбрать готовые фото.',
   noRoom: 'Здесь больше нет места для фото. Сначала сделайте книгу из этих страниц.',
+  hardToRead: 'Читается плохо: переснять?',
 }
 
 const all = { en, fr, ro, ru }

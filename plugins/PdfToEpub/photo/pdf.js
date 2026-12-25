@@ -3,6 +3,9 @@
 /** The longer side of a page, in points: nine inches. */
 const LONG = 648
 
+/** How large a page is in the PDF, in points, for a picture of `width` × `height` pixels. */
+export const pointsOf = (width, height) => [width, height].map((v) => Number(((v * LONG) / Math.max(width, height)).toFixed(2)))
+
 const hex = (text) => `<FEFF${[...Array(text.length).keys()].map((i) => text.charCodeAt(i).toString(16).padStart(4, '0')).join('')}>`
 
 /** `pages` are [{ width, height, load }]: `load` gives back a promise of the JPEG, so not all have to be there at once. */
@@ -26,7 +29,7 @@ export async function pdfOfPhotos(pages, { title, progress = () => {} }) {
   object(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${4 + i * 3} 0 R`).join(' ')}] >>`)
   object(3, `<< /Title ${hex(title)} /Producer (Readahead) >>`)
   for (const [i, { width, height, load }] of pages.entries()) {
-    const [w, h] = [width, height].map((v) => ((v * LONG) / Math.max(width, height)).toFixed(2))
+    const [w, h] = pointsOf(width, height)
     const n = 4 + i * 3
     const bytes = await load()
     const draw = `q ${w} 0 0 ${h} 0 0 cm /P Do Q`

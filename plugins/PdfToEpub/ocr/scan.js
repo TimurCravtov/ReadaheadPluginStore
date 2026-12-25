@@ -109,7 +109,7 @@ export const tiltOf = async (pdf, number, turn) => skewOf(greyOf(await pdf.draw(
 /**
  * Read a page. `read` is from network.js, made for `height`. `tilt`: how far it has to be turned to be straight. Gives
  * back { runs, pictures, rules, sure } as page.js does, in points of the straightened page; `sure` is how sure the
- * network was, up to 1. `progress` is told how much is done. `sample`: only so many lines, to see how it goes. `box`: only
+ * network was, up to 1. `progress` is told how much is done, and the line that was just read, if there was one. `sample`: only so many lines, to see how it goes. `box`: only
  * that part of the page. Without `read` only the pictures and the lines are found, for a scan that has its words already.
  */
 export async function readScan(pdf, number, { read, height, turn = 0, tilt = 0, sample = 0, box, progress = () => {}, stopped = () => false }) {
@@ -143,6 +143,7 @@ export async function readScan(pdf, number, { read, height, turn = 0, tilt = 0, 
   let [all, count] = [0, 0]
   for (const [i, line] of lines.entries()) {
     if (stopped()) return null
+    let last = null
     const raised = new Set(line.raised.flat())
     const letters = line.marks.filter((m) => !raised.has(m) && m !== line.bullet)
     const { x0, x1 } = letters.length ? around(letters) : line
@@ -172,10 +173,11 @@ export async function readScan(pdf, number, { read, height, turn = 0, tilt = 0, 
       if (words.length && !(NONE.test(text) && (text.length < 3 || sure < 0.8)) && sure > (text.length > 5 ? 0.5 : isWord ? 0.6 : 0.85)) {
         // A small letter is a little under half as high as the type is said to be.
         const size = pt(line.small) / 0.46
-        written.push({ size, bold: line.thick > usual * 1.35, y: ptY(line.base), words: words.map((w) => ({ ...w, x0: ptX(w.x0), x1: ptX(w.x1) })) })
+        last = { size, bold: line.thick > usual * 1.35, y: ptY(line.base), words: words.map((w) => ({ ...w, x0: ptX(w.x0), x1: ptX(w.x1) })) }
+        written.push(last)
       }
     }
-    progress((i + 1) / lines.length)
+    progress((i + 1) / lines.length, last)
     await breathe()
   }
   return { runs: runsOf(written), pictures: found.pictures.map(inPoints), rules: straight.map(inPoints), sure: count ? all / count : 0 }
