@@ -13,6 +13,7 @@ const WORDS: Record<string, string> = {
   'characters:write': 'Add, change and delete characters',
   'fs:folder': 'Read and write text files in one folder you pick',
   microphone: 'Record with the microphone, only while you have it open',
+  camera: 'Take photos with the camera: only the ones you take yourself',
 }
 export const inWords = (permission: string) =>
   permission.startsWith('network:') ? `Talk to ${permission.slice(8)}, and send it anything it can see` : (WORDS[permission] ?? permission)

@@ -11,6 +11,13 @@ export interface Plugin {
   onunload?(): void | Promise<void>
 }
 
+/** A photo the reader took: a JPEG, upright, at most 3200 pixels high or wide. */
+export interface Photo {
+  bytes: Uint8Array<ArrayBuffer>
+  width: number
+  height: number
+}
+
 export interface Api {
   manifest: Manifest
   app: {
@@ -163,7 +170,8 @@ export interface Api {
     onChange(handler: (value: any) => unknown): () => void
   }
   /**
-   * Binary files kept on this device only (such as downloaded offline models), up to 64 MB per file and 512 MB in all.
+   * Binary files kept on this device only (such as downloaded offline models), up to 64 MB per file and 512 MB in all,
+   * and up to 2000 files (200 before 0.18).
    * They do not sync, and are removed when the plugin is uninstalled. Look whether `api.cache` is there, or set
    * `minAppVersion`.
    */
@@ -276,6 +284,30 @@ export interface Api {
       /** End it by itself after so many seconds, up to 3600; 300 if left out. */
       most?: number
     }): Promise<Recording>
+  }
+
+  // ---- The camera
+
+  /** [camera] Since 0.18: look whether `api.camera` is there, or set `minAppVersion`. */
+  camera: {
+    /**
+     * Let the reader take photos, one after the other, until they close the camera. Only while a dialog, panel or page of
+     * the plugin's is open. The app shows what the camera sees and has the button: the plugin gets the photos that are
+     * taken, each at once, and nothing else. The next one waits until `onPhoto` is done with the last.
+     * Gives back how many there were. Rejected with a `reason` when there is no camera to be had: 'denied' by the reader or
+     * the system, 'missing', or 'unavailable' on this device. `<input type="file" accept="image/*">` works without it.
+     */
+    take(
+      options: {
+        /** What to take, up to 60 letters; the plugin's name if left out. */
+        title?: string
+        /** How to hold it, up to 120 letters. */
+        hint?: string
+        /** It closes by itself after so many, up to 1000. */
+        most?: number
+      },
+      onPhoto: (photo: Photo) => unknown,
+    ): Promise<number>
   }
 
   // ---- Outside the app
