@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "author": "Readahead",
   "authorUrl": "https://readaheadnow.com/",
+  "minAppVersion": "0.18.0",
   "onDemand": true,
   "permissions": [
     "library:read",
