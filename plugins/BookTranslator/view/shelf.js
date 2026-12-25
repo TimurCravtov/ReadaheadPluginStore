@@ -94,17 +94,19 @@ export function openShelf(api, t, element, { books, job, onPick, onOpenJob, onMo
   element.classList.add('bt-start')
   if (supported.length) {
     element.replaceChildren(
-      el(
-        'header',
-        { class: 'bt-head' },
-        el('p', {}, t.pickPrompt),
-        el('div', { class: 'bt-head-actions' }, supported.length > 5 ? el('label', { class: 'bt-find' }, icon('search', 16), search) : null, modelsBtn),
-      ),
-      activeSection ? el('h2', {}, t.activeJob) : null,
-      activeSection,
-      activeSection ? el('h2', {}, t.yourBooks) : null,
-      noneFound,
-      el('section', { class: 'bt-shelf' }, ...cards.values()),
+      ...[
+        el(
+          'header',
+          { class: 'bt-head' },
+          el('p', {}, t.pickPrompt),
+          el('div', { class: 'bt-head-actions' }, supported.length > 5 ? el('label', { class: 'bt-find' }, icon('search', 16), search) : null, modelsBtn),
+        ),
+        activeSection ? el('h2', {}, t.activeJob) : null,
+        activeSection,
+        activeSection ? el('h2', {}, t.yourBooks) : null,
+        noneFound,
+        el('section', { class: 'bt-shelf' }, ...cards.values()),
+      ].filter(Boolean),
     )
   } else {
     element.replaceChildren(

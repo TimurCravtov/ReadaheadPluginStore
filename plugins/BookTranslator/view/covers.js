@@ -1,10 +1,26 @@
-// Book cover helper matching Readahead's generated fallback cover palette.
+// Book cover helper with a clothbound typographic fallback when a book has no cover image.
 
 const hueOf = (title) => [...String(title || 'Book')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)
 const coverCache = new Map()
 
-export const faceOf = ({ el }, book) =>
-  el('span', { class: 'bt-face' }, el('span', { class: 'bt-drawn', style: `--h: ${hueOf(book.title)}` }, el('span', {}, book.title)))
+export function faceOf({ el }, book) {
+  const author = String(book.author ?? '').trim()
+  return el(
+    'span',
+    { class: 'bt-face' },
+    el(
+      'span',
+      { class: 'bt-drawn', style: `--h: ${hueOf(book.title)}` },
+      el(
+        'span',
+        { class: 'bt-drawn-frame' },
+        el('span', { class: 'bt-drawn-title' }, book.title),
+        author ? el('span', { class: 'bt-drawn-rule', 'aria-hidden': 'true' }) : null,
+        author ? el('span', { class: 'bt-drawn-author' }, author) : null,
+      ),
+    ),
+  )
+}
 
 export async function showCover(api, face, id) {
   try {

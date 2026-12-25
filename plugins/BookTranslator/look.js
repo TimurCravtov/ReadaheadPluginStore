@@ -28,16 +28,38 @@ export const LOOK = `
   }
   .bt-start .bt-active .bt-book:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); border-color: color-mix(in srgb, var(--fg) 18%, transparent); }
   .bt-start .bt-active .bt-face { width: 54px; border-radius: 6px; font-size: 0; }
+  .bt-start .bt-active .bt-drawn-rule { display: none; }
   .bt-start .bt-active .bt-book > span:last-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
   .bt-so-far { display: flex; align-items: center; gap: 0.65rem; margin-top: 0.3rem; font-size: 0.8rem; color: var(--accent); font-variant-numeric: tabular-nums; }
   .bt-so-far .bt-bar { flex: 1; }
 
   .bt-face {
-    position: relative; flex-shrink: 0; display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 10px; font-size: 0.9rem;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 6px 18px rgb(0 0 0 / 0.08); transition: transform 160ms ease, box-shadow 160ms ease;
+    position: relative; flex-shrink: 0; display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 10px; font-size: 0.88rem;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 6px 18px rgb(0 0 0 / 0.1); transition: transform 160ms ease, box-shadow 160ms ease;
   }
-  .bt-face .bt-drawn { display: grid; place-items: center; width: 100%; height: 100%; padding: 12%; text-align: center; font-family: Georgia, 'Times New Roman', serif; line-height: 1.25; color: #fff; background: linear-gradient(160deg, hsl(var(--h) 45% 44%), hsl(calc(var(--h) + 38) 50% 28%)); }
-  .bt-face .bt-drawn span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; }
+  .bt-face .bt-drawn {
+    position: relative; display: flex; width: 100%; height: 100%; padding: 8% 8% 8% 11%;
+    font-family: Georgia, 'Times New Roman', serif; color: rgb(255 252 246 / 0.96);
+    background: linear-gradient(175deg, hsl(var(--h) 34% 37%), hsl(var(--h) 36% 29%));
+    box-shadow: inset 7px 0 10px rgb(0 0 0 / 0.2), inset 2px 0 0 rgb(255 255 255 / 0.08);
+  }
+  .bt-drawn-frame {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.45em;
+    width: 100%; height: 100%; padding: 10% 8%; text-align: center;
+    border: 1px solid rgb(255 255 255 / 0.16); border-radius: 3px;
+    overflow: hidden;
+  }
+  .bt-drawn-title {
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+    max-width: 100%; overflow: hidden; overflow-wrap: anywhere;
+    font-weight: 600; line-height: 1.22;
+  }
+  .bt-drawn-rule { width: 28%; height: 1px; flex-shrink: 0; background: rgb(255 255 255 / 0.3); }
+  .bt-drawn-author {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    max-width: 100%; overflow: hidden; overflow-wrap: anywhere;
+    font-size: 0.68em; line-height: 1.25; letter-spacing: 0.03em; color: rgb(255 252 246 / 0.78);
+  }
   .bt-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--bg); }
   @media (hover: hover) { .bt-shelf .bt-book:hover .bt-face { transform: translateY(-3px); box-shadow: 0 2px 4px rgb(0 0 0 / 0.14), 0 12px 28px rgb(0 0 0 / 0.14); } }
   html.no-motion .bt-face { transition: none; }
@@ -52,7 +74,7 @@ export const LOOK = `
     display: flex; flex-direction: column; gap: 1.15rem;
   }
   .bt-hero { display: flex; align-items: center; gap: 1.1rem; }
-  .bt-hero .bt-face { width: 74px; border-radius: 8px; font-size: 0.72rem; }
+  .bt-hero .bt-face { width: 74px; border-radius: 8px; font-size: 0.66rem; }
   .bt-hero-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.25rem; }
   .bt-hero-meta h1 { margin: 0; font-size: 1.12rem; line-height: 1.25; overflow-wrap: anywhere; }
   .bt-hero-meta .bt-sub { color: var(--muted); font-size: 0.86rem; }

@@ -344,13 +344,15 @@ export function openDesk(api, t, element, { book, parsed, job: initialJob, onSta
           t.translateAgain,
         )
         card.replaceChildren(
-          hero(),
-          el('div', { class: 'bt-banner ok' }, icon('check', 16), el('span', {}, `${t.readyToSave} (${job.from.toUpperCase()} → ${job.to.toUpperCase()})`)),
-          el('p', { class: 'ra-quiet', style: { margin: 0 } }, t.readyToSaveHint),
-          job.error ? el('div', { class: 'bt-banner warn', role: 'alert' }, job.error) : null,
-          el('label', { class: 'ra-field' }, el('span', { class: 'ra-field-label' }, t.title), titleInput),
-          el('label', { class: 'ra-field' }, el('span', { class: 'ra-field-label' }, t.author), authorInput),
-          el('div', { class: 'bt-actions' }, discardBtn, saveBtn),
+          ...[
+            hero(),
+            el('div', { class: 'bt-banner ok' }, icon('check', 16), el('span', {}, `${t.readyToSave} (${job.from.toUpperCase()} → ${job.to.toUpperCase()})`)),
+            el('p', { class: 'ra-quiet', style: { margin: 0 } }, t.readyToSaveHint),
+            job.error ? el('div', { class: 'bt-banner warn', role: 'alert' }, job.error) : null,
+            el('label', { class: 'ra-field' }, el('span', { class: 'ra-field-label' }, t.title), titleInput),
+            el('label', { class: 'ra-field' }, el('span', { class: 'ra-field-label' }, t.author), authorInput),
+            el('div', { class: 'bt-actions' }, discardBtn, saveBtn),
+          ].filter(Boolean),
         )
         return
       }
@@ -360,18 +362,20 @@ export function openDesk(api, t, element, { book, parsed, job: initialJob, onSta
         shownState = 'saved'
         const sizeLabel = job.epubBytes ? t.sizeMb(formatMb(app.language, job.epubBytes.length)) : ''
         card.replaceChildren(
-          hero(),
-          el('div', { class: 'bt-banner ok', role: 'status' }, icon('check', 16), el('span', {}, t.savedDone(job.savedBook?.title || job.suggestedTitle))),
-          sizeLabel ? el('p', { class: 'ra-quiet', style: { margin: 0 } }, sizeLabel) : null,
-          el(
-            'div',
-            { class: 'bt-actions' },
-            el('button', { class: 'ghost', onclick: onBack }, t.translateAnother),
-            el('button', { class: 'ghost bt-btn-ico', onclick: onTranslateAgain }, icon('translate', 16), t.translateAgain),
-            job.savedBook
-              ? el('button', { class: 'ra-main bt-btn-ico', autofocus: true, onclick: () => onOpenBook(job.savedBook.id) }, icon('book', 16), t.openBook)
-              : null,
-          ),
+          ...[
+            hero(),
+            el('div', { class: 'bt-banner ok', role: 'status' }, icon('check', 16), el('span', {}, t.savedDone(job.savedBook?.title || job.suggestedTitle))),
+            sizeLabel ? el('p', { class: 'ra-quiet', style: { margin: 0 } }, sizeLabel) : null,
+            el(
+              'div',
+              { class: 'bt-actions' },
+              el('button', { class: 'ghost', onclick: onBack }, t.translateAnother),
+              el('button', { class: 'ghost bt-btn-ico', onclick: onTranslateAgain }, icon('translate', 16), t.translateAgain),
+              job.savedBook
+                ? el('button', { class: 'ra-main bt-btn-ico', autofocus: true, onclick: () => onOpenBook(job.savedBook.id) }, icon('book', 16), t.openBook)
+                : null,
+            ),
+          ].filter(Boolean),
         )
         return
       }
