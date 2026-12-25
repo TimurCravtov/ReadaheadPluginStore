@@ -139,16 +139,16 @@ export async function openTranslator(api, { from, to, tier = 'fast', beamSize = 
   let closed = false
 
   /**
-   * Translate an array of paragraphs across the worker pool in small batches, calling `onUnit(doneCount)`
-   * after each completed batch and checking `shouldStop()` / `waitIfPaused()` between batches.
+   * Translate an array of paragraphs across the worker pool one paragraph per worker task,
+   * calling `onStart(text)` when a paragraph begins and `onUnit(done, total, { source, target })`
+   * as soon as each paragraph completes.
    */
-  async function translateBatch(texts, { onUnit, shouldStop, waitIfPaused } = {}) {
+  async function translateBatch(texts, { onStart, onUnit, shouldStop, waitIfPaused } = {}) {
     if (closed) throw new Error('Translator is closed')
     const total = texts.length
     const results = new Array(total)
     if (!total) return results
 
-    const batchSize = engines.length > 1 ? 2 : 1
     let cursor = 0
     let done = 0
 
@@ -157,15 +157,15 @@ export async function openTranslator(api, { from, to, tier = 'fast', beamSize = 
         if (shouldStop?.()) return
         if (waitIfPaused) await waitIfPaused()
         if (shouldStop?.() || closed) return
-        const start = cursor
-        if (start >= total) return
-        const end = Math.min(total, start + batchSize)
-        cursor = end
-        const slice = texts.slice(start, end)
-        const translated = await engine.translate(keys, slice, beamSize)
-        for (let i = 0; i < translated.length; i++) results[start + i] = translated[i]
-        done += translated.length
-        onUnit?.(done, total)
+        const idx = cursor
+        if (idx >= total) return
+        cursor = idx + 1
+        const source = texts[idx]
+        onStart?.(source, idx)
+        const [target] = await engine.translate(keys, [source], beamSize)
+        results[idx] = target
+        done++
+        onUnit?.(done, total, { source, target })
       }
     }
 

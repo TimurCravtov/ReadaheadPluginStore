@@ -49,6 +49,7 @@ export function startTranslationJob(api, book, parsed, { from, to, tier = 'fast'
     etaMs: null,
     previewSource: '',
     previewTarget: '',
+    currentSource: '',
     suggestedTitle: parsed.title || book.title,
     suggestedAuthor: parsed.author || book.author || '',
     epubBytes: null,
@@ -160,7 +161,13 @@ export function startTranslationJob(api, book, parsed, { from, to, tier = 'fast'
             await waitIfPaused()
             segmentStart = Date.now()
           },
-          onUnit(chDone) {
+          onStart(source) {
+            if (source) {
+              job.currentSource = source.slice(0, 260)
+              emit()
+            }
+          },
+          onUnit(chDone, _chTotal, item) {
             const delta = chDone - lastChapterDone
             lastChapterDone = chDone
             doneSoFar += delta
@@ -170,9 +177,10 @@ export function startTranslationJob(api, book, parsed, { from, to, tier = 'fast'
             if (doneSoFar >= 3 && job.total > doneSoFar) {
               job.etaMs = Math.round((elapsed / doneSoFar) * (job.total - doneSoFar))
             }
-            // Show the most recently translated snippet for reassuring live feedback.
-            const idx = chDone - 1
-            if (idx >= 0 && texts[idx]) job.previewSource = texts[idx].slice(0, 180)
+            if (item?.source && item?.target) {
+              job.previewSource = item.source.slice(0, 320)
+              job.previewTarget = item.target.slice(0, 320)
+            }
             emit()
           },
         })
@@ -182,10 +190,6 @@ export function startTranslationJob(api, book, parsed, { from, to, tier = 'fast'
         for (let i = 0; i < chapter.units.length; i++) {
           const out = translated[i] ?? texts[i]
           chapter.units[i].apply(out, bilingual)
-          if (out && texts[i]) {
-            job.previewSource = texts[i].slice(0, 180)
-            job.previewTarget = out.slice(0, 180)
-          }
         }
         emit()
       }

@@ -216,7 +216,9 @@ export function openDesk(api, t, element, { book, parsed, job: initialJob, onSta
     let barFill = null
     let metaLeft = null
     let metaRight = null
-    let previewBox = null
+    let prevSrcText = null
+    let prevDstText = null
+    let currText = null
     let pauseBtn = null
 
     const drawProgress = () => {
@@ -237,17 +239,9 @@ export function openDesk(api, t, element, { book, parsed, job: initialJob, onSta
             : t.paraOf(job.done, job.total)
       }
       if (metaRight) metaRight.textContent = job.state === 'translating' ? formatEta(t, job.etaMs) : ''
-      if (previewBox) {
-        if (job.previewTarget) {
-          previewBox.hidden = false
-          previewBox.replaceChildren(
-            job.previewSource ? el('div', { class: 'bt-src' }, job.previewSource) : null,
-            el('div', { class: 'bt-dst' }, job.previewTarget),
-          )
-        } else {
-          previewBox.hidden = true
-        }
-      }
+      if (prevSrcText) prevSrcText.textContent = job.previewSource || '—'
+      if (prevDstText) prevDstText.textContent = job.previewTarget || '—'
+      if (currText) currText.textContent = job.currentSource || '—'
       if (pauseBtn) {
         pauseBtn.replaceChildren(icon(job.state === 'paused' ? 'play' : 'pause', 16), job.state === 'paused' ? t.resume : t.pause)
       }
@@ -264,7 +258,20 @@ export function openDesk(api, t, element, { book, parsed, job: initialJob, onSta
           barFill = el('b')
           metaLeft = el('span')
           metaRight = el('span')
-          previewBox = el('div', { class: 'bt-preview', hidden: true })
+          prevSrcText = el('p', { class: 'bt-prev-text bt-src' }, '—')
+          prevDstText = el('p', { class: 'bt-prev-text bt-dst' }, '—')
+          currText = el('p', { class: 'bt-curr-text' }, '—')
+          const previewBox = el(
+            'div',
+            { class: 'bt-preview' },
+            el(
+              'div',
+              { class: 'bt-prev-pair' },
+              el('div', { class: 'bt-prev-col' }, el('span', { class: 'bt-prev-label' }, t.previousOriginal(job.from.toUpperCase())), prevSrcText),
+              el('div', { class: 'bt-prev-col' }, el('span', { class: 'bt-prev-label' }, t.previousTranslated(job.to.toUpperCase())), prevDstText),
+            ),
+            el('div', { class: 'bt-curr-row' }, el('span', { class: 'bt-prev-label' }, t.nowTranslating), currText),
+          )
           pauseBtn = el('button', {
             class: 'ghost bt-btn-ico',
             onclick() {
