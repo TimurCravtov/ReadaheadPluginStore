@@ -3,11 +3,8 @@
 import { icon } from '../icons.js'
 import { faceOf, showCover } from './covers.js'
 
-/**
- * `session`: the PDF that is being read meanwhile, if there is one. `scanned`: how many pages of a paper book are
- * photographed, and `onScan` goes on with them, or starts.
- */
-export function openShelf(api, t, store, element, { books, session, scanned, onPick, onScan }) {
+/** `session`: the PDF that is being read meanwhile, if there is one. */
+export function openShelf(api, t, store, element, { books, session, onPick }) {
   const { el } = api
   const lately = (b) => b.lastReadAt ?? b.addedAt ?? 0
   const pdfs = books.filter((b) => b.format === 'pdf').sort((a, b) => lately(b) - lately(a))
@@ -76,10 +73,8 @@ export function openShelf(api, t, store, element, { books, session, scanned, onP
   const begun = pdfs.filter(isBegun)
   const others = pdfs.filter((b) => !isBegun(b))
   const newOne = el('button', { class: 'book', onclick: add }, el('span', { class: 'face new' }, icon('plus', 26)), el('span', {}, el('span', { class: 'name' }, t.addOne)))
-  const paper = el('button', { class: 'book', onclick: onScan }, el('span', { class: 'face new' }, icon('camera', 26)), el('span', {}, el('span', { class: 'name' }, t.scanBook), scanned ? el('span', { class: 'so-far' }, t.scanBegun(scanned)) : null))
-  const isGoing = begun.length || scanned
-  const going = el('section', { class: 'going' }, scanned ? paper : null, begun.map((b) => cards.get(b)))
-  const titles = isGoing ? [el('h2', {}, t.goOnWith), el('h2', {}, t.yours)] : []
+  const going = el('section', { class: 'going' }, begun.map((b) => cards.get(b)))
+  const titles = begun.length ? [el('h2', {}, t.goOnWith), el('h2', {}, t.yours)] : []
   const noneFound = el('p', { class: 'ra-quiet', role: 'status', hidden: true }, t.noneFound)
 
   const plain = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
@@ -88,29 +83,27 @@ export function openShelf(api, t, store, element, { books, session, scanned, onP
     const isIt = (b) => words.every((w) => plain(`${b.title} ${b.author}`).includes(w))
     for (const [b, card] of cards) card.hidden = !isIt(b)
     const isAny = (list) => list.some(isIt)
-    // What is not a book yet has no title to be found by.
-    paper.hidden = !!find.value.trim()
-    going.hidden = !isAny(begun) && (paper.hidden || !scanned)
-    if (titles.length) [titles[0].hidden, titles[1].hidden] = [going.hidden, !!find.value && !isAny(others)]
+    going.hidden = !isAny(begun)
+    if (titles.length) [titles[0].hidden, titles[1].hidden] = [!isAny(begun), !!find.value && !isAny(others)]
     newOne.hidden = !!find.value.trim()
     noneFound.hidden = isAny(pdfs)
   } })
 
   element.classList.add('start')
-  if (pdfs.length || scanned) {
+  if (pdfs.length) {
     element.replaceChildren(
       ...[
         el('header', { class: 'over' }, el('p', {}, t.pick), pdfs.length > 5 ? el('label', { class: 'find' }, icon('search', 16), find) : null),
         noneFound,
         titles[0],
-        isGoing ? going : null,
+        begun.length ? going : null,
         titles[1],
-        el('section', { class: 'shelf' }, newOne, scanned ? null : paper, others.map((b) => cards.get(b))),
+        el('section', { class: 'shelf' }, newOne, others.map((b) => cards.get(b))),
         file,
       ].filter(Boolean),
     )
   } else {
-    element.replaceChildren(el('div', { class: 'none' }, icon('book', 44), el('p', {}, t.noPdfs), el('button', { class: 'ra-main', onclick: add }, icon('plus', 16), t.addOne), el('button', { class: 'ghost', onclick: onScan }, icon('camera', 16), t.scanBook)), file)
+    element.replaceChildren(el('div', { class: 'none' }, icon('book', 44), el('p', {}, t.noPdfs), el('button', { class: 'ra-main', onclick: add }, icon('plus', 16), t.addOne)), file)
   }
   // Its scans go on being read while the reader looks at this page.
   const stop = session && drawn.has(session.book.id) ? session.listen((what) => what === 'scan' && drawSoFar(session.book)) : null

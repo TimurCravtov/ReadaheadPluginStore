@@ -4,11 +4,10 @@
 import { buildBook } from './book/build.js'
 import { runsForAdded, runsForEdited } from './book/pdf.js'
 import { codeOf, LANGUAGES } from './ocr/languages.js'
-import { whichLanguage } from './ocr/which.js'
 import { blocksOf } from './read/blocks.js'
 import { documentOf, levelled, prepare } from './read/book.js'
 import { breathe } from './read/breathe.js'
-import { languageOf } from './read/language.js'
+import { counted, languageOf } from './read/language.js'
 import { openPdf } from './work/open.js'
 
 /** So often, in milliseconds, what was done is put away. */
@@ -258,11 +257,36 @@ export async function openSession(api, store, book, { t, password, onChange }) {
   /** The likeliest languages, the first of them first. */
   const likely = () => [...new Set([session.about.language, languageOf(doc.words), api.app.language, 'en'].map(codeOf).filter(Boolean))]
 
-  /** Which language a page is in (ocr/which.js), or null. */
+  /**
+   * Which language a page is in: a few lines of it are read in the likeliest one. If that goes badly it is another
+   * alphabet, and if what was read looks like another language, it is that one.
+   */
   async function languageOfPage(p) {
     if (chosen()) return chosen()
     const tilt = await pdf.tilt(p.number, p.turn)
-    return whichLanguage(likely(), (name) => pdf.scan(p.number, { language: name, turn: p.turn, tilt, sample: 8 }))
+    const tried = new Map()
+    const attempt = async (name) => {
+      if (tried.has(name)) return tried.get(name)
+      const seen = await pdf.scan(p.number, { language: name, turn: p.turn, tilt, sample: 8 })
+      const text = seen.runs.map((r) => r.text).join(' ')
+      tried.set(name, { name, sure: seen.sure, text })
+      return tried.get(name)
+    }
+    const names = likely()
+    let best = await attempt(names[0])
+    // A page with next to nothing on it tells nothing.
+    if (best.text.length < 60) return null
+    for (const name of [...names.slice(1), 'eng', 'rus']) {
+      if (best.sure > 0.93) break
+      const next = await attempt(name)
+      if (next.sure > best.sure) best = next
+    }
+    const spoken = codeOf(languageOf(counted(best.text), 20))
+    if (spoken && spoken !== best.name) {
+      const next = await attempt(spoken)
+      if (next.sure > best.sure - 0.03) best = next
+    }
+    return best.name
   }
 
   async function work() {

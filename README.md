@@ -57,7 +57,7 @@ They are on [the store's website](https://plugins.readaheadnow.com/) too, with t
 | [Dictionary](plugins/Dictionary) | Looks up a word while you read, and keeps the ones worth remembering. |
 | [FixationReader](plugins/FixationReader) | Bolds the first letters of every word, like bionic reading. |
 | [Library3D](plugins/Library3D) | Your library as a cozy room to walk around in, with a fire, rain and a cat. |
-| [PdfToEpub](plugins/PdfToEpub) | Makes a PDF or a paper book into an EPUB that flows: scans pages with the camera, reads scanned pages, saves them as a searchable PDF, and cuts pictures out of them. |
+| [PdfToEpub](plugins/PdfToEpub) | Makes a PDF into an EPUB that flows, reads scanned pages, saves them as a searchable PDF, and cuts pictures out of them. |
 | [VoiceNotes](plugins/VoiceNotes) | Records a voice note on a sentence, and plays it back where you left it. |
 
 ## Layout
@@ -143,7 +143,6 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | The cover and the file of a book, and adding a book | `api.library.cover`, `api.library.file` and `api.library.add` |
 | Knowing when a book opens, a page turns or a highlight changes | `api.on` |
 | The microphone, while the plugin is on screen | `api.microphone.record` |
-| The camera, behind the plugin's own buttons | `api.camera.open` |
 | A website | `api.fetch`, with `network:<domain>` |
 | Files in one folder | `api.folder`, with `fs:folder` |
 | A text or sound file, saved where the reader picks | `api.saveFile` |
@@ -283,15 +282,6 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 | Permission | Lets the plugin |
 | --- | --- |
 | `microphone` | Record, while its dialog, panel or page is open. Readahead shows a red dot beside the title, and lets go of the microphone when it closes. The system asks the reader too, the first time. |
-
-</details>
-
-<details>
-<summary><b>Camera</b></summary>
-
-| Permission | Lets the plugin |
-| --- | --- |
-| `camera` | Use the camera, while its dialog, panel or page is open. What the camera sees is shown behind the plugin's page, and the plugin can take pictures of it. Readahead shows a red dot as long as the camera is on. The system asks the reader too, the first time. Since 0.18. |
 
 </details>
 
