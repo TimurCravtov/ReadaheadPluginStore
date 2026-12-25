@@ -195,6 +195,8 @@ export interface Api {
     folders(): Promise<{ id: string; name: string; parent: string | null }[]>
     /** Show the app's own dialog with a book's details. Since Readahead 0.18. */
     show(id: string): Promise<void>
+    /** Ask the reader to remove a book from the library, in the app's own dialog. false if they would rather not. */
+    remove(id: string): Promise<boolean>
     /** The picture on its cover, or null if it has none. Show it with URL.createObjectURL. */
     cover(id: string): Promise<Blob | null>
     /** Open it where it was left, or at a place in it. */
