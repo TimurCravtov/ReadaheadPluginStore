@@ -234,7 +234,7 @@ export function openPages(api, t, draft, root, first, { onClose, onAgain }) {
   const stage = el('div', { class: 'stage' }, track, left, right)
   const box = el(
     'section',
-    { class: 'over pages-of', tabindex: '-1', role: 'dialog', 'aria-label': t.pages },
+    { class: 'whole-window pages-of', tabindex: '-1', role: 'dialog', 'aria-label': t.pages },
     el('header', {}, el('button', { class: 'round', title: t.close, 'aria-label': t.close, onclick: () => pages.close() }, icon('before', 22)), number, el('div', { class: 'ways', role: 'tablist' }, tabs)),
     stage,
     el('div', { class: 'note', role: 'status' }, note, copy),

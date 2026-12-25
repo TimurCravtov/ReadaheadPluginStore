@@ -207,13 +207,13 @@ export const LOOK = `
 
   /* What is over all of it: the camera, and a page looked at closely. */
   .covered { background: transparent; }
-  .covered > :not(.over, .toast) { display: none; }
-  .over {
+  .covered > :not(.whole-window, .toast) { display: none !important; }
+  .whole-window {
     position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; outline: none; overflow: hidden; user-select: none; -webkit-user-select: none;
     padding: var(--edge-top, 0px) var(--edge-right, 0px) var(--edge-bottom, 0px) var(--edge-left, 0px);
   }
-  .over > header { flex: none; display: flex; align-items: center; gap: 0.3rem; min-height: 56px; padding: 0 0.4rem; }
-  .over button { border: none; }
+  .whole-window > header { flex: none; display: flex; align-items: center; gap: 0.3rem; min-height: 56px; padding: 0 0.4rem; }
+  .whole-window button { border: none; }
   .round { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: inherit; background: none; }
 
   .cam { color: #fff; }
@@ -256,7 +256,7 @@ export const LOOK = `
   .end .n { min-width: 1.4em; padding: 0 0.35em; border-radius: 999px; font-size: 0.8rem; line-height: 1.5; background: rgb(0 0 0 / 0.25); font-variant-numeric: tabular-nums; }
 
   .pages-of { background: var(--bg); color: var(--fg); }
-  .number { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pages-of .number { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
   .ways { flex: none; display: flex; gap: 2px; margin-right: 0.4rem; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
   .ways button { height: 34px; padding: 0 0.85rem; border-radius: 9px; font-size: 0.86rem; color: var(--muted); background: none; }
   .ways [aria-selected='true'] { font-weight: 600; color: var(--fg); background: var(--bg); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
@@ -281,7 +281,7 @@ export const LOOK = `
   [data-mode='text'] .leaf-of .white-of { opacity: 1; }
   [data-mode='text'] .leaf-of .words-of { color: #111; }
   [data-mode='text'] .leaf-of .words-of ::selection { color: #111; }
-  [data-mode='crop'] .track-of { visibility: hidden; }
+  [data-mode='crop'] .track-of, [data-mode='crop'] .turn-to { visibility: hidden; }
   .turn-to { position: absolute; top: 50%; translate: 0 -50%; display: none; place-items: center; width: 44px; height: 64px; padding: 0; border-radius: 12px; color: var(--fg); background: color-mix(in srgb, var(--bg) 80%, transparent); }
   .turn-to.before { left: 10px; }
   .turn-to.after { right: 10px; }
@@ -298,8 +298,8 @@ export const LOOK = `
   .photo-of canvas, .photo-of svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .photo-of .shade { fill: rgb(0 0 0 / 0.5); fill-rule: evenodd; }
   .photo-of .edge { fill: none; stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
-  .over .dot { position: absolute; width: 28px; height: 28px; margin: -14px; padding: 0; border: 3px solid var(--accent); border-radius: 50%; background: rgb(255 255 255 / 0.6); cursor: grab; }
-  .over .dot.held { background: transparent; cursor: grabbing; }
+  .whole-window .dot { position: absolute; width: 28px; height: 28px; margin: -14px; padding: 0; border: 3px solid var(--accent); border-radius: 50%; background: rgb(255 255 255 / 0.6); cursor: grab; }
+  .whole-window .dot.held { background: transparent; cursor: grabbing; }
   .glass { position: absolute; top: 12px; left: 12px; width: 112px; height: 112px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 2px 12px rgb(0 0 0 / 0.5); pointer-events: none; }
   .glass.right { left: auto; right: 12px; }
 

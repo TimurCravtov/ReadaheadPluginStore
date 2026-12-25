@@ -71,7 +71,7 @@ export async function openScanner(api, t, draft, root, { at, instead, onOpen, on
   const done = el('button', { class: 'end', onclick: () => cam.close() }, el('span', {}, t.done), count)
   const box = el(
     'section',
-    { class: 'over cam', 'aria-label': t.scanBook, tabindex: '-1' },
+    { class: 'whole-window cam', 'aria-label': t.scanBook, tabindex: '-1' },
     el('header', {}, round('close', t.close, () => cam.close()), hint, auto, light, other),
     finder,
     queue,
