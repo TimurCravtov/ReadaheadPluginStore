@@ -2,6 +2,7 @@
 // a thread of its own (thread.js), or in the page where there can be none (open.js).
 
 import { pictureOf, picturesOf } from '../book/images.js'
+import { buildPdf } from '../book/pdf.js'
 import { readerIn } from '../ocr/reader.js'
 import { readScan, tiltOf } from '../ocr/scan.js'
 import { lookAt, outlineOf, readPage } from '../read/page.js'
@@ -36,6 +37,8 @@ export async function tasksFor(bytes, how) {
       /** See book/images.js. */
       picture: (number, held, box, size) => pictureOf(pdf, number, held, box, size),
       pictures: (wanted, quality, told) => picturesOf(pdf, wanted, quality, told),
+      /** See book/pdf.js. */
+      pdf: (plan, about, told) => buildPdf(pdf, { ...plan, about }, told),
     },
     close: () => pdf.close(),
   }

@@ -66,7 +66,7 @@ export default {
         return null
       }
       session = made
-      if (store.toMake().includes(book.id)) startMaking(api, t, made)
+      if (store.toMake().includes(book.id)) startMaking(api, t, made, { format: store.toMakeFormat(book.id) })
       made.listen((what) => {
         drawWidget()
         if (what === 'job' || what === 'scan') goOn()
@@ -96,12 +96,12 @@ export default {
       const [{ openDesk }, { openFinish }] = await Promise.all([import('./view/desk.js'), import('./view/finish.js'), opening?.follow(ready)])
       if (!isWanted()) return
       clear()
-      const finish = () => openFinish(api, t, ready, { onOpen: (id) => api.library.open(id) })
+      const finish = (format = 'epub') => openFinish(api, t, ready, { format, onOpen: (id) => api.library.open(id) })
       view = openDesk(api, t, ready, element, {
         onBack: shelf,
         onMake: finish,
       })
-      if (isMaking && ready.job) finish()
+      if (isMaking && ready.job) finish(ready.job.format)
     }
 
     const page = api.addPage({
@@ -136,10 +136,10 @@ export default {
         name: t.name,
         icon: 'swap',
         render() {
-          const { job, book, about } = session ?? {}
+          const { job, book } = session ?? {}
           if (!job) return null
           const { line, part } = job.state === 'waiting' ? soFar(t, app, session) : job
-          return { book: book.id, label: t.making, title: about.title, text: line, progress: part, open: () => page.show({ id: book.id, isMaking: true }) }
+          return { book: book.id, label: job.format === 'pdf' ? t.makingPdf : t.making, title: job.title, text: line, progress: part, open: () => page.show({ id: book.id, isMaking: true }) }
         },
       })
     let isDrawn = false

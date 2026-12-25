@@ -2,6 +2,7 @@
 // it, and ask it to do things; `onChange` tells them when something is different.
 
 import { buildBook } from './book/build.js'
+import { runsForAdded, runsForEdited } from './book/pdf.js'
 import { codeOf, LANGUAGES } from './ocr/languages.js'
 import { blocksOf } from './read/blocks.js'
 import { documentOf, levelled, prepare } from './read/book.js'
@@ -562,6 +563,47 @@ export async function openSession(api, store, book, { t, password, onChange }) {
       if (closed) return null
       throw e
     })
+  }
+
+  session.buildPdf = async (progress, stopped) => {
+    const planPages = []
+    for (const p of pages) {
+      const how = p.raw ? howOf(p) : 'skip'
+      if (!p.raw || how === 'skip') planPages.push({ number: p.number, skip: true })
+      else if (how === 'picture') planPages.push({ number: p.number, skip: false, turn: p.turn, tilt: 0, replace: false, runs: [], fallbackRuns: [] })
+      else if (how === 'scan') {
+        if (!p.scan && !p.touched) planPages.push({ number: p.number, skip: false, turn: p.turn, tilt: 0, replace: false, runs: [], fallbackRuns: [] })
+        else {
+          const scanRuns = p.scan?.runs ?? []
+          const marginSet = doc.margins.get(p.number)
+          const marginRuns = marginSet ? scanRuns.filter((r) => marginSet.has(r)) : []
+          const runs = p.touched ? runsForEdited(session.blocks(p), scanRuns, marginRuns, doc.body) : scanRuns
+          const replace = p.raw.kind === 'searchable' || p.raw.kind === 'text'
+          planPages.push({ number: p.number, skip: false, turn: p.turn, tilt: p.tilt, replace, runs, fallbackRuns: runs })
+        }
+      } else {
+        const nativeRuns = p.raw.runs ?? []
+        const added = p.touched ? runsForAdded(session.blocks(p), nativeRuns, doc.body) : []
+        planPages.push({ number: p.number, skip: false, turn: p.turn, tilt: 0, replace: false, runs: added, fallbackRuns: [...nativeRuns, ...added], links: p.raw.links })
+      }
+      await breathe()
+    }
+    const { title, pdfTitle, author } = session.about
+    return pdf
+      .pdf(
+        { pages: planPages, outline, body: doc.body },
+        {
+          title: (pdfTitle || title).trim() || book.title,
+          author,
+          language: session.spoken(),
+          quality: api.settings.get('pictures'),
+        },
+        { progress, stopped: () => closed || !!stopped?.() },
+      )
+      .catch((e) => {
+        if (closed) return null
+        throw e
+      })
   }
 
   async function save() {

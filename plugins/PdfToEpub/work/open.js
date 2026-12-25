@@ -6,7 +6,7 @@ import { canvasOf } from '../read/canvas.js'
 /** What a task is told with, for what is left out. */
 const NOTHING = { progress() {}, stopped: () => false }
 /** The tasks that say how far they are, and can be given up: what they are told comes last. */
-const LONG = ['scan', 'pictures']
+const LONG = ['scan', 'pictures', 'pdf']
 
 /**
  * `password` is asked when the file has one: it is given whether the last one was wrong, and gives back a promise of
@@ -83,7 +83,7 @@ async function onThread(thread, bytes, how, password) {
   }
 }
 
-const TASKS = ['outline', 'view', 'page', 'small', 'draw', 'learn', 'tilt', 'scan', 'picture', 'pictures']
+const TASKS = ['outline', 'view', 'page', 'small', 'draw', 'learn', 'tilt', 'scan', 'picture', 'pictures', 'pdf']
 
 function onCanvas(bitmap) {
   const canvas = canvasOf(bitmap.width, bitmap.height)

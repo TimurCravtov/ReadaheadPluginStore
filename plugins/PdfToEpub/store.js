@@ -65,6 +65,8 @@ export async function storeOf(api) {
     },
     /** The ids of the books that are still to be made, the one that waits longest first. */
     toMake: () => Object.entries(all.books).filter(([, b]) => b.toMake).sort((a, b) => a[1].at - b[1].at).map(([id]) => id),
+    /** Which format was asked for when making a book: 'epub' or 'pdf'. */
+    toMakeFormat: (id) => (all.books[id]?.toMake === 'pdf' ? 'pdf' : 'epub'),
     async forgetMaking(id) {
       if (!all.books[id]?.toMake) return
       all.books[id].toMake = false

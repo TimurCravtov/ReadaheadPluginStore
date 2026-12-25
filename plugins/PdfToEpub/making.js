@@ -9,16 +9,21 @@ import { soFar } from './view/progress.js'
  * scans cannot be read), 'gone' (another PDF was opened) or 'cancelled'. `isWatched`: the dialog shows it, so no notice
  * has to say how it ended.
  */
-export function startMaking(api, t, session, { asPictures = false } = {}) {
+export function startMaking(api, t, session, { asPictures = false, format = 'epub' } = {}) {
   const stop = new AbortController()
   const listeners = new Set()
+  const titleOf = () => (format === 'pdf' ? session.about.pdfTitle || session.about.title : session.about.title) || session.book.title
   const job = {
+    format,
     state: 'waiting',
     line: '',
     part: 0,
     book: null,
     size: 0,
     isWatched: false,
+    get title() {
+      return titleOf()
+    },
     get isOver() {
       return !['waiting', 'making'].includes(job.state)
     },
@@ -43,7 +48,7 @@ export function startMaking(api, t, session, { asPictures = false } = {}) {
     if (state !== 'gone') session.keepMaking(false)
     set({ state, ...what })
     if (job.isWatched || state === 'cancelled') return
-    api.notice({ done: t.isMade, gone: t.notFinished }[state]?.(session.about.title) ?? (state === 'unread' ? t.notRead : t.notMade))
+    api.notice({ done: t.isMade, gone: t.notFinished }[state]?.(titleOf()) ?? (state === 'unread' ? t.notRead : format === 'pdf' ? t.notMadePdf : t.notMade))
   }
   const wait = (what) => what !== 'job' && job.state === 'waiting' && set(soFar(t, api.app, session))
 
@@ -53,8 +58,9 @@ export function startMaking(api, t, session, { asPictures = false } = {}) {
       const how = await session.allRead(stop.signal, asPictures)
       unlisten()
       if (how !== 'read') return end({ stopped: 'cancelled', closed: 'gone', error: 'unread' }[how])
-      set({ state: 'making', line: t.making, part: 0 })
-      const made = await session.build((part) => set({ part }), () => stop.signal.aborted)
+      set({ state: 'making', line: format === 'pdf' ? t.makingPdf : t.making, part: 0 })
+      const build = format === 'pdf' ? session.buildPdf : session.build
+      const made = await build((part) => set({ part }), () => stop.signal.aborted)
       if (stop.signal.aborted) return
       if (!made) return end('gone')
       const { book } = await api.library.add(made.name, made.bytes)
@@ -66,7 +72,7 @@ export function startMaking(api, t, session, { asPictures = false } = {}) {
     }
   }
   session.job = job
-  session.keepMaking(true)
+  session.keepMaking(format)
   wait()
   run()
   return job
