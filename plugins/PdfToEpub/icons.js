@@ -1,6 +1,7 @@
 // The pictures on the plugin's buttons, as the app's own: thin round lines on a grid of 24.
 const PATHS = {
   book: ['M5 5.5A1.5 1.5 0 0 1 6.5 4H18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 18.5z', 'M5 17.5A1.5 1.5 0 0 1 6.5 16H19'],
+  pdf: ['M6.5 4h7.5l4.5 4.5V19a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 19V5.5A1.5 1.5 0 0 1 6.5 4z', 'M14 4v4.5h4.5', 'M8.5 13h7M8.5 16h5'],
   all: ['M5 4.5h4.5V11H5zM14.5 4.5H19V11h-4.5zM5 14.5h4.5v5H5zM14.5 14.5H19v5h-4.5z'],
   plus: ['M12 5.5v13M5.5 12h13'],
   search: ['M10.5 4.5a6 6 0 1 1 0 12 6 6 0 0 1 0-12z', 'M15 15l5 5'],

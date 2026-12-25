@@ -39,6 +39,13 @@ export const LOOK = `
   .warn { padding: 0.55rem 0.75rem; border-radius: 10px; font-size: 0.85rem; background: color-mix(in srgb, var(--accent) 10%, transparent); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
   .two > * { min-width: 0; }
+  .formats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.25rem; border-radius: 10px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+  .formats button { border: none; border-radius: 8px; padding: 0.45rem 0.6rem; font-weight: 500; color: var(--muted); background: transparent; }
+  .formats button:hover { color: var(--fg); }
+  .formats button[aria-checked='true'] { color: var(--fg); background: var(--bg); box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); }
+  .pdf-note { font-size: 0.84rem; }
+  .epub-only, .finish-foot { display: flex; flex-direction: column; gap: 0.75rem; }
+  .epub-only[hidden], .pdf-note[hidden] { display: none; }
   form { display: flex; flex-direction: column; gap: 0.8rem; }
   input.secret { width: 100%; padding: 0.5rem 0.65rem; border: 1px solid transparent; border-radius: 10px; font: inherit; color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, transparent); outline: none; }
   .bar-of { display: block; height: 4px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--fg) 12%, transparent); }
@@ -76,7 +83,10 @@ export const LOOK = `
   .top .all { flex-shrink: 0; color: var(--muted); }
   .top .about { flex: 1; min-width: 0; }
   .top h1 { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top .actions { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
   .top .ra-main { flex-shrink: 0; white-space: nowrap; }
+  .save-pdf { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+  .save-pdf .short { display: none; }
   .status { display: flex; align-items: center; gap: 0.6rem; min-height: 1.2rem; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .status span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .status .bar-of { flex: 0 1 140px; }
@@ -181,7 +191,9 @@ export const LOOK = `
     /* Two rows: the way back and the book to make, then which PDF it is and its language. */
     .top { flex-wrap: wrap; row-gap: 0.2rem; }
     .top::after { content: ''; order: 1; flex-basis: 100%; }
-    .top .ra-main { margin-left: auto; }
+    .top .actions { margin-left: auto; }
+    .save-pdf .full { display: none; }
+    .save-pdf .short { display: inline; }
     .top .about, .top select, .top .ghost:not(.all) { order: 2; }
     .top .about { flex: 1 1 0; padding-left: 0.6rem; }
     .top select { max-width: 42%; }
@@ -194,6 +206,9 @@ export const LOOK = `
     .cutter span { display: none; }
     .cutbar button, .cutbar .to { white-space: nowrap; }
     .cutbar .line { flex-wrap: wrap; }
+  }
+  @media (max-width: 440px) {
+    .top .all span { display: none; }
   }
   html.mobile .desk input.number, html.mobile .desk select.mode, html.mobile .desk select.kind { height: 40px; }
 `

@@ -189,10 +189,18 @@ export function openDesk(api, t, session, element, { onBack, onMake }) {
     const found = LANGUAGES[session.language]?.[0]
     spoken.options[0].textContent = found ? t.languageFound(found) : t.languageAuto
     spoken.value = session.about.scanLanguage ?? 'auto'
-    make.disabled = session.looked < 1
+    savePdf.disabled = make.disabled = session.looked < 1
   }
-  const make = el('button', { class: 'ra-main', onclick: () => (text.save(), onMake()) }, t.make)
-  const head = el('header', { class: 'top' }, el('button', { class: 'ghost all', title: t.all, 'aria-label': t.all, onclick: onBack }, icon('all'), el('span', {}, t.all)), el('div', { class: 'about' }, el('h1', {}, session.book.title), status), spoken, pause, make)
+  const savePdf = el(
+    'button',
+    { class: 'save-pdf', title: t.savePdf, 'aria-label': t.savePdf, onclick: () => (text.save(), onMake('pdf')) },
+    icon('pdf', 16),
+    el('span', { class: 'full' }, t.savePdf),
+    el('span', { class: 'short' }, 'PDF'),
+  )
+  const make = el('button', { class: 'ra-main', onclick: () => (text.save(), onMake('epub')) }, t.make)
+  const actions = el('div', { class: 'actions' }, savePdf, make)
+  const head = el('header', { class: 'top' }, el('button', { class: 'ghost all', title: t.all, 'aria-label': t.all, onclick: onBack }, icon('all'), el('span', {}, t.all)), el('div', { class: 'about' }, el('h1', {}, session.book.title), status), spoken, pause, actions)
 
   // ---- One at a time where there is no room for all
   const names = ['pages', 'page', 'text']
