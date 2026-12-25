@@ -264,7 +264,23 @@ void main() {
     base = vec3(0.8, 0.74, 0.62);
     rough = 0.95;
   }
-  vec3 result = lit(base, normal, v_place, rough, v_look.w, v_more.w) + base * v_more.z;
+  float burn = max(-v_more.z, 0.0);
+  float glow = max(v_more.z, 0.0);
+  vec3 result = lit(base, normal, v_place, rough, v_look.w, v_more.w) + base * glow;
+  if (burn > 0.001) {
+    float edge = min(min(v_uv.x, 1.0 - v_uv.x), min(v_uv.y, 1.0 - v_uv.y));
+    float pattern = clouds(v_uv * 5.2 + v_place.xy * 6.5) * 0.55 + edge * 0.85 + v_uv.y * 0.12;
+    float front = burn * 1.15;
+    if (pattern < front - 0.08) discard;
+    float scorch = smoothstep(front + 0.36, front + 0.02, pattern);
+    float ash = smoothstep(front + 0.12, front - 0.01, pattern);
+    float ember = smoothstep(0.11, 0.0, abs(pattern - front)) * (0.8 + 0.35 * sin(u_time * 14.0 + pattern * 35.0));
+    // Clamp intense nearby hearth light so charred paper stays dramatically black with blazing orange ember edges.
+    result = min(result, vec3(0.85));
+    result = mix(result, result * vec3(0.26, 0.1, 0.03), scorch * 0.88);
+    result = mix(result, vec3(0.02, 0.014, 0.012), ash);
+    result += mix(vec3(1.8, 0.25, 0.02), vec3(3.2, 1.4, 0.22), smoothstep(0.065, 0.0, abs(pattern - front))) * ember;
+  }
   color = seen(result, max(v_color.a, u_dim * (1.0 - v_look.w)));
 }`,
 }

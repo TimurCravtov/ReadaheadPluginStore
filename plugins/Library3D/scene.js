@@ -40,14 +40,17 @@ export function createScene(canvas, on, { mobile, motion, state, effects }) {
   let hoverThing = null
   let held = null
   let last = null
+  /** A book thrown into the fireplace: { item, from, fromTurn, to, toTurn, t, hit, arc }. */
+  let burning = null
   /** Where the reader stood before the room took them to a book. */
   let before = null
   /** The reader looks around with a book in the hand: the room is not put in the dark for it then. */
   let looking = false
   /** Sit down as soon as the book is in the hand. */
   let seatNext = false
-  /** What can be done something with here, and has a key for it. */
-  let within = null
+  /** Things currently within reach, nearest first, and the serialized key of the action menu. */
+  let nearby = []
+  let menuKey = ''
   const spin = { yaw: SPIN, tilt: 0.05, yawTo: SPIN, tiltTo: 0.05 }
   let dim = 0
   let opening = 0
@@ -179,16 +182,44 @@ export function createScene(canvas, on, { mobile, motion, state, effects }) {
       busy = true
     }
     purring = Math.max(0, purring - dt)
+    if (burning) {
+      const FLY = 0.72
+      const ASH = 2.65
+      burning.t += motion() ? dt : FLY + ASH
+      if (burning.t < FLY) {
+        const p = ease(burning.t / FLY)
+        const q = 1 - p
+        // Quadratic Bezier swooping cleanly below the stone lintel right into the open firebox mouth.
+        burning.item.now = [0, 1, 2].map((i) => q * q * burning.from[i] + 2 * q * p * burning.mid[i] + p * p * burning.to[i])
+        const tumble = turned(aroundY((1 - p) * 4.4), aroundX((1 - p) * 5.2))
+        burning.item.turn = between(turned(burning.fromTurn, tumble), burning.toTurn, ease(p * 1.15))
+        burning.item.open = Math.sin(p * Math.PI) * 0.55
+        burning.item.burn = 0
+      } else {
+        if (!burning.hit) {
+          burning.hit = true
+          on.ignite?.(burning.to)
+        }
+        const b = clamp((burning.t - FLY) / ASH, 0, 1)
+        burning.item.now = [burning.to[0], burning.to[1] - b * 0.025, burning.to[2]]
+        burning.item.turn = burning.toTurn
+        burning.item.open = 0.28 + b * 0.42
+        burning.item.burn = ease(b)
+        effects.ember(burning.to, dt)
+        if (b >= 1) burning = null
+      }
+      busy = true
+    }
     if (effects.step(dt, state, look, still)) busy = true
 
     const eye = walker.place()
     let moved = false
-    if (busy || moves || held || last) moved = placeBooks(dt, eye)
+    if (busy || moves || held || last || burning) moved = placeBooks(dt, eye)
     if (moved) busy = true
     if (last && !last.taken && !last.goal) last = null
 
     const view = walker.turn()
-    tellNear(eye, view)
+    tellActions(eye, view)
     const camera = multiply(perspective(cam.view, aspect(), 0.05, 60), viewFrom(eye, view))
     let sheets = null
     if (held && opening > 0) {
@@ -196,7 +227,7 @@ export function createScene(canvas, on, { mobile, motion, state, effects }) {
       sheets = { data: sheetsMesh(held.size, turns, MADE.paper), model: modelAt(held.now, held.turn) }
     }
     const inHands = held ?? last
-    const hands = !look.hands ? [] : inHands?.taken > 0 && !inHands.returns ? handsFor({ book: inHands, opening, spin: spin.yaw, eye, view }) : reaching ? [handTo(reaching.at, 1 - Math.abs(reaching.t * 2 - 1), eye, view)] : []
+    const hands = !look.hands ? [] : inHands?.taken > 0 && !inHands.returns ? handsFor({ book: inHands, opening, spin: spin.yaw, tilt: spin.tilt, eye, view }) : reaching ? [handTo(reaching.at, 1 - Math.abs(reaching.t * 2 - 1), eye, view)] : []
     stage.draw({
       list: moves || busy ? list : null, count, shown, moved, camera, eye, look, time, dim, sheets, hands,
       mood: effects.mood(room, look, time),
@@ -208,28 +239,44 @@ export function createScene(canvas, on, { mobile, motion, state, effects }) {
     if (busy || !still) wake()
   }
 
-  /** The numbers of every book in sight, the nearest first. Whether one of them moved. */
-  /** Say what is within reach and before the reader: 'chair', 'lamp', 'fire' or 'cat'; 'seat' when they sit. */
-  function tellNear(eye, view) {
-    let [best, nearest] = [walker.sitting ? 'seat' : null, 1.9]
+  /** Contextual actions available right now, for the console-style action bar. */
+  function tellActions(eye, view) {
     const ahead = rotate(view, [0, 0, -1])
-    for (const { id, boxes } of walker.sitting ? [] : room.things) {
+    const flatAhead = Math.hypot(ahead[0], ahead[2]) || 1
+    const found = []
+    for (const { id, boxes } of room.things) {
       if (!REACHES.includes(id)) continue
       const [x, , z] = middleOf(boxes[0])
       const [dx, dz] = [x - eye[0], z - eye[2]]
       const far = Math.hypot(dx, dz)
-      if (far < nearest && (dx * ahead[0] + dz * ahead[2]) / (far * Math.hypot(ahead[0], ahead[2])) > 0.72) [best, nearest] = [id, far]
+      const aim = far > 0.001 ? (dx * ahead[0] + dz * ahead[2]) / (far * flatAhead) : 1
+      if (far < 2.25 && aim > 0.52) found.push({ id, far })
     }
-    if (best !== within) on.near((within = best))
+    found.sort((a, b) => a.far - b.far)
+    nearby = found.map((f) => f.id)
+
+    let actions
+    if (burning || held?.opens) actions = []
+    else if (held) actions = ['read', 'burn', walker.sitting ? 'seat' : 'chair', 'back']
+    else if (walker.sitting) actions = ['seat', 'fire', 'lamp']
+    else actions = [...(hover ? ['take'] : []), ...nearby.slice(0, 3)]
+
+    const key = `${actions.join(',')}|${walker.sitting ? 1 : 0}|${state.fire ? 1 : 0}|${held?.book.id ?? ''}`
+    if (key !== menuKey) {
+      menuKey = key
+      on.actions?.(actions, walker.sitting)
+    }
   }
   function placeBooks(dt, eye) {
-    let moved = false
+    let moved = !!burning
     const seen = []
     for (const item of items) {
+      if (item === burning?.item) continue
       const close = Math.abs(item.place.x - eye[0]) < 13
       if ((close || item.taken || !item.placed) && step(item, dt)) moved = true
       if (close || item.taken) seen.push(item)
     }
+    if (burning) seen.push(burning.item)
     for (const item of seen) item.far = Math.hypot(item.now[0] - eye[0], item.now[2] - eye[2])
     // First those in the picture, the nearest first; the others only cast shadows.
     const [right, up, ahead] = [[1, 0, 0], [0, 1, 0], [0, 0, -1]].map((v) => rotate(walker.turn(), v))
@@ -239,34 +286,35 @@ export function createScene(canvas, on, { mobile, motion, state, effects }) {
     for (const item of seen) {
       const off = item.now.map((v, i) => v - eye[i])
       const [x, y, z] = [right, up, ahead].map((way) => off[0] * way[0] + off[1] * way[1] + off[2] * way[2])
-      item.shown = z > -0.22 && Math.abs(x) < z * w + edgeW && Math.abs(y) < z * h + edgeH
+      item.shown = item === burning?.item || (z > -0.22 && Math.abs(x) < z * w + edgeW && Math.abs(y) < z * h + edgeH)
       if (item.shown) shown++
     }
     seen.sort((a, b) => b.shown - a.shown || a.far - b.far)
     on.need(seen)
     if (list.length < seen.length * EACH) list = new Float32Array(Math.ceil(seen.length * 1.4) * EACH)
     seen.forEach((item, i) => {
-      const dark = searching && !item.found ? 0.9 : 0
+      const isBurn = item === burning?.item
+      const dark = !isBurn && searching && !item.found ? 0.9 : 0
       if (item.dark !== dark) {
         item.dark = Math.abs(item.dark - dark) < 0.02 || !motion() ? dark : mix(item.dark, dark, near(9, dt))
         moved = true
       }
-      const own = item.taken > 0
+      const own = item.taken > 0 && !isBurn
       const at = i * EACH
       list.set(item.now, at)
-      list[at + 3] = item === held ? openAngle(ease((opening - 0.04) / 0.5)) : 0
+      list[at + 3] = isBurn ? openAngle(item.open ?? 0) : item === held ? openAngle(ease((opening - 0.04) / 0.5)) : 0
       list.set(item.turn, at + 4)
       list[at + 8] = item.size.t
       list[at + 9] = item.size.h
       list[at + 10] = item.size.d
-      list[at + 11] = own ? 0 : item.out * 0.07 + (searching && item.found ? 0.05 : 0)
+      list[at + 11] = isBurn ? -(item.burn ?? 0) : own ? 0 : item.out * 0.07 + (searching && item.found ? 0.05 : 0)
       list.set(item.colour, at + 12)
-      list[at + 15] = own ? 0 : item.dark
+      list[at + 15] = own || isBurn ? 0 : item.dark
       list[at + 16] = item.spine
-      list[at + 17] = own && item.close ? -2 : item.cover
+      list[at + 17] = (own || isBurn) && item.close ? -2 : item.cover
       list[at + 18] = item.ribbon ? 1 : 0
-      list[at + 19] = ease(item.taken * 1.4)
-      list[at + 20] = item.place.middle ?? -1000
+      list[at + 19] = isBurn ? 0 : ease(item.taken * 1.4)
+      list[at + 20] = isBurn ? -1000 : (item.place.middle ?? -1000)
     })
     count = seen.length
     return moved
@@ -345,7 +393,7 @@ export function createScene(canvas, on, { mobile, motion, state, effects }) {
       if (far < nearest) [best, nearest] = [what, far]
     }
     for (const item of items) {
-      if (!item.now || (!item.taken && Math.abs(item.at[0] - from[0]) > 13)) continue
+      if (item === burning?.item || !item.now || (!item.taken && Math.abs(item.at[0] - from[0]) > 13)) continue
       const back = undo(item.turn)
       const half = [item.size.t / 2 + 0.0006, item.size.h / 2, item.size.d / 2]
       meet({ item }, hits(rotate(back, add(from, item.now.map((v) => -v))), rotate(back, way), half.map((v) => -v), half))
@@ -418,6 +466,40 @@ export function createScene(canvas, on, { mobile, motion, state, effects }) {
     if (!held || held.opens) return
     held.opens = true
     on.open(held)
+    stir()
+  }
+  /** Throw the held book into the fireplace and burn it to ashes. */
+  function burn(item = held) {
+    if (!item || !room) return
+    const from = [...(item.now ?? [item.place.x, item.place.y, item.place.z])]
+    const fromTurn = [...(item.turn ?? STILL)]
+    if (held === item) held = null
+    if (last === item) last = null
+    if (hover === item) setHover(null)
+    before = null
+    seatNext = false
+    opening = 0
+    item.goal = 0
+    item.taken = 0
+    item.burn = 0
+    item.open = 0
+    const [fx, fy, fz] = room.fire
+    const to = [fx + (Math.random() - 0.5) * 0.1, fy + 0.28, fz + 0.16]
+    const mid = [(from[0] + fx) * 0.5, Math.min(0.62, Math.max(0.46, from[1] * 0.45)), Math.max(1.05, from[2] * 0.55 + 0.45)]
+    const toTurn = turned(aroundY(0.14 + (Math.random() - 0.5) * 0.3), turned(aroundX(-0.52), FACING))
+    burning = { item, from, fromTurn, mid, to, toTurn, t: 0, hit: false }
+    // Frame the fireplace smoothly so the throw and burning are clearly in sight.
+    const camFar = Math.hypot(fx - cam.x, fz - cam.z)
+    const wantYaw = Math.atan2(cam.x - fx, cam.z - fz)
+    const yawDiff = Math.abs((((wantYaw - cam.yaw) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI)
+    if (!walker.sitting && (camFar > 3.0 || camFar < 1.65 || yawDiff > 0.65)) {
+      const gx = clamp(cam.x, fx - 0.95, fx + 0.65)
+      const gz = clamp(cam.z, 1.95, 2.55)
+      walker.to({ x: gx, y: STANDING, z: gz, yaw: Math.atan2(gx - fx, gz - fz), pitch: -0.42 }, { at: 5.2 })
+    } else {
+      walker.to({ yaw: wantYaw, pitch: clamp(Math.atan2(fy + 0.34 - cam.y, Math.max(0.7, camFar)), -0.78, 0.15) }, { sit: walker.sitting, at: 5.4 })
+    }
+    on.burnStart?.(item)
     stir()
   }
   /** Do something to a thing: with a hand, if it is within reach. */
@@ -664,8 +746,15 @@ export function createScene(canvas, on, { mobile, motion, state, effects }) {
     take,
     putBack,
     open,
+    burn,
+    get hover() {
+      return hover
+    },
     get near() {
-      return within
+      return nearby[0] ?? (walker.sitting ? 'seat' : null)
+    },
+    get nearby() {
+      return nearby
     },
     get held() {
       return held

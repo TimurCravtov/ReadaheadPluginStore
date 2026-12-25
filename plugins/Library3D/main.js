@@ -131,6 +131,22 @@ function createRoom(api, words, kept, element) {
       dock.classList.add('gone')
       sound.page()
     },
+    burnStart() {
+      card?.remove()
+      card = null
+      for (const over of [bar, tools, dock, stick]) over?.classList.remove('gone')
+      measure()
+      sound.toss()
+    },
+    ignite(at) {
+      if (!state.fire) {
+        state.fire = true
+        changed()
+      }
+      effects.ignite(at)
+      sound.burn()
+      scene.stir()
+    },
     async done({ book }) {
       veil.classList.remove('dark')
       veil.classList.add('on')
@@ -146,14 +162,14 @@ function createRoom(api, words, kept, element) {
       }
     },
     press,
-    near(id) {
-      const sits = id === 'seat'
-      chair.title = `${sits ? words.stand : words.sit} (X)`
-      chair.setAttribute('aria-label', sits ? words.stand : words.sit)
-      chair.setAttribute('aria-pressed', sits)
-      prompt.classList.toggle('gone', !id)
-      if (!id) return
-      prompt.replaceChildren(el('kbd', {}, sits ? 'X' : KEYS[id]), sits ? words.stand : tipOf(id))
+    actions(list, sitting) {
+      chair.title = `${sitting ? words.stand : words.sit} (X)`
+      chair.setAttribute('aria-label', sitting ? words.stand : words.sit)
+      chair.setAttribute('aria-pressed', sitting)
+      const shown = list.filter((id) => id !== 'burn' || library.remove)
+      prompt.classList.toggle('gone', !shown.length)
+      if (!shown.length) return
+      prompt.replaceChildren(...shown.map((id) => actionButton(id)))
     },
     need: paint,
   }, { mobile, motion, state, effects })
@@ -168,9 +184,51 @@ function createRoom(api, words, kept, element) {
 
   // ---- Things in the room
 
+  let burningAsk = false
+  async function burnHeld() {
+    const item = scene.held
+    if (!item || !library.remove || burningAsk) return
+    burningAsk = true
+    let removed = false
+    try {
+      removed = await library.remove(item.book.id)
+    } catch (e) {
+      api.notice(e.message)
+    } finally {
+      burningAsk = false
+    }
+    if (removed && !closed) scene.burn(item)
+    canvas.focus({ preventScroll: true })
+  }
+
+  function actionButton(id) {
+    const book = scene.held?.book
+    const reading = book && Math.round(book.progress * 100) > 0 && Math.round(book.progress * 100) < 99
+    const meta = {
+      read: ['↵', reading ? words.goOn : words.read, () => scene.open()],
+      burn: ['F', words.burn, burnHeld],
+      back: ['Esc', words.back, () => scene.putBack()],
+      take: ['↵', words.take, () => scene.hover && scene.take(scene.hover)],
+      seat: ['X', words.stand, () => press('chair')],
+      chair: ['X', words.tips.chair, () => press('chair')],
+      fire: ['F', state.fire ? words.tips.fire : words.tips.light, () => press('fire')],
+      lamp: ['L', words.tips.lamp, () => press('lamp')],
+      cat: ['C', words.tips.cat, () => press('cat')],
+    }[id]
+    const [key, label, run] = meta
+    return el('button', {
+      type: 'button',
+      class: id === 'burn' ? 'act burn' : 'act',
+      onclick: () => {
+        run()
+        canvas.focus({ preventScroll: true })
+      },
+    }, el('kbd', {}, key), label)
+  }
+
   function tipOf(id) {
     const { tips } = words
-    if (id === 'fire') return state.fire ? tips.fire : tips.light
+    if (id === 'fire') return scene.held && library.remove ? words.burn : state.fire ? tips.fire : tips.light
     if (id === 'chair') return scene.walker.sitting ? '' : tips.chair
     return tips[id]
   }
@@ -184,6 +242,7 @@ function createRoom(api, words, kept, element) {
         sound.click()
       })
     } else if (id === 'fire') {
+      if (scene.held && library.remove) return void burnHeld()
       if (state.fire) {
         effects.stoke(room.fire)
         sound.stoke()
@@ -434,7 +493,8 @@ function createRoom(api, words, kept, element) {
       text && el('p', { class: 'about ra-quiet' }, text),
       el('div', { class: 'buttons' },
         el('button', { class: 'ra-main', onclick: () => scene.open() }, percent > 0 && percent < 99 ? words.goOn : words.read),
-        library.show && el('button', { onclick: () => library.show(book.id) }, words.details)))
+        library.show && el('button', { onclick: () => library.show(book.id) }, words.details),
+        library.remove && el('button', { class: 'burn', title: `${words.burn} (F)`, 'aria-label': words.burn, onclick: burnHeld }, icon('fire', 17))))
     root.insertBefore(card, veil)
     measure()
   }
@@ -496,7 +556,7 @@ function createRoom(api, words, kept, element) {
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.target.closest('input, select')) return
     const id = Object.keys(KEYS).find((id) => e.code === `Key${KEYS[id]}`)
     // A cat can be stroked only from near.
-    if (!id || (id === 'cat' && scene.near !== 'cat')) return
+    if (!id || (id === 'cat' && !scene.nearby.includes('cat'))) return
     press(id)
     e.preventDefault()
   })

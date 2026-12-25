@@ -24,6 +24,29 @@ export function createEffects() {
       for (let i = 0; i < 46; i++)
         sparks.push({ at: [at[0] + (Math.random() - 0.5) * 0.4, at[1] + 0.15, at[2] + (Math.random() - 0.3) * 0.16], way: [(Math.random() - 0.5) * 0.5, 0.5 + Math.random() * 1.1, Math.random() * 0.22], age: 0, long: 0.6 + Math.random() * 1.1 })
     },
+    /** A book lands in the hearth and bursts into flame. */
+    ignite(at) {
+      flare = 1.65
+      for (let i = 0; i < 72; i++)
+        sparks.push({
+          at: [at[0] + (Math.random() - 0.5) * 0.26, at[1] + Math.random() * 0.08, at[2] + (Math.random() - 0.5) * 0.16],
+          way: [(Math.random() - 0.5) * 0.7, 0.55 + Math.random() * 1.35, 0.05 + Math.random() * 0.32],
+          age: 0,
+          long: 0.7 + Math.random() * 1.25,
+        })
+    },
+    /** Glowing embers and rising paper ash while a book burns away. */
+    ember(at, dt) {
+      flare = Math.max(flare, 0.85)
+      if (Math.random() > Math.min(1, dt * 36)) return
+      for (let i = 0; i < 2; i++)
+        sparks.push({
+          at: [at[0] + (Math.random() - 0.5) * 0.22, at[1] + Math.random() * 0.06, at[2] + (Math.random() - 0.5) * 0.14],
+          way: [(Math.random() - 0.5) * 0.36, 0.45 + Math.random() * 0.85, (Math.random() - 0.35) * 0.18],
+          age: 0,
+          long: 0.65 + Math.random() * 1.0,
+        })
+    },
     set onThunder(f) {
       onThunder = f
     },

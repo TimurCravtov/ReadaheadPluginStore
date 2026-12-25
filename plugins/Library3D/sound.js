@@ -105,6 +105,16 @@ export function createSound() {
     stoke: plays(() => {
       for (let i = 0; i < 16; i++) burst({ loud: 0.2 + Math.random() * 0.5, type: 'bandpass', frequency: 700 + Math.random() * 3000, Q: 2, long: 0.03, at: Math.random() * 0.9 })
     }),
+    toss: plays(() => {
+      burst({ loud: 0.55, type: 'bandpass', frequency: 680, Q: 0.7, long: 0.24, rise: 0.05 })
+      burst({ loud: 0.35, type: 'bandpass', frequency: 1850, Q: 0.9, long: 0.16, at: 0.06, rise: 0.04 })
+    }),
+    burn: plays(() => {
+      burst({ loud: 0.95, type: 'lowpass', frequency: 340, long: 1.15, rise: 0.06 })
+      burst({ loud: 0.7, type: 'bandpass', frequency: 950, Q: 0.7, long: 0.9, at: 0.05, rise: 0.08 })
+      for (let i = 0; i < 28; i++)
+        burst({ loud: 0.25 + Math.random() * 0.55, type: 'bandpass', frequency: 900 + Math.random() * 3600, Q: 2.2, long: 0.025 + Math.random() * 0.04, at: 0.08 + Math.random() * 1.9 })
+    }),
     purr: plays(() => {
       // Breath by breath, about 26 beats a second.
       const [now, long] = [context.currentTime, 4.6]

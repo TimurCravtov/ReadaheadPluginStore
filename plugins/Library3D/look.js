@@ -29,6 +29,8 @@ export const LOOK = `
   .card .buttons { display: flex; gap: 0.5rem; margin-top: 0.2rem; }
   .card .ra-main { flex: 1; background: var(--accent); color: var(--bg); }
   .card .ra-main:hover { background: color-mix(in srgb, var(--accent) 88%, var(--fg)); color: var(--bg); }
+  .card .burn { display: grid; place-items: center; width: 38px; min-height: 0; padding: 0; color: var(--muted); }
+  .card .burn:hover { color: #e85a2a; border-color: color-mix(in srgb, #e85a2a 55%, transparent); background: color-mix(in srgb, #e85a2a 14%, transparent); }
   .panel { position: absolute; top: 3.7rem; right: 0.9rem; width: min(290px, calc(100% - 1.8rem)); max-height: calc(100% - 7.5rem); overflow-y: auto; padding: 1rem 1.1rem 1.1rem; border-radius: 16px; display: flex; flex-direction: column; gap: 0.6rem; animation: panel 160ms ease-out; }
   @keyframes panel { from { opacity: 0; transform: translateY(-6px); } }
   .panel h2 { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-top: 0.35rem; }
@@ -40,9 +42,16 @@ export const LOOK = `
   .stick { position: absolute; left: 1.1rem; bottom: 4.6rem; width: 104px; height: 104px; border-radius: 50%; touch-action: none; opacity: 0.72; transition: opacity 200ms; }
   .stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: color-mix(in srgb, var(--fg) 34%, transparent); }
   .note { position: absolute; left: 50%; bottom: 4.6rem; transform: translateX(-50%); width: max-content; max-width: min(34rem, calc(100% - 2rem)); padding: 0.5rem 0.95rem; border-radius: 14px; font-size: 0.82rem; text-align: center; pointer-events: none; transition: opacity 500ms; }
-  .prompt { position: absolute; left: 50%; bottom: calc(4.4rem + var(--card, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.8rem 0.35rem 0.4rem; border-radius: 10px; font-size: 0.84rem; white-space: nowrap; pointer-events: none; transition: opacity 180ms; }
-  .prompt kbd { display: grid; place-items: center; min-width: 1.5rem; height: 1.5rem; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--fg) 38%, transparent); border-bottom-width: 2px; font: 600 0.78rem/1 inherit; font-family: inherit; }
-  .note:not(.gone) ~ .prompt, html.mobile .prompt { display: none; }
+  .prompt { position: absolute; left: 50%; bottom: calc(4.4rem + var(--card, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 0.2rem; padding: 0.24rem; border-radius: 12px; font-size: 0.82rem; white-space: nowrap; transition: opacity 180ms; max-width: calc(100% - 1.6rem); overflow-x: auto; }
+  .prompt .act { display: flex; align-items: center; gap: 0.42rem; min-height: 0; padding: 0.26rem 0.62rem 0.26rem 0.34rem; border: none; border-radius: 8px; background: none; color: var(--fg); font-size: 0.82rem; line-height: 1.2; cursor: pointer; }
+  .prompt .act:hover { background: color-mix(in srgb, var(--fg) 11%, transparent); color: var(--fg); }
+  .prompt .act.burn { color: color-mix(in srgb, #f2743b 86%, var(--fg)); }
+  .prompt .act.burn:hover { background: color-mix(in srgb, #e85a2a 18%, transparent); color: #ff8c52; }
+  .prompt .act.burn kbd { border-color: color-mix(in srgb, #e85a2a 55%, transparent); }
+  .prompt kbd { display: grid; place-items: center; min-width: 1.45rem; height: 1.45rem; padding: 0 0.28rem; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--fg) 38%, transparent); border-bottom-width: 2px; font: 600 0.74rem/1 inherit; font-family: inherit; }
+  .note:not(.gone) ~ .prompt { opacity: 0; pointer-events: none; }
+  html.mobile .prompt kbd { display: none; }
+  html.mobile .prompt .act { padding: 0.38rem 0.72rem; }
   .veil { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity 420ms ease-in; }
   .veil.on { opacity: 1; }
   .veil.dark { background: #0d0b0a; transition: opacity 900ms ease-out; }
