@@ -27,7 +27,7 @@ export default {
     function clear() {
       view?.close?.()
       view = null
-      element?.classList.remove('desk', 'start', 'opens', 'scan', 'looks')
+      element?.classList.remove('desk', 'start', 'opens', 'scan', 'covered')
       element?.replaceChildren()
     }
 
@@ -151,6 +151,7 @@ export default {
         session?.save()
         goOn()
       },
+      back: () => view?.back?.() ?? false,
     })
     api.addBookAction({ id: 'convert', name: t.convert, icon: 'swap', formats: ['pdf'], run: (book) => page.show({ id: book.id }) })
     api.addCommand({ id: 'scan', name: t.scanBook, icon: 'camera', where: 'library', run: () => page.show({ isScan: true }) })

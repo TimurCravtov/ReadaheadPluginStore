@@ -13,11 +13,39 @@ export interface Plugin {
 
 /** A photo the reader took: a JPEG, upright, at most 3200 pixels high or wide. */
 export interface Photo {
-  /** Counts them, from 1. */
-  number: number
   bytes: Uint8Array<ArrayBuffer>
   width: number
   height: number
+}
+
+/** What the camera sees, and what it can do. */
+export interface Seen {
+  /** Of the picture, in pixels. */
+  readonly width: number
+  readonly height: number
+  readonly hasLight: boolean
+  /** Whether there is another camera to change to. */
+  readonly others: boolean
+}
+
+/** The camera, while it is open. */
+export interface Camera extends Seen {
+  /** The edges of the window that belong to the system, in pixels: no buttons there. */
+  readonly edges: { top: number; right: number; bottom: number; left: number }
+  /** Where the picture goes in the window, in pixels. It is not shown before. */
+  place(at: { left: number; top: number; width: number; height: number }): Promise<void>
+  /** A small picture of what is seen now, at most `most` pixels high or wide (800 if left out, up to 1600). null when there is none yet. */
+  glance(most?: number): Promise<ImageBitmap | null>
+  /** Take a photo. It is of the moment you ask, and another can be asked for before it is there. */
+  photo(): Promise<Photo>
+  light(on: boolean): Promise<void>
+  /** Change to the next camera. */
+  other(): Promise<Seen>
+  close(): Promise<void>
+  /** Escape, or back on a phone. Give back true if you closed something of your own: otherwise the camera is closed. */
+  onBack(listener: () => boolean | void): void
+  /** It was closed, by you, the reader or the system. */
+  onClose(listener: () => unknown): void
 }
 
 export interface Api {
@@ -90,6 +118,8 @@ export interface Api {
     where?: 'book' | 'library'
     open(element: HTMLElement, given: any): unknown
     close?(): unknown
+    /** Escape, or back on a phone. Give back true if you closed something of your own: otherwise the page is closed. Since 0.18. */
+    back?(): boolean | void
   }): Added & { show(given?: unknown): Promise<void>; hide(): Promise<void> }
   /**
    * Another way to show the library, in place of the usual shelf: it gets all the room under the title bar. The reader
@@ -293,43 +323,13 @@ export interface Api {
   /** [camera] Since 0.18: look whether `api.camera` is there, or set `minAppVersion`. */
   camera: {
     /**
-     * Let the reader take photos, one after the other, until they close the camera. Only while a dialog, panel or page of
-     * the plugin's is open. The app shows what the camera sees and has the button: the plugin gets the photos that are
-     * taken, each at once, and nothing else. The next one waits until `onPhoto` is done with the last.
-     * Gives back how many there were. Rejected with a `reason` when there is no camera to be had: 'denied' by the reader or
-     * the system, 'missing', or 'unavailable' on this device. `<input type="file" accept="image/*">` works without it.
+     * Open the camera. Only while a dialog, panel or page of the plugin's is open. Your page then has the whole window and
+     * is see-through, and what the camera sees is behind it, where you `place` it: draw the buttons, and what goes over the
+     * picture, and leave the rest without a background. The app shows a red dot as long as the camera is on.
+     * Rejected with a `reason` when there is none to be had: 'denied' by the reader or the system, 'missing', or
+     * 'unavailable' on this device. `<input type="file" accept="image/*">` works without it.
      */
-    take(
-      options: {
-        /** What to take, up to 60 letters; the plugin's name if left out. */
-        title?: string
-        /** How to hold it, up to 120 letters. */
-        hint?: string
-        /** It closes by itself after so many, up to 1000. */
-        most?: number
-        /** Each photo is shown over the camera until `show` puts something in its place. */
-        preview?: boolean
-      },
-      onPhoto: (photo: Photo) => unknown,
-    ): Promise<number>
-    /**
-     * With `preview`: show what became of a photo, a little at a time. What is left out stays as it was. Gives back false
-     * when it is of no use any more, as the reader has taken another or closed the camera.
-     */
-    show(view: {
-      /** The `number` of the photo. */
-      number: number
-      /** Which picture, from 0 to 3: a photo can become more than one. 0 if left out. */
-      at?: number
-      /** A JPEG of up to 4 MB. It comes first, and takes the marks of the last one away. */
-      picture?: Uint8Array
-      /** Parts that stand out, from 0 to 1 of the picture, added to those there are. `weak`: what is there is not good. */
-      marks?: { x0: number; y0: number; x1: number; y1: number; weak?: boolean }[]
-      /** How much is done, from 0 to 1. At 1 the preview soon makes room for the next photo. */
-      part?: number
-      /** A few words over it, up to 80 letters. */
-      note?: string
-    }): Promise<boolean>
+    open(): Promise<Camera>
   }
 
   // ---- Outside the app

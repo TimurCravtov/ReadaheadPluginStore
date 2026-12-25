@@ -9,12 +9,13 @@ import { bytesOf, canvasOf } from '../read/canvas.js'
 import { counted, languageOf } from '../read/language.js'
 import { copyOf, pagesIn } from './find.js'
 import { flattened } from './flat.js'
+import { isWeak } from './sure.js'
 import { pointsOf } from './pdf.js'
 
 /** A photo is kept this high or wide: a page of a large book has about 300 dots to an inch then. */
 const KEPT = 2800
-/** The page as it is shown over the camera. */
-const SMALL = 1000
+/** The page as it is shown among others. */
+const THUMB = 420
 
 async function canvasFrom(bytes) {
   // Held on its side, a phone writes down how the photo has to be turned: this does it.
@@ -30,8 +31,8 @@ async function canvasFrom(bytes) {
 
 async function pageOf(photo, { corners, turn }, isCover) {
   const page = flattened(turn ? copyOf(photo, KEPT, turn) : photo, corners, { isCover })
-  const small = await bytesOf(copyOf(page, SMALL), 'image/jpeg', 0.8)
-  return { corners, turn, small, bytes: await bytesOf(page, 'image/jpeg', isCover ? 0.88 : 0.82), width: page.width, height: page.height }
+  const thumb = await bytesOf(copyOf(page, THUMB), 'image/jpeg', 0.8)
+  return { corners, turn, thumb, bytes: await bytesOf(page, 'image/jpeg', isCover ? 0.88 : 0.82), width: page.width, height: page.height }
 }
 
 /** A page as ocr/scan.js wants it: as it will be in the PDF, which is not there yet. */
@@ -53,14 +54,13 @@ function asInPdf(page) {
   }
 }
 
-/** Read as surely as this, a word is most likely right. */
-const SURE = 0.8
+const TINY = 24
 
 /** Where the words of a line are on the page, from 0 to 1: those beside each other that were read as well are one mark. */
 function marksIn({ words, y, size }, { width, height }, tilt) {
   const marks = []
   for (const w of words) {
-    const weak = w.sure < SURE
+    const weak = isWeak(w)
     const last = marks.at(-1)
     if (last?.weak === weak) last.x1 = w.x1
     else marks.push({ x0: w.x0, x1: w.x1, weak })
@@ -77,14 +77,33 @@ function marksIn({ words, y, size }, { width, height }, tilt) {
 
 export const tasks = {
   /**
-   * The pages in a photo: { photo, pages: [{ corners, turn, bytes, width, height }] }. `photo` is the same one, no larger
-   * than has to be kept. See find.js for `isCover` and `aside`.
+   * The pages in a photo: { photo, pages: [{ corners, turn, thumb, bytes, width, height }] }. `photo` is the same one, no
+   * larger than has to be kept. See find.js for `isCover` and `aside`. `hints`: where the pages were when the reader took
+   * it, [{ corners, turn }], for when they cannot be found in it.
    */
-  async look(bytes, { isCover = false, aside } = {}) {
+  async look(bytes, { isCover = false, aside, hints = [] } = {}) {
     const photo = await canvasFrom(bytes)
     const pages = []
-    for (const place of pagesIn(photo, { isCover, aside })) pages.push(await pageOf(photo, place, isCover))
+    const found = pagesIn(photo, { isCover, aside })
+    for (const place of found[0].isFound || !hints.length ? found : hints) pages.push(await pageOf(photo, place, isCover))
     return { photo: await bytesOf(photo, 'image/jpeg', 0.82), pages }
+  },
+  /**
+   * What the camera sees now, `picture` being an ImageBitmap: { pages, light, tiny }, with `pages` as in find.js or none.
+   * `light` is how light it is, from 0 to 1, and `tiny` a very small grey picture, to tell whether something has moved.
+   */
+  async glance(picture, { isCover, aside }) {
+    const canvas = canvasOf(picture.width, picture.height)
+    canvas.getContext('2d', { willReadFrequently: true }).drawImage(picture, 0, 0)
+    picture.close()
+    const small = canvasOf(TINY, TINY)
+    const g = small.getContext('2d', { willReadFrequently: true })
+    g.imageSmoothingQuality = 'high'
+    g.drawImage(canvas, 0, 0, TINY, TINY)
+    const { data } = g.getImageData(0, 0, TINY, TINY)
+    const tiny = Uint8Array.from({ length: TINY * TINY }, (_, i) => (data[i * 4] + data[i * 4 + 1] * 2 + data[i * 4 + 2]) / 4)
+    const light = tiny.reduce((sum, v) => sum + v, 0) / tiny.length / 255
+    return { pages: pagesIn(canvas, { isCover, aside, quick: true }).filter((p) => p.isFound), light, tiny }
   },
   /** One page again, with other corners or turned: `place` is { corners, turn }. */
   flat: async (bytes, place, isCover) => pageOf(await canvasFrom(bytes), place, isCover),

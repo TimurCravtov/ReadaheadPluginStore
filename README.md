@@ -143,7 +143,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | The cover and the file of a book, and adding a book | `api.library.cover`, `api.library.file` and `api.library.add` |
 | Knowing when a book opens, a page turns or a highlight changes | `api.on` |
 | The microphone, while the plugin is on screen | `api.microphone.record` |
-| Photos the reader takes with the camera | `api.camera.take` |
+| The camera, behind the plugin's own buttons | `api.camera.open` |
 | A website | `api.fetch`, with `network:<domain>` |
 | Files in one folder | `api.folder`, with `fs:folder` |
 | A text or sound file, saved where the reader picks | `api.saveFile` |
@@ -291,7 +291,7 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 
 | Permission | Lets the plugin |
 | --- | --- |
-| `camera` | Have the reader take photos, while its dialog, panel or page is open. Readahead shows what the camera sees and has the button. The plugin gets only the photos that are taken. The system asks the reader too, the first time. Since 0.18. |
+| `camera` | Use the camera, while its dialog, panel or page is open. What the camera sees is shown behind the plugin's page, and the plugin can take pictures of it. Readahead shows a red dot as long as the camera is on. The system asks the reader too, the first time. Since 0.18. |
 
 </details>
 

@@ -24,13 +24,14 @@ export async function openPhotos(api) {
     if (error) one.fail(new Error(error))
     else one.done(value)
   }
-  const ask = (name, args, { progress = () => {}, stopped = () => false } = {}) =>
+  const ask = (name, args, { progress = () => {}, stopped = () => false } = {}, give = []) =>
     new Promise((done, fail) => {
       waiting.set(++last, { done, fail, progress, stopped })
-      thread.postMessage({ id: last, name, args })
+      thread.postMessage({ id: last, name, args }, give)
     })
   return {
     look: (bytes, how) => ask('look', [bytes, how]),
+    glance: (picture, how) => ask('glance', [picture, how], {}, [picture]),
     flat: (bytes, place, isCover) => ask('flat', [bytes, place, isCover]),
     read: (bytes, how, tell) => ask('read', [bytes, how], tell),
     close() {

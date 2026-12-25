@@ -9,7 +9,7 @@ if (!globalThis.OffscreenCanvas || !new OffscreenCanvas(1, 1).getContext('2d')) 
 /** What is being done, by its id: whether to give up. */
 const going = new Map()
 /** What can be handed over rather than copied. */
-const partsIn = (value) => [value?.bytes, value?.small, value?.photo, ...(value?.pages ?? []).flatMap((p) => [p.bytes, p.small])].filter(Boolean).map((bytes) => bytes.buffer)
+const partsIn = (value) => [value?.bytes, value?.thumb, value?.photo, ...(value?.pages ?? []).flatMap((p) => [p.bytes, p.thumb])].filter(Boolean).map((bytes) => bytes.buffer)
 
 onmessage = async ({ data: { id, name, args, stop } }) => {
   if (stop) {

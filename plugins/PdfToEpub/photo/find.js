@@ -96,16 +96,31 @@ function groupsOf(lines, letter, width) {
   return whole.length ? whole : groups.filter((g) => g.size === most)
 }
 
+/** Paper is lighter than this once the shade on it is taken away. */
+const WHITE = 226
+const INK = 150
+
 /** What is dark but not the table the book lies on, in tiles: the pictures. The table goes on past the photo's edge. */
 function tilesIn({ grey, letter }) {
   const size = letter * 2
   const [columns, rows] = [Math.floor(grey.width / size), Math.floor(grey.height / size)]
   const dark = new Uint8Array(columns * rows)
+  // There is white between letters, and none on a thumb.
+  const white = new Uint8Array(columns * rows)
+  const clean = new Uint8Array(columns * rows)
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < columns; c++) {
-      let [sum, n] = [0, 0]
-      for (let y = r * size; y < (r + 1) * size; y += 2) for (let x = c * size; x < (c + 1) * size; x += 2) [sum, n] = [sum + grey.data[y * grey.width + x], n + 1]
+      let [sum, light, ink, n] = [0, 0, 0, 0]
+      for (let y = Math.floor(r * size); y < (r + 1) * size; y += 2)
+        for (let x = Math.floor(c * size); x < (c + 1) * size; x += 2, n++) {
+          const v = grey.data[y * grey.width + x]
+          sum += v
+          if (v > WHITE) light++
+          else if (v < INK) ink++
+        }
       dark[r * columns + c] = sum / n < 185 ? 1 : 0
+      white[r * columns + c] = light > n * 0.3 ? 1 : 0
+      clean[r * columns + c] = ink < n * 0.02 ? 1 : 0
     }
   const open = []
   const visit = (c, r) => {
@@ -119,8 +134,11 @@ function tilesIn({ grey, letter }) {
     const [c, r] = open.pop()
     visit(c + 1, r), visit(c - 1, r), visit(c, r + 1), visit(c, r - 1)
   }
-  return { size, columns, rows, isPicture: (c, r) => dark[r * columns + c] === 1, isTable: (c, r) => dark[r * columns + c] === 2 }
+  return { size, columns, rows, isPicture: (c, r) => dark[r * columns + c] === 1, isTable: (c, r) => dark[r * columns + c] === 2, isPaper: (c, r) => white[r * columns + c] === 1 || dark[r * columns + c] === 1, isClean: (c, r) => white[r * columns + c] === 1 && clean[r * columns + c] === 1 }
 }
+
+/** No more of a page than this is blank on one side of its text. */
+const BLANK = 0.2
 
 /** The four corners of a page around its lines, from the upper left one on, in the photo. */
 function cornersOf(seen, group, tiles) {
@@ -153,12 +171,61 @@ function cornersOf(seen, group, tiles) {
   const room = [Math.min(letter * 2.2, group.before / 2), Math.min(letter * 2.2, group.after / 2)]
   top -= letter * 1.6
   bottom += letter * 1.6
+  // From there on it goes as far as there is paper: up to the table, a thumb, or the fold.
+  // Beside the text there is nothing, or it is the page beside this one; over and under it are a title and a number.
+  const isOn = ([x, v], is) => {
+    const [c, r] = [Math.floor(x / tiles.size), Math.floor((v + bend(x, v)) / tiles.size)]
+    return c >= 0 && r >= 0 && c < tiles.columns && r < tiles.rows && is(c, r)
+  }
+  // `specks`: so many of the 24 points may be something else. Under the text there are none, for that is where thumbs are.
+  // Beside it a speck is soon over: what is not is the next page, and it goes no further than to where that began. (Over
+  // it, one corner is where the paper bends into the fold.)
+  const grow = (from, most, is, specks, side) => {
+    let out = from
+    const since = Array(24).fill(null)
+    for (let by = from; by <= most; by += tiles.size / 2) {
+      const isOff = since.map((_, i) => !isOn(side(i / 23, by), is))
+      if (isOff.filter(Boolean).length > specks) break
+      isOff.forEach((off, i) => (since[i] = off ? (since[i] ?? by) : null))
+      if (is === tiles.isClean && since.some((v) => v !== null && by - v > tiles.size)) break
+      out = by
+    }
+    if (is !== tiles.isClean) return out
+    return Math.max(from, Math.min(out, ...since.filter((v) => v !== null).map((v) => v - tiles.size / 2)))
+  }
+  const [wide, high] = [right[0] - left[0], bottom - top]
+  const down = (k) => top + high * k
+  room[0] = grow(room[0], Math.min(wide * BLANK, group.before / 2), tiles.isClean, 1, (k, by) => [left[0] + left[1] * down(k) - by, down(k)])
+  room[1] = grow(room[1], Math.min(wide * BLANK, group.after / 2), tiles.isClean, 1, (k, by) => [right[0] + right[1] * down(k) + by, down(k)])
+  const across = (k, v) => {
+    const [a, b] = [left[0] + left[1] * v - room[0], right[0] + right[1] * v + room[1]]
+    return [a + (b - a) * k, v]
+  }
+  const [over, under] = [grow(0, high * BLANK, tiles.isPaper, 3, (k, by) => across(k, top - by)), grow(0, high * BLANK, tiles.isPaper, 0, (k, by) => across(k, bottom + by))]
+  top -= over
+  bottom += under
   const at = ([a, b], v, by) => {
     const x = a + b * v + by
     return [x, v + bend(x, v)]
   }
-  return [at(left, top, -room[0]), at(right, top, room[1]), at(right, bottom, room[1]), at(left, bottom, -room[0])]
+  const corners = [at(left, top, -room[0]), at(right, top, room[1]), at(right, bottom, room[1]), at(left, bottom, -room[0])]
+  // Its upper and its lower edge as the paper bends, from left to right.
+  const edge = (v) => {
+    const [from, to] = [left[0] + left[1] * v - room[0], right[0] + right[1] * v + room[1]]
+    return Array.from({ length: EDGE }, (_, i) => from + ((to - from) * i) / (EDGE - 1)).map((x) => [x, v + bend(x, v)])
+  }
+  return { corners, outline: [...edge(top), ...edge(bottom).reverse()] }
 }
+
+/** So many points are given of an edge. */
+export const EDGE = 9
+/** The outline of a page with straight edges. */
+export const straight = ([a, b, c, d]) => {
+  const between = ([x0, y0], [x1, y1]) => Array.from({ length: EDGE }, (_, i) => [x0 + ((x1 - x0) * i) / (EDGE - 1), y0 + ((y1 - y0) * i) / (EDGE - 1)])
+  return [...between(a, b), ...between(c, d)]
+}
+/** A point of a photo that was turned by `turn` degrees, where it was before. */
+export const unturned = ([x, y], turn) => (turn === 90 ? [y, 1 - x] : turn === 180 ? [1 - x, 1 - y] : turn === 270 ? [1 - y, x] : [x, y])
 
 /** A thing that stands out from what it lies on: a cover, or a page without text. Null if nothing does. */
 function edgesIn(canvas) {
@@ -204,14 +271,17 @@ function edgesIn(canvas) {
 export const WHOLE = [[0, 0], [1, 0], [1, 1], [0, 1]]
 
 /**
- * The pages in a photo, from left to right: [{ corners, turn }]. A corner is [x, y], from 0 to 1 in the photo as it is
- * after `turn`: it is 90 or 270 when the book lies on its side in the photo, and `aside` says which one it was before. A
- * cover, or a photo without text, is one page.
+ * The pages in a photo, from left to right: [{ corners, turn, outline, isFound }]. A corner is [x, y], from 0 to 1 in the
+ * photo as it is after `turn`: it is 90 or 270 when the book lies on its side in the photo, and `aside` says which one it
+ * was before. A cover, or a photo without text, is one page. `outline` goes around the page as the paper bends, and
+ * `isFound` is false when it is only the whole photo. `quick`: a little less exact, for where the camera is held now.
  */
-export function pagesIn(canvas, { isCover = false, aside } = {}) {
+export function pagesIn(canvas, { isCover = false, aside, quick = false } = {}) {
   if (!isCover) {
     const read = (turn) => {
       const seen = linesIn(copyOf(canvas, LOOK_AT, turn))
+      // How the paper bends can be told from fewer letters.
+      if (quick) for (const l of seen.lines) l.points = l.points.filter((_, i, all) => i % Math.ceil(all.length / 9) === 0 || i === all.length - 1)
       return { seen, turn, count: seen.lines.reduce((sum, l) => sum + l.points.length, 0) }
     }
     let best = read(0)
@@ -224,11 +294,13 @@ export function pagesIn(canvas, { isCover = false, aside } = {}) {
     const { seen, turn } = best
     if (seen.lines.length > 2) {
       const tiles = tilesIn(seen)
-      return groupsOf(seen.lines, seen.letter, seen.width).map((g) => ({
-        turn,
-        corners: cornersOf(seen, g, tiles).map(([x, y]) => [Math.max(0, Math.min(1, x / seen.width)), Math.max(0, Math.min(1, y / seen.height))]),
-      }))
+      const inPhoto = ([x, y]) => [Math.max(0, Math.min(1, x / seen.width)), Math.max(0, Math.min(1, y / seen.height))]
+      return groupsOf(seen.lines, seen.letter, seen.width).map((g) => {
+        const { corners, outline } = cornersOf(seen, g, tiles)
+        return { turn, corners: corners.map(inPhoto), outline: outline.map(inPhoto), isFound: true }
+      })
     }
   }
-  return [{ turn: 0, corners: edgesIn(canvas) ?? WHOLE }]
+  const corners = edgesIn(canvas)
+  return [{ turn: 0, corners: corners ?? WHOLE, outline: straight(corners ?? WHOLE), isFound: !!corners }]
 }

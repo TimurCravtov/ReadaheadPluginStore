@@ -12,7 +12,7 @@ const STEP = 16
 const LOOK_AT = 1600
 
 /** From the corners of a square (0 to 1) to four points: gives back `at(u, v)`. */
-function squareTo([[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
+export function squareTo([[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
   const [dx1, dx2, dx3] = [x1 - x2, x3 - x2, x0 - x1 + x2 - x3]
   const [dy1, dy2, dy3] = [y1 - y2, y3 - y2, y0 - y1 + y2 - y3]
   const d = dx1 * dy2 - dx2 * dy1 || 1e-9
