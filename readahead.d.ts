@@ -435,7 +435,7 @@ export interface Highlight {
   cfi: string
   section: number
   color: 'yellow' | 'green' | 'blue' | 'pink' | 'purple'
-  style: 'highlight' | 'underline'
+  style: 'highlight' | 'underline' | 'squiggly'
   text: string
   progress: number | null
   note: string
