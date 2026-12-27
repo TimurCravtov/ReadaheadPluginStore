@@ -8,8 +8,24 @@ import { BASE, ORIGIN, REPO, day, issue } from '../lib/site'
 export const getStaticPaths = () => plugins.map((plugin) => ({ params: { id: plugin.id }, props: { plugin } }))
 const { plugin: p } = Astro.props as { plugin: Plugin }
 const shared = await getImage({ src: p.banner, width: 1200, format: 'png' })
+const picture = new URL(shared.src, ORIGIN).href
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: p.name,
+  description: p.short,
+  url: `${ORIGIN}${p.id}/`,
+  image: picture,
+  applicationCategory: 'UtilitiesApplication',
+  applicationSubCategory: 'Plugin for Readahead, an ebook reader',
+  operatingSystem: 'Windows, macOS, Linux, Android, iOS, Web',
+  softwareVersion: p.version,
+  ...(p.updated && { dateModified: p.updated }),
+  ...(p.author && { author: { '@type': p.official ? 'Organization' : 'Person', name: p.author, ...(p.authorUrl && { url: p.authorUrl }) } }),
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+}
 ---
-<Base title={`${p.name} :: A plugin for Readahead`} description={p.short} path={`${p.id}/`} picture={new URL(shared.src, ORIGIN).href}>
+<Base title={`${p.name} :: A plugin for Readahead, the ebook reader`} description={p.short} path={`${p.id}/`} picture={picture} ld={ld}>
   <main class="one">
     <p class="back"><a href={BASE}>All plugins</a></p>
     <div class="intro">

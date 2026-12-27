@@ -9,8 +9,10 @@ interface Props {
   path?: string
   /** The picture shown when the address is shared. */
   picture?: string
+  /** What search engines read about the page, in their own terms. */
+  ld?: object
 }
-const { title, description, path = '', picture = `${ORIGIN}og.jpg` } = Astro.props
+const { title, description, path = '', picture = `${ORIGIN}og.jpg`, ld } = Astro.props
 ---
 <!doctype html>
 <html lang="en">
@@ -30,6 +32,8 @@ const { title, description, path = '', picture = `${ORIGIN}og.jpg` } = Astro.pro
   <meta property="og:image" content={picture}>
   <meta property="og:image:alt" content={title}>
   <meta name="twitter:card" content="summary_large_image">
+  {/* A `<` in the words of a plugin must not end the script. */}
+  {ld && <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}
   <link rel="icon" type="image/svg+xml" href={`${BASE}logo.svg`}>
 </head>
 <body>
