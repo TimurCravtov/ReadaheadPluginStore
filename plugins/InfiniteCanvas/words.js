@@ -20,6 +20,7 @@ const en = {
   added: (name) => `Added to ${name}`, gone: 'That book is not on this device', full: 'There is no room left. Delete a picture or a canvas first.', badPicture: 'That picture could not be read',
   start: 'An endless page for this book', startText: 'Pick a tool below, press twice anywhere to write, or bring in your highlights with the book at the top.',
   startMouse: 'Drag with the right mouse button to move around, and hold Ctrl and scroll to zoom.',
+  startRich: 'Markdown and LaTeX work in your notes: **bold**, $x^2$.',
   every: 'Your canvases', none: 'Open a book and press Canvas, or choose it in a book’s menu here. What you put together shows up on this page.', things: (n) => (n === 1 ? '1 thing' : `${n} things`),
 }
 const fr = {
@@ -43,6 +44,7 @@ const fr = {
   added: (name) => `Ajouté à ${name}`, gone: 'Ce livre n’est pas sur cet appareil', full: 'Il n’y a plus de place. Supprimez d’abord une image ou une toile.', badPicture: 'Cette image n’a pas pu être lue',
   start: 'Une page sans fin pour ce livre', startText: 'Choisissez un outil en bas, appuyez deux fois n’importe où pour écrire, ou apportez vos passages avec le livre en haut.',
   startMouse: 'Glissez avec le bouton droit de la souris pour vous déplacer, et maintenez Ctrl en faisant défiler pour zoomer.',
+  startRich: 'Le Markdown et LaTeX fonctionnent dans vos notes : **gras**, $x^2$.',
   every: 'Vos toiles', none: 'Ouvrez un livre et appuyez sur Toile, ou choisissez-la ici dans le menu d’un livre. Vos toiles apparaîtront sur cette page.', things: (n) => (n < 2 ? `${n} élément` : `${n} éléments`),
 }
 const ro = {
@@ -66,6 +68,7 @@ const ro = {
   added: (name) => `Adăugat pe ${name}`, gone: 'Cartea aceea nu e pe acest dispozitiv', full: 'Nu mai e loc. Șterge întâi o imagine sau o planșă.', badPicture: 'Imaginea nu a putut fi citită',
   start: 'O pagină fără sfârșit pentru cartea aceasta', startText: 'Alege o unealtă de jos, apasă de două ori oriunde ca să scrii sau adu evidențierile cu butonul carte de sus.',
   startMouse: 'Trage cu butonul drept al mouse-ului ca să te deplasezi și ține Ctrl în timp ce derulezi ca să mărești.',
+  startRich: 'Markdown și LaTeX funcționează în notițe: **aldin**, $x^2$.',
   every: 'Planșele tale', none: 'Deschide o carte și apasă Planșă sau aleg-o aici din meniul unei cărți. Ce aduni apare pe pagina aceasta.', things: (n) => (n === 1 ? '1 element' : `${n} elemente`),
 }
 const ru = {
@@ -89,6 +92,7 @@ const ru = {
   added: (name) => `Добавлено: ${name}`, gone: 'Этой книги нет на устройстве', full: 'Места больше нет. Сначала удалите картинку или холст.', badPicture: 'Не удалось прочитать картинку',
   start: 'Бесконечная страница для этой книги', startText: 'Выберите инструмент внизу, дважды нажмите где угодно, чтобы писать, или добавьте свои выделения кнопкой с книгой наверху.',
   startMouse: 'Тяните правой кнопкой мыши, чтобы двигаться по холсту, и крутите колесо с Ctrl, чтобы менять масштаб.',
+  startRich: 'В заметках работают Markdown и LaTeX: **жирный**, $x^2$.',
   every: 'Ваши холсты', none: 'Откройте книгу и нажмите «Холст» или выберите его здесь в меню книги. Всё, что вы соберёте, появится на этой странице.', things: (n) => `Элементов: ${n}`,
 }
 

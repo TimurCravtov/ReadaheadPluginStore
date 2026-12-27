@@ -18,41 +18,45 @@ export const typed = (node) => node.innerText.replace(/\r/g, '').replace(/\n$/, 
 const HEAD = 11
 
 /** `editing()` gives the id of the thing that is typed in, whose words are left alone. */
-export function drawerOf({ el, t, world, board, picture, editing }) {
+export function drawerOf({ el, t, world, board, picture, editing, rich }) {
   /** Of each thing: its element, how it was drawn last, and how tall it is. */
   const nodes = new Map()
 
-  const words = (thing, hint = '') => el('div', { class: 'words', 'data-hint': hint }, thing.s)
+  const words = (thing, hint = '') => rich(thing.s, { class: 'words', 'data-hint': hint })
+  const lineOf = (s, hint = '') => rich(s, { class: 'words', 'data-hint': hint, line: true })
+  /** What the book says is shown as it says it. */
+  const asWritten = (thing) => el('div', { class: 'words' }, thing.s)
+  const aside = (thing) => thing.note && rich(thing.note, { class: 'aside' })
   const goButton = () => el('button', { class: 'go', title: t.go, 'aria-label': t.go }, icon('go', 15))
 
   const inside = {
     note: (x) => [words(x, t.typeHere)],
     text: (x) => [words(x, t.typeHere)],
     shape: (x) => [svg('svg', {}, svg('path', {})), words(x)],
-    frame: (x) => [el('div', { class: 'field' }), svg('svg', {}, svg('path', {})), words(x, t.frame)],
+    frame: (x) => [el('div', { class: 'field' }), svg('svg', {}, svg('path', {})), lineOf(x.s, t.frame)],
     list: (x) => [
-      words(x, t.listName),
+      lineOf(x.s, t.listName),
       x.lines.map((l, i) =>
         el(
           'div',
           { class: `task${l.d ? ' done' : ''}`, 'data-line': i },
           el('button', { class: 'tick', role: 'checkbox', 'aria-checked': String(!!l.d), 'aria-label': l.s || t.task }, icon('check', 12)),
-          el('div', { class: 'words', 'data-hint': t.task }, l.s),
+          lineOf(l.s, t.task),
         ),
       ),
       el('button', { class: 'add-task' }, `+ ${t.addTask}`),
     ],
-    quote: (x) => [words(x), x.note && el('div', { class: 'aside' }, x.note), el('div', { class: 'from' }, el('span', {}, x.where || t.fromBook), x.cfi && goButton())],
+    quote: (x) => [asWritten(x), aside(x), el('div', { class: 'from' }, el('span', {}, x.where || t.fromBook), x.cfi && goButton())],
     person: (x) => [
       el('div', { class: 'top' }, el('div', { class: 'face' }, [...(x.s || '?')][0].toUpperCase()), words(x, t.nameHere), x.cfi && goButton()),
-      x.note && el('div', { class: 'aside' }, x.note),
+      aside(x),
     ],
     image(x) {
       const from = picture(x.img)
       return [from ? el('img', { src: from, alt: '', draggable: 'false' }) : el('div', { class: 'gone' }, icon('image', 28))]
     },
     ink: () => [svg('svg', {}, svg('path', { class: 'hit' }), svg('path', {}))],
-    line: (x) => [svg('svg', {}, svg('path', { class: 'hit' }), svg('path', { class: 'way' }), svg('path', { class: 'heads' })), words(x)],
+    line: (x) => [svg('svg', {}, svg('path', { class: 'hit' }), svg('path', { class: 'way' }), svg('path', { class: 'heads' })), lineOf(x.s)],
   }
 
   /** The box of a thing as it is on show: as tall as its words need. */
@@ -111,6 +115,7 @@ export function drawerOf({ el, t, world, board, picture, editing }) {
       style.fontWeight = x.b ? '700' : ''
       style.fontStyle = x.i ? 'italic' : ''
       style.textAlign = x.al ?? ''
+      node.dataset.side = x.al ?? ''
       if (x.t !== 'line') {
         style.width = `${x.w}px`
         const grows = KINDS[x.t].grows

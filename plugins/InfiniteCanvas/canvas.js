@@ -3,6 +3,7 @@
 import { drawerOf, typable, typed } from './draw.js'
 import { around, boundsOf, clamp, distance, holds, middle, resized, simplified, snapped, touches, turned } from './geometry.js'
 import { icon } from './icons.js'
+import { richIn } from './rich.js'
 import { boardOf } from './store.js'
 import { KINDS, newId, sane, wordsOf } from './things.js'
 
@@ -37,7 +38,15 @@ export function openCanvas({ api, t, store, id, root }) {
     drawer.order()
     paint()
   })
-  const drawer = drawerOf({ el, t, world, board: () => board, picture: store.picture, editing: () => editing?.id })
+  /** Draw the cards again: what reads their Markdown is here now, or the fonts of their math are. */
+  const again = () => {
+    if (closed) return
+    for (const key of board.things.keys()) if (key !== editing?.id) drawer.fresh(key)
+    paint()
+  }
+  const fontsCame = () => world.querySelector('.katex') && again()
+  document.fonts.addEventListener('loadingdone', fontsCame)
+  const drawer = drawerOf({ el, t, world, board: () => board, picture: store.picture, editing: () => editing?.id, rich: richIn(api, again) })
   const { boxOf } = drawer
 
   // ---- Where one looks: a place on the screen is a place on the canvas times k, plus x and y
@@ -223,8 +232,12 @@ export function openCanvas({ api, t, store, id, root }) {
     const node = drawer.nodeOf(key)
     node.classList.add('editing')
     const field = line === null ? node.querySelector('.words') : node.querySelector(`[data-line='${line}'] .words`)
+    // What is typed in is the Markdown itself.
+    field.classList.remove('md')
+    field.textContent = line === null ? x.s : x.lines[line].s
     typable(field, true)
     editing.field = field
+    drawer.fresh(key)
     field.focus({ preventScroll: true })
     const range = document.createRange()
     range.selectNodeContents(field)
@@ -616,6 +629,8 @@ export function openCanvas({ api, t, store, id, root }) {
     }
     const x = board.get(key)
     if (target.closest('.go')) return out.go(key)
+    // The app asks before it opens one.
+    if (target.closest('a[href]') && !e.shiftKey) return target.closest('a[href]').click()
     const line = target.closest('[data-line]')
     if (target.closest('.tick') && !x.k) {
       const n = Number(line.dataset.line)
@@ -717,6 +732,8 @@ export function openCanvas({ api, t, store, id, root }) {
   stage.addEventListener('pointercancel', (e) => release(e, 'cancel'))
   // A button on a thing, pressed with a key: with the mouse and fingers it is `pressed` already.
   stage.addEventListener('click', (e) => {
+    // A link that was pressed has been opened by `pressed`, unless it was pulled.
+    if (e.detail && e.target.closest('a[href]')) e.preventDefault()
     const key = e.detail === 0 && e.target.closest('button') && hit(e.target)
     if (key) pressed(Object.assign(e, { pressedOn: e.target }), key, { x: -999, y: -999 })
   })
@@ -1042,6 +1059,7 @@ export function openCanvas({ api, t, store, id, root }) {
     close() {
       stopEditing()
       closed = true
+      document.fonts.removeEventListener('loadingdone', fontsCame)
       gesture?.cancel?.()
       cancelAnimationFrame(flight)
       cancelAnimationFrame(painting)

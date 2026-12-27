@@ -10,6 +10,8 @@ With tabs turned on in the app, a canvas opens in a tab like the books do. Put i
 
 **What can be on it.** Sticky notes, text, seven shapes, checklists, frames that carry what lies on them, drawings with a pen or a marker, and pictures: choose them, paste them or drop them in. Lines hold on to what they join and follow it. Everything can be moved, resized, turned, colored, grouped, lined up, locked and copied, and every step can be undone.
 
+**Markdown and math.** Notes, text and shapes read as Markdown: `**bold**`, `# heading`, lists, tables, links and code. Math is written in LaTeX, `$e^{i\pi} + 1 = 0$` in a line and `$$ … $$` on lines of its own. Checklists, names of frames and words on lines can have bold, links and math too. Press twice on a card to see and change what you wrote.
+
 **From the book.** The book button lists your highlights and characters: press one to add it, pull it to where you want it, or add all at once. While reading, select a sentence and press Add to canvas. A quote on the canvas leads back to its place in the book.
 
 **Getting around.** Drag with the right or the middle mouse button to move, or with any button while Space is held; scrolling moves too. With a finger, pull the background. Hold Ctrl and scroll, or pinch, to zoom. Press twice anywhere to write. Pull a dot at the side of a card for a line to another one, or press it for a new card that is already joined.

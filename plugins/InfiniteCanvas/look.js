@@ -25,10 +25,38 @@ export const LOOK = `
   .words:empty::before { content: attr(data-hint); color: color-mix(in srgb, currentColor 40%, transparent); }
   .thing:not(.editing) .words:empty::before { visibility: hidden; }
 
+  /* Words with Markdown or math in them (rich.js). */
+  .thing .md { white-space: normal; }
+  .md :is(p, ul, ol, blockquote, pre, table) { margin: 0.45em 0; }
+  .md :is(h1, h2, h3, h4, h5, h6) { margin: 0.6em 0 0.3em; line-height: 1.25; font-weight: 700; font-size: 1em; }
+  .md h1 { font-size: 1.5em; }
+  .md h2 { font-size: 1.28em; }
+  .md h3 { font-size: 1.12em; }
+  .md > :first-child { margin-top: 0; }
+  .md > :last-child { margin-bottom: 0; }
+  .md :is(ul, ol, blockquote, pre, table) { text-align: left; }
+  .md :is(ul, ol) { padding-left: 1.4em; }
+  .md li > :is(ul, ol) { margin: 0; }
+  .md li > p { margin: 0.2em 0; }
+  .md .to-do { list-style: none; margin-left: -1.2em; }
+  .md blockquote { padding-left: 0.7em; border-left: 3px solid color-mix(in srgb, currentColor 30%, transparent); }
+  .md code { padding: 0.05em 0.3em; border-radius: 4px; font: 0.9em ui-monospace, 'Cascadia Mono', Consolas, monospace; background: color-mix(in srgb, currentColor 11%, transparent); }
+  .md pre { padding: 0.5em 0.7em; border-radius: 6px; white-space: pre-wrap; background: color-mix(in srgb, currentColor 8%, transparent); }
+  .md pre code { padding: 0; background: none; }
+  .md hr { margin: 0.7em 0; border: none; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+  .md table { border-collapse: collapse; }
+  .md :is(th, td) { padding: 0.2em 0.6em; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+  .md a { color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .md .math.display { display: block; margin: 0.45em 0; }
+  .md .katex-display { margin: 0; }
+  .md .katex svg { overflow: hidden; }
+  /* In the middle of a card, a list stays a list and is in the middle as a whole. */
+  :is(.note, .shape):not([data-side='left'], [data-side='right']) .md > :is(ul, ol, table, blockquote) { width: fit-content; max-width: 100%; margin-inline: auto; }
+
   .note { display: flex; flex-direction: column; justify-content: center; padding: 16px; border-radius: 4px 4px 18px 4px; text-align: center;
     background: color-mix(in srgb, var(--c) 30%, var(--bg)); box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 7px 16px -6px rgb(0 0 0 / 0.22); }
   .note.c-plain { background: var(--card); }
-  .text { padding: 2px 4px; color: color-mix(in srgb, var(--c) 78%, var(--fg)); }
+  .thing.text { padding: 2px 4px; color: color-mix(in srgb, var(--c) 78%, var(--fg)); }
   .shape { display: flex; flex-direction: column; justify-content: center; padding: 14px 18px; text-align: center; }
   .shape.ellipse, .shape.diamond, .shape.hexagon, .shape.star { padding: 14px 20%; }
   .shape.triangle { padding: 32% 22% 10px; }
