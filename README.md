@@ -56,6 +56,7 @@ They are on [the store's website](https://plugins.readaheadnow.com/) too, with t
 | [BookTranslator](plugins/BookTranslator) | Translates EPUB, FB2, TXT, and Markdown books offline on your device into a new EPUB. |
 | [Dictionary](plugins/Dictionary) | Looks up a word while you read, and keeps the ones worth remembering. |
 | [FixationReader](plugins/FixationReader) | Bolds the first letters of every word, like bionic reading. |
+| [InfiniteCanvas](plugins/InfiniteCanvas) | An endless canvas for each book, for notes, arrows, drawings and pictures next to your highlights. |
 | [Library3D](plugins/Library3D) | Your library as a cozy room to walk around in, with a fire, rain and a cat. |
 | [PdfToEpub](plugins/PdfToEpub) | Makes a PDF into an EPUB that flows, reads scanned pages, saves them as a searchable PDF, and cuts pictures out of them. |
 | [VoiceNotes](plugins/VoiceNotes) | Records a voice note on a sentence, and plays it back where you left it. |

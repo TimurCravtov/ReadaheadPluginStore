@@ -1,0 +1,29 @@
+{
+  "id": "InfiniteCanvas",
+  "name": "Infinite canvas",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "onDemand": true,
+  "permissions": ["library:read", "reader:selection", "highlights:read", "characters:read"],
+  "settings": [
+    {
+      "key": "wheel",
+      "name": "Mouse wheel",
+      "description": "With Ctrl it always zooms, and with Shift it moves sideways.",
+      "type": "select",
+      "default": "scroll",
+      "options": [
+        { "value": "scroll", "name": "Moves the canvas" },
+        { "value": "zoom", "name": "Zooms" }
+      ]
+    },
+    {
+      "key": "snap",
+      "name": "Line things up",
+      "description": "What you move or resize sticks to the edges and middles of the things around it. Hold Ctrl to place it freely.",
+      "type": "toggle",
+      "default": true
+    }
+  ]
+}
