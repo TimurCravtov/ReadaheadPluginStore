@@ -1,5 +1,6 @@
 ---
 import '../styles/site.css'
+import Wordmark from '../components/Wordmark.astro'
 import { BASE, ORIGIN, READAHEAD, REPO, issue } from '../lib/site'
 
 interface Props {
@@ -39,7 +40,7 @@ const { title, description, path = '', picture = `${ORIGIN}og.jpg`, ld } = Astro
 <body>
   <header class="top">
     <div class="top-in">
-      <a class="brand" href={BASE}><img src={`${BASE}logo.svg`} alt="" width="26" height="26"> Readahead <span>Plugins</span></a>
+      <a class="brand" href={BASE}><img src={`${BASE}logo.svg`} alt="" width="26" height="26"><Wordmark /> <span>Plugins</span></a>
       <nav class="top-end">
         <a class="wide-only" href={`${BASE}#make`}>Make a plugin</a>
         <a href={READAHEAD}>The app</a>
