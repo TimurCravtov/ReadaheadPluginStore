@@ -248,7 +248,7 @@ export default {
       const name = el('button', { title: t.boards, onclick: boardsMenu }, el('span', {}, ''), icon('down', 14))
       root.append(bar('boards', name, rule(), undo, redo), bar('extra', button('book', t.fromBook, shelf.toggle), button('more', t.more, moreMenu)))
 
-      const first = el('div', { class: 'first' }, el('h2', {}, t.start), el('p', {}, t.startText))
+      const first = el('div', { class: 'first' }, el('h2', {}, t.start), el('p', {}, t.startText), !app.mobile && el('p', {}, t.startMouse))
       root.append(first)
 
       let paper = ''

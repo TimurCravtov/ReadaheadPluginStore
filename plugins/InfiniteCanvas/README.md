@@ -12,7 +12,7 @@ With tabs turned on in the app, a canvas opens in a tab like the books do. Put i
 
 **From the book.** The book button lists your highlights and characters: press one to add it, pull it to where you want it, or add all at once. While reading, select a sentence and press Add to canvas. A quote on the canvas leads back to its place in the book.
 
-**Getting around.** Scroll or pull the background to move, and pinch or hold Ctrl and scroll to zoom. Press twice anywhere to write. Pull a dot at the side of a card for a line to another one, or press it for a new card that is already joined.
+**Getting around.** Drag with the right or the middle mouse button to move, or with any button while Space is held; scrolling moves too. With a finger, pull the background. Hold Ctrl and scroll, or pinch, to zoom. Press twice anywhere to write. Pull a dot at the side of a card for a line to another one, or press it for a new card that is already joined.
 
 **Keys.** V select, H move around, N note, T text, S shape, L line, C checklist, F frame, P pen, M marker, E eraser. Ctrl+Z and Ctrl+Y undo and redo, Ctrl+D duplicates, Shift+1 shows everything.
 

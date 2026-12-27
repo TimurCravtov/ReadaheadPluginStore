@@ -648,6 +648,7 @@ export function openCanvas({ api, t, store, id, root }) {
     } catch {
       // It is gone already.
     }
+    right = false
     if (pointers.size > 2) return
     if (pointers.size === 2) {
       gesture?.cancel?.()
@@ -663,6 +664,10 @@ export function openCanvas({ api, t, store, id, root }) {
     if (e.button === 1 || space || tool === 'hand' || (touch && stylus && DRAWN.includes(tool))) {
       e.preventDefault()
       gesture = panning(e)
+    } else if (e.button === 2 && !editing?.field.contains(target)) {
+      // Pulled, it moves the canvas; let go where it was pressed, it is the menu.
+      right = true
+      gesture = maybe(at, far, () => panning(e), (up) => openMenu(up, target))
     } else if (e.button !== 0) return void pointers.delete(e.pointerId)
     else if (target.closest('[data-do]')) {
       const { do: what, x, y } = target.closest('[data-do]').dataset
@@ -690,6 +695,8 @@ export function openCanvas({ api, t, store, id, root }) {
     }
     paint()
   })
+  /** The last press was with the right button. */
+  let right = false
   stage.addEventListener('pointermove', (e) => {
     if (!pointers.has(e.pointerId)) return
     const at = pointOf(e)
@@ -713,14 +720,21 @@ export function openCanvas({ api, t, store, id, root }) {
     const key = e.detail === 0 && e.target.closest('button') && hit(e.target)
     if (key) pressed(Object.assign(e, { pressedOn: e.target }), key, { x: -999, y: -999 })
   })
-  stage.addEventListener('contextmenu', (e) => {
-    if (editing) return
-    e.preventDefault()
-    if (e.pointerType === 'touch' && gesture?.going) return
-    const key = hit(e.target)
+  function openMenu(e, target) {
+    if (editing) stopEditing()
+    const key = hit(target)
     if (key && !selected.has(key)) select([key])
     if (!key) select([])
     out.menuAt(pointOf(e), toWorld(pointOf(e)))
+  }
+  // From the right button it comes as that is pressed, or as it is let go, by the system: `right` is for that one. This is
+  // for the menu key and a finger held down.
+  stage.addEventListener('contextmenu', (e) => {
+    if (right) return e.preventDefault()
+    if (editing) return
+    e.preventDefault()
+    if (e.pointerType === 'touch' && gesture?.going) return
+    openMenu(e, e.target)
   })
   stage.addEventListener(
     'wheel',

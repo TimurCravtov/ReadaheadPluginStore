@@ -19,6 +19,7 @@ const en = {
   toWords: 'Save the words (.md)', toFile: 'Save a copy (.json)', fromFile: 'Open a copy', notFile: 'That is not a copy of a canvas', notSaved: 'The file could not be saved', used: (some, most) => `${some} of ${most} MB used by all canvases`,
   added: (name) => `Added to ${name}`, gone: 'That book is not on this device', full: 'There is no room left. Delete a picture or a canvas first.', badPicture: 'That picture could not be read',
   start: 'An endless page for this book', startText: 'Pick a tool below, press twice anywhere to write, or bring in your highlights with the book at the top.',
+  startMouse: 'Drag with the right mouse button to move around, and hold Ctrl and scroll to zoom.',
   every: 'Your canvases', none: 'Open a book and press Canvas, or choose it in a book’s menu here. What you put together shows up on this page.', things: (n) => (n === 1 ? '1 thing' : `${n} things`),
 }
 const fr = {
@@ -41,6 +42,7 @@ const fr = {
   toWords: 'Enregistrer le texte (.md)', toFile: 'Enregistrer une copie (.json)', fromFile: 'Ouvrir une copie', notFile: 'Ce n’est pas la copie d’une toile', notSaved: 'Le fichier n’a pas pu être enregistré', used: (some, most) => `${some} Mo sur ${most} utilisés par toutes les toiles`,
   added: (name) => `Ajouté à ${name}`, gone: 'Ce livre n’est pas sur cet appareil', full: 'Il n’y a plus de place. Supprimez d’abord une image ou une toile.', badPicture: 'Cette image n’a pas pu être lue',
   start: 'Une page sans fin pour ce livre', startText: 'Choisissez un outil en bas, appuyez deux fois n’importe où pour écrire, ou apportez vos passages avec le livre en haut.',
+  startMouse: 'Glissez avec le bouton droit de la souris pour vous déplacer, et maintenez Ctrl en faisant défiler pour zoomer.',
   every: 'Vos toiles', none: 'Ouvrez un livre et appuyez sur Toile, ou choisissez-la ici dans le menu d’un livre. Vos toiles apparaîtront sur cette page.', things: (n) => (n < 2 ? `${n} élément` : `${n} éléments`),
 }
 const ro = {
@@ -63,6 +65,7 @@ const ro = {
   toWords: 'Salvează textul (.md)', toFile: 'Salvează o copie (.json)', fromFile: 'Deschide o copie', notFile: 'Aceasta nu e copia unei planșe', notSaved: 'Fișierul nu a putut fi salvat', used: (some, most) => `${some} din ${most} MB folosiți de toate planșele`,
   added: (name) => `Adăugat pe ${name}`, gone: 'Cartea aceea nu e pe acest dispozitiv', full: 'Nu mai e loc. Șterge întâi o imagine sau o planșă.', badPicture: 'Imaginea nu a putut fi citită',
   start: 'O pagină fără sfârșit pentru cartea aceasta', startText: 'Alege o unealtă de jos, apasă de două ori oriunde ca să scrii sau adu evidențierile cu butonul carte de sus.',
+  startMouse: 'Trage cu butonul drept al mouse-ului ca să te deplasezi și ține Ctrl în timp ce derulezi ca să mărești.',
   every: 'Planșele tale', none: 'Deschide o carte și apasă Planșă sau aleg-o aici din meniul unei cărți. Ce aduni apare pe pagina aceasta.', things: (n) => (n === 1 ? '1 element' : `${n} elemente`),
 }
 const ru = {
@@ -85,6 +88,7 @@ const ru = {
   toWords: 'Сохранить текст (.md)', toFile: 'Сохранить копию (.json)', fromFile: 'Открыть копию', notFile: 'Это не копия холста', notSaved: 'Не удалось сохранить файл', used: (some, most) => `Все холсты занимают ${some} из ${most} МБ`,
   added: (name) => `Добавлено: ${name}`, gone: 'Этой книги нет на устройстве', full: 'Места больше нет. Сначала удалите картинку или холст.', badPicture: 'Не удалось прочитать картинку',
   start: 'Бесконечная страница для этой книги', startText: 'Выберите инструмент внизу, дважды нажмите где угодно, чтобы писать, или добавьте свои выделения кнопкой с книгой наверху.',
+  startMouse: 'Тяните правой кнопкой мыши, чтобы двигаться по холсту, и крутите колесо с Ctrl, чтобы менять масштаб.',
   every: 'Ваши холсты', none: 'Откройте книгу и нажмите «Холст» или выберите его здесь в меню книги. Всё, что вы соберёте, появится на этой странице.', things: (n) => `Элементов: ${n}`,
 }
 
