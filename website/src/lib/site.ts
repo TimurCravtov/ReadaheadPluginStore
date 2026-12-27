@@ -5,6 +5,11 @@ export const ORIGIN = config.url.replace(/\/?$/, '/')
 export const REPO = `https://github.com/${config.repo}`
 export const READAHEAD = `${config.readahead.replace(/\/$/, '')}/`
 export const WEB_APP = config.webApp
+/** The plugins Readahead's own website has a page about, and where. */
+export const GUIDES: Record<string, string> = {
+  InfiniteCanvas: `${READAHEAD}en/infinite-canvas.html`,
+  PdfToEpub: `${READAHEAD}en/pdf-to-epub.html`,
+}
 export const RELEASES = `https://github.com/${config.appRepo}/releases/latest`
 /** Where the site is served: '/' while developing. */
 export const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')

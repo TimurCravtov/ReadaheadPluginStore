@@ -3,7 +3,7 @@ import { Image, getImage } from 'astro:assets'
 import Base from '../layouts/Base.astro'
 import Author from '../components/Author.astro'
 import { plugins, type Plugin } from '../lib/plugins'
-import { BASE, ORIGIN, REPO, day, issue } from '../lib/site'
+import { BASE, GUIDES, ORIGIN, REPO, day, issue } from '../lib/site'
 
 export const getStaticPaths = () => plugins.map((plugin) => ({ params: { id: plugin.id }, props: { plugin } }))
 const { plugin: p } = Astro.props as { plugin: Plugin }
@@ -43,6 +43,7 @@ const ld = {
         <section>
           <h2>Add it</h2>
           <p>In Readahead, open <strong>Settings → Plugins</strong>, find {p.name} under Plugin store and press Install.</p>
+          {GUIDES[p.id] && <p class="links"><a href={GUIDES[p.id]}>More about it, with a picture</a></p>}
         </section>
         <section>
           <h2>What it may do</h2>
