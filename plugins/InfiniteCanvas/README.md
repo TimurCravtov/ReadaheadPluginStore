@@ -6,6 +6,8 @@ An endless canvas for every book. Put down notes, shapes, arrows, drawings, chec
 
 Open a book and choose Canvas in the plugins menu, or press Ctrl+Shift+K. In the library, a book's menu has it too, and the Canvas button in the title bar shows all of your canvases. A book can have as many as you like.
 
+With tabs turned on in the app, a canvas opens in a tab like the books do. Put it beside the book, and what you select there and add shows up on it at once.
+
 **What can be on it.** Sticky notes, text, seven shapes, checklists, frames that carry what lies on them, drawings with a pen or a marker, and pictures: choose them, paste them or drop them in. Lines hold on to what they join and follow it. Everything can be moved, resized, turned, colored, grouped, lined up, locked and copied, and every step can be undone.
 
 **From the book.** The book button lists your highlights and characters: press one to add it, pull it to where you want it, or add all at once. While reading, select a sentence and press Add to canvas. A quote on the canvas leads back to its place in the book.

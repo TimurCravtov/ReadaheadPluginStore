@@ -1,5 +1,6 @@
 // An endless canvas for each book: notes, shapes, lines, drawings and pictures, with the book's highlights and characters
-// among them. It is a page over the open book; in the library the same page lists every canvas.
+// among them. It is in a tab beside the book's, or a page over the book where there are no tabs; in the library the same
+// page lists every canvas.
 import { addBars } from './bars.js'
 import { openCanvas } from './canvas.js'
 import { fileName, fromFile, smaller, toFile, toMarkdown } from './files.js'
@@ -20,6 +21,8 @@ export default {
     const store = storeOf(api, { failed: () => api.notice(t.full) })
     /** Put away what is on the page now. */
     let leave = () => {}
+    /** The canvas that is open. */
+    let open = null
 
     /** The canvas of a book that was open last, or its first one, made now if there is none. */
     const boardFor = (book) => {
@@ -32,10 +35,12 @@ export default {
       name: t.name,
       icon: 'grid',
       where: 'library',
-      async open(element, given) {
+      async open(element, given, { tab } = {}) {
         await store.ready()
         const book = given?.book ?? null
-        if (book) showCanvas(element, book, given.board)
+        // It was deleted on another device, and its tab was left.
+        if (tab && !store.boards().some((b) => b.id === tab)) return page.closeTab(tab)
+        if (book) showCanvas(element, book, given.board, tab)
         else showAll(element)
       },
       async close() {
@@ -45,7 +50,19 @@ export default {
         await store.flush()
       },
     })
-    const openFor = (book, board) => page.show({ book: { id: book.id, title: book.title, author: book.author }, board })
+    const titleOf = (board) => `${board.name} · ${board.book.title}`
+    /** Go to the tab of a canvas. False if the app has no tabs, or they are turned off. */
+    async function inTab(book, id) {
+      const board = store.boards().find((b) => b.id === id)
+      if (!page.openTab || !board) return false
+      return page.openTab({ key: id, title: titleOf(board), given: { book, board: id } }).catch((e) => (console.warn(e), false))
+    }
+    async function openFor({ id, title, author }, wanted) {
+      await store.ready()
+      const book = { id, title, author }
+      const board = wanted ?? boardFor(book)
+      if (!(await inTab(book, board))) await page.show({ book, board })
+    }
 
     api.addCommand({
       id: 'open',
@@ -69,7 +86,9 @@ export default {
         const at = await api.reader.position().catch(() => null)
         const marked = (await api.highlights.list(bookId).catch(() => [])).find((h) => h.cfi === cfi)
         const board = boardFor(book)
-        store.putThing(board, newId(), sane({ ...quoteOf(bookId, { text: text.trim(), cfi, progress, color: marked?.color, note: marked?.note }, at?.chapter), ...freeSpot(board) }))
+        const key = newId()
+        store.putThing(board, key, sane({ ...quoteOf(bookId, { text: text.trim(), cfi, progress, color: marked?.color, note: marked?.note }, at?.chapter), ...freeSpot(board) }))
+        if (open?.board.id === board) open.board.refresh([`e/${board}/${key}`])
         await store.flush()
         api.notice(t.added(store.boards().find((b) => b.id === board).name))
       },
@@ -100,7 +119,8 @@ export default {
     }
 
     // ---- One canvas
-    function showCanvas(element, book, wanted) {
+    /** `tab`: it is in a tab of its own, and another canvas goes to another. */
+    function showCanvas(element, book, wanted, tab = null) {
       leave()
       const known = store.boardsOf(book.id)
       const id = known.some((b) => b.id === wanted) ? wanted : boardFor(book)
@@ -108,6 +128,8 @@ export default {
       const root = el('div', { class: 'canvas' })
       element.replaceChildren(root)
       const c = openCanvas({ api, t, store, id, root })
+      open = c
+      const goTo = async (board) => (tab && (await inTab(book, board))) || showCanvas(element, book, board)
       const menus = menusIn(root, el)
       c.closeMenu = menus.close
 
@@ -153,7 +175,7 @@ export default {
           const things = Object.fromEntries(Object.entries(copy.things).map(([key, x]) => [key, x.img ? { ...x, img: names[x.img] ?? x.img } : x]))
           const board = store.addBoard(book, newName(book, copy.name))
           for (const [key, x] of Object.entries(things)) store.putThing(board, key, x)
-          showCanvas(element, book, board)
+          goTo(board)
         },
       })
       root.append(chooser, copies)
@@ -185,8 +207,8 @@ export default {
         sure = false
         const list = () => [
           title(t.boards),
-          ...store.boardsOf(book.id).map((b) => item({ name: b.name, icon: 'frame', on: b.id === id, run: () => b.id !== id && showCanvas(element, book, b.id) })),
-          item({ name: t.newBoard, icon: 'plus', run: () => showCanvas(element, book, store.addBoard(book, newName(book), boardNow().paper)) }),
+          ...store.boardsOf(book.id).map((b) => item({ name: b.name, icon: 'frame', on: b.id === id, run: () => b.id !== id && goTo(b.id) })),
+          item({ name: t.newBoard, icon: 'plus', run: () => goTo(store.addBoard(book, newName(book), boardNow().paper)) }),
           line(),
           item({ name: t.rename, icon: 'text', run: rename }),
           item({
@@ -201,7 +223,8 @@ export default {
               leave()
               leave = () => {}
               store.removeBoard(id)
-              showCanvas(element, book)
+              if (tab) page.closeTab(tab)
+              else showCanvas(element, book)
             },
           }),
         ]
@@ -233,6 +256,7 @@ export default {
       const onSync = store.onChange(() => c.paint())
       c.onPaint(() => {
         const now = boardNow()
+        if (tab && now.book && name.firstChild.textContent !== now.name) page.renameTab(tab, titleOf(now))
         name.firstChild.textContent = now.name
         if (now.paper !== paper) {
           c.stage.classList.remove(...PAPERS)
@@ -252,6 +276,7 @@ export default {
       leave = () => {
         clearTimeout(remembering)
         c.close()
+        open = null
         menus.stop()
         onSync()
         store.remember(book.id, id, { ...c.view })
@@ -282,7 +307,7 @@ export default {
           el(
             'div',
             { class: 'every' },
-            all.map((b) => el('button', { class: 'one', onclick: () => showCanvas(element, b.book, b.id) }, small(b.id), el('span', {}, el('strong', {}, b.book.title), el('small', {}, `${b.name} · ${t.things(store.thingsOf(b.id).size)}`)))),
+            all.map((b) => el('button', { class: 'one', onclick: async () => (await inTab(b.book, b.id)) || showCanvas(element, b.book, b.id) }, small(b.id), el('span', {}, el('strong', {}, b.book.title), el('small', {}, `${b.name} · ${t.things(store.thingsOf(b.id).size)}`)))),
           ),
         )
       }

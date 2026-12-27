@@ -134,6 +134,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | A dialog | `api.openDialog` |
 | A panel at the side | `api.addPanel` |
 | A page with the whole window, and a button for it in the library's title bar | `api.addPage` |
+| That page in a tab, among the books or beside one | `openTab` of what `api.addPage` gives |
 | Another way to show the whole library, in place of the shelf | `api.addLibraryView` |
 | A widget at the top of the library, beside Continue reading | `api.addWidget` |
 | A small picture at the end of words in a book, and a button under them in the lists of notes | `api.addSigns` |

@@ -162,12 +162,13 @@ export const LOOK = `
 
   /* ---- Every canvas, in the library */
   .every { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
-  .one { display: flex; flex-direction: column; gap: 0.5rem; padding: 10px; border: none; border-radius: 14px; text-align: left; background: color-mix(in srgb, var(--fg) 4.5%, transparent); }
+  .one { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; min-width: 0; height: auto; padding: 10px; border: none; border-radius: 14px; text-align: left; background: color-mix(in srgb, var(--fg) 4.5%, transparent); }
   .one:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
   .one svg { display: block; width: 100%; height: 120px; border-radius: 9px; background: var(--bg); }
   .one svg rect { fill: color-mix(in srgb, var(--c) 45%, var(--bg)); }
-  .one strong, .one small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .one small { display: block; color: var(--muted); }
+  .one > span { min-width: 0; }
+  .one strong, .one small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .one small { color: var(--muted); }
   .appear { animation: appear 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes appear { from { opacity: 0; translate: 0 6px; } }
 `

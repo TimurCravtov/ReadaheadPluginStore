@@ -78,6 +78,13 @@ export interface Api {
    * A page with the whole window to itself, under the app's title bar, which has the way back. It has a button in the
    * library's title bar on a computer, and is in the list of commands. `open` gets an empty element to fill, and what
    * `show` was given.
+   *
+   * It can be in tabs too, among those of the books. `openTab` opens one, or goes to it if there is one with this `key`
+   * (letters, digits, - and _), and gives false where there are no tabs or the reader has them turned off: use `show`
+   * then. `given` is kept with the tab, also over a restart, so it is small and can be JSON. `beside`: next to what is on
+   * screen, not in its place. In a tab `open` gets `{ tab: key }` as well. A plugin has one frame, so one of its tabs shows
+   * at a time: `close` is called when another one takes over, and `open` when it is gone back to. Since Readahead 0.20:
+   * look whether `openTab` is there.
    */
   addPage(page: {
     id: string
@@ -85,9 +92,15 @@ export interface Api {
     icon?: string
     /** Where it is offered. `show` works anywhere. */
     where?: 'book' | 'library'
-    open(element: HTMLElement, given: any): unknown
+    open(element: HTMLElement, given: any, where: { tab?: string }): unknown
     close?(): unknown
-  }): Added & { show(given?: unknown): Promise<void>; hide(): Promise<void> }
+  }): Added & {
+    show(given?: unknown): Promise<void>
+    hide(): Promise<void>
+    openTab(tab: { key: string; title: string; given?: unknown; beside?: boolean }): Promise<boolean>
+    renameTab(key: string, title: string): Promise<void>
+    closeTab(key: string): Promise<void>
+  }
   /**
    * Another way to show the library, in place of the usual shelf: it gets all the room under the title bar. The reader
    * goes from one to the other with the buttons beside the usual ones, and the app remembers which it was. The first time
