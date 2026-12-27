@@ -184,6 +184,21 @@ export default {
         })
       },
     })
+
+    // ---- A line in the menu of the library's + button: another way to add a book. Here the plugin writes it itself.
+    // Older versions of Readahead do not have it.
+    api.addSource?.({
+      id: 'notebook',
+      name: 'Empty notebook',
+      about: 'A book with a page for each day of the week',
+      icon: 'pencil',
+      async run() {
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+        const text = `# My week\n\n${days.map((d) => `## ${d}\n\n…\n`).join('\n')}`
+        const { isNew } = await api.library.add('My week.md', new TextEncoder().encode(text))
+        api.notice(isNew ? 'A notebook is in your library' : 'The notebook is there already')
+      },
+    })
   },
 
   onunload() {

@@ -129,6 +129,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | The look of the pages, with CSS | `api.reader.style` |
 | A button over selected words | `api.addSelectionAction` |
 | The menu of a book in the library (⋯ or a right click) | `api.addBookAction` |
+| The menu of the library's + button: another way to add books. Since Readahead 0.20. | `api.addSource` |
 | A dialog | `api.openDialog` |
 | A panel at the side | `api.addPanel` |
 | A page with the whole window, and a button for it in the library's title bar | `api.addPage` |

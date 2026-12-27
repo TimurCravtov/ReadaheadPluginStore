@@ -58,6 +58,12 @@ export interface Api {
    * such as ['pdf']. [library:read]
    */
   addBookAction(action: { id: string; name: string; icon?: string; formats?: string[]; run(book: Book): unknown }): Added
+  /**
+   * A line in the menu of the library's + button, beside "Import files": another way to get books. `about` says what it
+   * is for, in a few words. Have `run` show a dialog or a page to pick from, and add the book with `api.library.add`.
+   * Since Readahead 0.20: look whether `api.addSource` is there, or set `minAppVersion`.
+   */
+  addSource(source: { id: string; name: string; about?: string; icon?: string; run(): unknown }): Added
   /** A button over selected words. On a phone it is a line in the list behind the menu's arrow, so give it a clear name. [reader:selection] */
   addSelectionAction(action: { id: string; name: string; icon?: string; run(selection: Selection): unknown }): Added
   /** A panel at the side. `open` gets an empty element to fill each time it is shown. */

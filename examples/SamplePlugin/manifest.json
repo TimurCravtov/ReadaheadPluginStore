@@ -8,6 +8,7 @@
     "reader:content",
     "reader:selection",
     "library:read",
+    "library:add",
     "highlights:read",
     "highlights:write",
     "bookmarks:read",
