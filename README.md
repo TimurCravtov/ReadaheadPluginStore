@@ -267,6 +267,15 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 </details>
 
 <details>
+<summary><b>Reading statistics</b></summary>
+
+| Permission | Lets the plugin |
+| --- | --- |
+| `stats:read` | See the reading statistics: when, how long and how far each book was read. Since Readahead 0.20. |
+
+</details>
+
+<details>
 <summary><b>Files and network</b></summary>
 
 | Permission | Lets the plugin |

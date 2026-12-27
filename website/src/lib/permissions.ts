@@ -11,6 +11,7 @@ const WORDS: Record<string, string> = {
   'bookmarks:write': 'Add, rename and delete bookmarks',
   'characters:read': 'Read the characters you keep track of',
   'characters:write': 'Add, change and delete characters',
+  'stats:read': 'See your reading statistics: when, how long and how far you read each book',
   'fs:folder': 'Read and write text files in one folder you pick',
   microphone: 'Record with the microphone, only while you have it open',
 }

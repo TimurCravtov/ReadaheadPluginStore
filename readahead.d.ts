@@ -229,6 +229,16 @@ export interface Api {
     save(bookId: string, character: Partial<Character>): Promise<Character>
     remove(bookId: string, id: string): Promise<void>
   }
+  /**
+   * What the reader has read, and when. Books they left out of their statistics are not here. Since Readahead 0.20: look
+   * whether `api.stats` is there, or set `minAppVersion`. [stats:read]
+   */
+  stats: {
+    /** Every sitting with a book, oldest first. */
+    sessions(which?: StatsFilter): Promise<ReadingSession[]>
+    /** The same added up for each day something was read on, in order. One over midnight is split between its days. */
+    days(which?: StatsFilter): Promise<ReadingDay[]>
+  }
 
   // ---- The open book
 
@@ -360,6 +370,8 @@ export interface Events {
   bookmarks: { bookId: string }
   /** [characters:read] */
   characters: { bookId: string }
+  /** The statistics changed: something was read (about twice a minute while reading), deleted or synced. [stats:read] */
+  stats: null
 }
 
 /** A colour is '#rrggbb', or one of the theme's: 'fg', 'accent', 'muted', 'accent-soft'. */
@@ -462,6 +474,47 @@ export interface Character {
   progress: number | null
   createdAt: number
   updatedAt: number
+}
+
+export interface StatsFilter {
+  /** Only of this book. */
+  bookId?: string
+  /** Only sessions that began from this time on, and before that one, in milliseconds. */
+  since?: number
+  until?: number
+}
+
+export interface ReadingSession {
+  id: string
+  bookId: string
+  /** As it was called then: the book may be gone from the library. */
+  title: string
+  author: string
+  /** 'listen' when it was read aloud. */
+  mode: 'read' | 'listen'
+  /** In milliseconds, as from Date.now(). */
+  startedAt: number
+  endedAt: number
+  /** Time spent reading: pauses are left out. */
+  seconds: number
+  words: number
+  pages: number
+  /** Where in the book it began and ended, from 0 to 1. */
+  from: number
+  to: number
+  /** Minutes the reader's clock was ahead of UTC then. */
+  offset: number
+}
+
+export interface ReadingDay {
+  /** Such as '2026-12-27', by the reader's clock. */
+  date: string
+  seconds: number
+  words: number
+  pages: number
+  sessions: number
+  /** The ids of the books read. */
+  books: string[]
 }
 
 export interface Manifest {
