@@ -120,8 +120,7 @@ export interface Api {
    */
   addWidget(widget: { id: string; name: string; icon?: string; render(): Widget | null | Promise<Widget | null> }): Added & { refresh(): Promise<void> }
   /**
-   * A widget for the home screen of an Android phone, which you draw yourself. One from `addWidget` can be there without
-   * this: the app draws it. Android runs no JavaScript in a widget, so
+   * A widget for the home screen of an Android phone, which you draw yourself. Android runs no JavaScript in a widget, so
    * it shows the picture `draw` makes on the canvas, until there is a newer one.
    *
    * `draw` is called twice for each one the reader placed, for the light and the dark look of the phone. `size` is as large
@@ -131,7 +130,7 @@ export interface Api {
    *
    * It is drawn again when the widget is placed or resized, when the reader opens or leaves the app, and when you call
    * `refresh`: only while the app runs. A press anywhere on it opens the app, and calls `open`. The reader adds it from the
-   * phone's list of widgets: Readahead, A widget. Elsewhere than on Android nothing happens. Since Readahead 0.21:
+   * phone's list of widgets: Readahead, From a plugin. Elsewhere than on Android nothing happens. Since Readahead 0.21:
    * look whether `api.addHomeWidget` is there.
    */
   addHomeWidget(widget: {
