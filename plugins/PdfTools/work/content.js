@@ -344,4 +344,39 @@ export function picturesIn(doc, pages) {
   for (const [i, page] of pages) walk(page.node.Resources(), i)
   return [...found.values()]
 }
+
+/** How large each picture is shown, where it is the largest: a map from the picture to { width, height }, in points. */
+export function placesOf(doc) {
+  const found = new Map()
+  const walk = (code, resources, start, depth) => {
+    const objects = dictIn(resources, 'XObject')
+    if (!objects) return
+    let m = start
+    const kept = []
+    for (const { op, args } of signsIn(code)) {
+      if (op === 'q') kept.push(m)
+      else if (op === 'Q') m = kept.pop() ?? m
+      else if (op === 'cm') m = multiplied(m, args.map(Number))
+      else if (op === 'Do') {
+        const it = objects.lookup(N(nameOf(args[0])))
+        if (!(it instanceof PDFStream)) continue
+        if (textIn(it.dict, 'Subtype') === 'Image') {
+          const [width, height] = [Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3])]
+          const was = found.get(it)
+          found.set(it, { width: Math.max(width, was?.width ?? 0), height: Math.max(height, was?.height ?? 0) })
+        } else if (depth < 5) walk(latin(contentOf(it)), dictIn(it.dict, 'Resources') ?? resources, multiplied(m, numbersIn(it.dict, 'Matrix') ?? [1, 0, 0, 1, 0, 0]), depth + 1)
+      }
+    }
+  }
+  for (const page of doc.getPages()) {
+    const list = page.node.lookup(N('Contents'))
+    const streams = list instanceof PDFArray ? list.asArray().map((_, i) => list.lookup(i)) : [list]
+    try {
+      walk(streams.filter((s) => s instanceof PDFStream).map((s) => latin(contentOf(s))).join('\n'), page.node.Resources(), [1, 0, 0, 1, 0, 0], 0)
+    } catch {
+      // A page that cannot be read is left as it is, and so are its pictures' sizes unknown.
+    }
+  }
+  return found
+}
 export { PDFNumber }

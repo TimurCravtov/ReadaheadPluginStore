@@ -1,58 +1,20 @@
 // Tools for the file as a whole: its size, its password, what is known of it, its contents, and what is hidden in it.
 
-import { bytesOf } from '../read/canvas.js'
 import { linesOn } from '../read/letters.js'
 import { textOf } from '../read/spans.js'
 import { pagesIn } from '../tools/pages.js'
 import { numbered } from './add.js'
 import { picturesIn } from './content.js'
 import { readBlocks } from './convert.js'
-import { deflated } from './flate.js'
 import { addAnnotation, annotationsOf, arrayIn, dictIn, keepAnnotations, N, numberIn, PDFDict, PDFRef, rectOf, S, textIn, viewOf } from './doc.js'
 import { mark, dateOf } from './marks.js'
 import { colorOf, n } from './pen.js'
 import { readOutline, writeOutline } from './outline.js'
-import { canvasOfPicture, packingOf } from './pictures.js'
-import { PDFRawStream } from '../lib/pdf-lib.js'
-
-export const sizeOf = (bytes) => (bytes < 1000 ? `${bytes} bytes` : bytes < 1e6 ? `${Math.round(bytes / 1000)} KB` : `${(bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0)} MB`)
-
-const LEVELS = { light: { most: 2600, quality: 0.8 }, usual: { most: 1700, quality: 0.66 }, strong: { most: 1100, quality: 0.48 } }
+import { shrink } from './shrink.js'
+import { sizeOf } from './sizes.js'
 
 export const TOOLS = {
-  async compress({ doc, params, size, progress, stopped }) {
-    const { context } = doc
-    const { most, quality } = LEVELS[params.level]
-    const pictures = picturesIn(doc, doc.getPages().map((p, i) => [i, p])).filter((p) => p.ref instanceof PDFRef)
-    let count = 0
-    for (const [i, { ref, stream }] of pictures.entries()) {
-      if (stopped()) return null
-      progress((i / pictures.length) * 0.9)
-      // Black and white ones are as small as they get.
-      if (!(stream instanceof PDFRawStream) || (numberIn(stream.dict, 'BitsPerComponent') ?? 8) < 4 || stream.contents.length < 6000) continue
-      const canvas = await canvasOfPicture(stream, most)
-      if (!canvas) continue
-      const bytes = await bytesOf(canvas, 'image/jpeg', quality)
-      if (bytes.length > stream.contents.length * 0.92) continue
-      const mask = stream.dict.get(N('SMask')) ?? stream.dict.get(N('Mask'))
-      const made = context.stream(bytes, { Type: 'XObject', Subtype: 'Image', Width: canvas.width, Height: canvas.height, ColorSpace: 'DeviceRGB', BitsPerComponent: 8, Filter: 'DCTDecode' })
-      if (mask instanceof PDFRef) made.dict.set(N(stream.dict.has(N('SMask')) ? 'SMask' : 'Mask'), mask)
-      context.assign(ref, made)
-      count++
-    }
-    // What was put in without being packed, and small pictures of the pages that readers make themselves.
-    for (const [ref, it] of context.enumerateIndirectObjects()) {
-      if (it instanceof PDFRawStream && !packingOf(it).length && it.contents.length > 200 && textIn(it.dict, 'Type') !== 'Metadata') {
-        const packed = await deflated(it.contents)
-        if (packed.length < it.contents.length) {
-          it.dict.set(N('Filter'), N('FlateDecode'))
-          context.assign(ref, PDFRawStream.of(it.dict, packed))
-        }
-      }
-    }
-    for (const page of doc.getPages()) for (const name of ['Thumb', 'PieceInfo']) page.node.delete(N(name))
-    return { note: (after) => (after < size ? `${sizeOf(size)} is ${sizeOf(after)} now, ${Math.round((1 - after / size) * 100)}% less` : 'It is as small as it gets without losing more of the pictures'), smaller: true, count }
-  },
+  compress: shrink,
   protect({ doc, params }) {
     if (!params.password && !params.owner) throw new Error('Write a password')
     const isFree = (v) => !(params.forbid ?? []).includes(v)
