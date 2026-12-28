@@ -1,0 +1,9 @@
+{
+  "id": "PdfTools",
+  "name": "PDF Tools",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "onDemand": true,
+  "permissions": ["library:read", "library:files", "library:add"]
+}
