@@ -7,10 +7,21 @@ import { partsIn } from '../read/bytes.js'
 const FONTS = {
   sans: () => import('../fonts/sans.js'),
   bold: () => import('../fonts/bold.js'),
+  'sans-italic': () => import('../fonts/sans-italic.js'),
+  'bold-italic': () => import('../fonts/bold-italic.js'),
   serif: () => import('../fonts/serif.js'),
+  'serif-bold': () => import('../fonts/serif-bold.js'),
+  'serif-italic': () => import('../fonts/serif-italic.js'),
+  'serif-bold-italic': () => import('../fonts/serif-bold-italic.js'),
   mono: () => import('../fonts/mono.js'),
   hand: () => import('../fonts/hand.js'),
   script: () => import('../fonts/script.js'),
+}
+/** The font for words that are bold or italic. The others have none of their own: `slant` and `heavy` say to make it. */
+export function faceOf(font = 'sans', bold = false, italic = false) {
+  if (font === 'sans' || font === 'bold') return { name: `${bold || font === 'bold' ? 'bold' : 'sans'}${italic ? '-italic' : ''}` }
+  if (font === 'serif') return { name: `serif${bold ? '-bold' : ''}${italic ? '-italic' : ''}` }
+  return { name: font, slant: italic, heavy: bold }
 }
 const loaded = new Map()
 /** The file of a font, for the page to show words with it as they will be. */
@@ -127,7 +138,7 @@ function fileOf(tables) {
 }
 
 const hex4 = (n) => n.toString(16).toUpperCase().padStart(4, '0')
-const NAMES = { sans: 'PTSans-Regular', bold: 'PTSans-Bold', serif: 'PTSerif-Regular', mono: 'PTMono-Regular', hand: 'Caveat-Medium', script: 'MarckScript-Regular' }
+const NAMES = { sans: 'PTSans-Regular', bold: 'PTSans-Bold', 'sans-italic': 'PTSans-Italic', 'bold-italic': 'PTSans-BoldItalic', serif: 'PTSerif-Regular', 'serif-bold': 'PTSerif-Bold', 'serif-italic': 'PTSerif-Italic', 'serif-bold-italic': 'PTSerif-BoldItalic', mono: 'PTMono-Regular', hand: 'Caveat-Medium', script: 'MarckScript-Regular' }
 
 /** One font in one PDF. Its letters are put in when the PDF is saved, when it is known which are used. */
 class FontIn {
@@ -161,7 +172,7 @@ class FontIn {
 ${groups.map((g) => `${g.length} beginbfchar\n${g.join('\n')}\nendbfchar`).join('\n')}
 endcmap CMapName currentdict /CMap defineresource pop end end`
     const descriptor = context.register(
-      context.obj({ Type: 'FontDescriptor', FontName: name, Flags: 4, FontBBox: type.box, ItalicAngle: 0, Ascent: type.ascent, Descent: type.descent, CapHeight: type.ascent * 0.7, StemV: 80, FontFile2: context.register(context.flateStream(file, { Length1: file.length })) }),
+      context.obj({ Type: 'FontDescriptor', FontName: name, Flags: this.name.startsWith('serif') ? 6 : 4, FontBBox: type.box, ItalicAngle: this.name.endsWith('italic') ? -12 : 0, Ascent: type.ascent, Descent: type.descent, CapHeight: type.ascent * 0.7, StemV: 80, FontFile2: context.register(context.flateStream(file, { Length1: file.length })) }),
     )
     const widths = context.obj(shapes.flatMap((s) => [PDFNumber.of(s), context.obj([Math.round(type.width(s))])]))
     const kind = { Registry: PDFString.of('Adobe'), Ordering: PDFString.of('Identity'), Supplement: 0 }

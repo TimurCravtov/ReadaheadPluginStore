@@ -22,3 +22,7 @@ export const PLACES = {
 export const ANYWHERE = { ...PLACES, middle: 'In the middle' }
 export const paper = (value = 'A4', more) => choice('paper', 'Paper', PAPERS, value, more)
 export const font = (value = 'sans', more) => choice('font', 'Font', FONTS, value, more)
+/** For words whose bold is chosen beside it. */
+export const family = (value = 'sans', more) => choice('font', 'Font', Object.fromEntries(Object.entries(FONTS).filter(([k]) => k !== 'bold')), value, more)
+/** Two buttons: they set `bold` and `italic`. */
+export const looks = field('looks')

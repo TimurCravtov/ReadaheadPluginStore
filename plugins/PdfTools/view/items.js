@@ -12,6 +12,12 @@ const picture = (w, h, ...children) => svg('svg', { viewBox: `0 0 ${w} ${h}`, pr
 const strokesOf = (strokes) => strokes.map((s) => (s.length === 1 ? `M${s[0]}l0.01 0` : `M${s[0]}${s.slice(1, -1).map(([x, y], i) => `Q${x} ${y} ${(x + s[i + 2][0]) / 2} ${(y + s[i + 2][1]) / 2}`).join('')}L${s.at(-1)}`)).join('')
 
 export const familyOf = (font) => `pdf-${font}`
+/** The files of a font, for words that are bold or italic too. Of the others, the browser and the PDF make their own. */
+export const facesOf = (font) =>
+  ({
+    sans: [['sans', {}], ['bold', { weight: '700' }], ['sans-italic', { style: 'italic' }], ['bold-italic', { weight: '700', style: 'italic' }]],
+    serif: [['serif', {}], ['serif-bold', { weight: '700' }], ['serif-italic', { style: 'italic' }], ['serif-bold-italic', { weight: '700', style: 'italic' }]],
+  })[font] ?? [[font, {}]]
 
 /** What is drawn in the box of an item: `kind` is how it was put there. */
 export function lookOf({ el }, kind, i, { by, urlOf }) {

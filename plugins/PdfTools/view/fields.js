@@ -15,7 +15,7 @@ export function openFields({ el }, fields, values, onChange) {
       seen()
       onChange(f.key)
     }
-    const input = DRAW[f.type]({ el, f, id, set, get: () => values[f.key] })
+    const input = DRAW[f.type]({ el, f, id, set, get: () => values[f.key], values, onChange })
     const node = f.type === 'toggle'
       ? el('label', { class: 'switch' }, el('span', {}, f.name), input.element)
       : el('div', { class: `ra-field${f.half ? ' half' : ''}${f.short ? ' short' : ''}` }, el('label', { class: 'ra-field-label', for: id }, f.name, input.beside ?? ''), input.element, f.about ? el('small', { class: 'ra-quiet' }, f.about) : '')
@@ -80,6 +80,16 @@ const DRAW = {
   toggle({ el, f, id, set, get }) {
     const input = el('input', { id, type: 'checkbox', role: 'switch', 'data-key': f.key, onchange: () => set(input.checked) })
     return { element: input, show: () => (input.checked = !!get()) }
+  },
+  /** Bold and italic. A press leaves the words picked that it is for. */
+  looks({ el, f, id, values, onChange }) {
+    const buttons = [['bold', 'Bold', 'Ctrl+B'], ['italic', 'Italic', 'Ctrl+I']].map(([key, name, keys]) => el('button', { type: 'button', class: `is-${key}`, title: `${name} (${keys})`, 'aria-label': name, 'data-look': key, onpointerdown: (e) => e.preventDefault(), onmousedown: (e) => e.preventDefault(), onclick() {
+      values[key] = !values[key]
+      show()
+      onChange(key)
+    } }, name[0]))
+    const show = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(!!values[b.dataset.look])))
+    return { element: el('div', { class: 'looks', id, role: 'group', 'aria-label': f.name }, buttons), show }
   },
   choice({ el, f, id, set, get }) {
     const list = Object.entries(f.options)

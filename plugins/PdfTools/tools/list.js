@@ -7,7 +7,7 @@
 //   begins what is read from the PDF before: 'about', 'outline', 'fields'
 //   makes  it makes a PDF from something else, and none has to be open
 
-import { ANYWHERE, area, choice, color, font, number, paper, PAPERS, PLACES, range, several, text, toggle } from './fields.js'
+import { ANYWHERE, area, choice, color, font, number, paper, PAPERS, PLACES, range, several, text, toggle, family, looks } from './fields.js'
 
 export const GROUPS = {
   pages: 'Pages',
@@ -86,8 +86,8 @@ export const TOOLS = [
   tool('mirror', 'layout', 'Mirror pages', 'For iron-on prints and tracing', 'flip reflect', { pages: 'this', live: true, fields: [choice('way', 'Flip', { across: 'Left and right', down: 'Top and bottom' }, 'across')] }),
 
   // ---- Write and draw
-  tool('text', 'write', 'Write on the page', 'Press a place and type', 'add text type', { place: 'text', item: [area('text', 'Words', '', { isTyped: true }), font(), { ...size(14), half: true }, color('color', 'Colour', '#1a1a1a', { half: true })] }),
-  tool('editText', 'write', 'Change the text', 'Press a line and write it anew', 'edit modify correct typo', { place: 'lines', item: [text('text', 'The line', '', { isTyped: true }), font(), { ...size(11), step: 0.1, half: true }, color('color', 'Colour', '#000000', { half: true })] }),
+  tool('text', 'write', 'Write on the page', 'Press a place and type', 'add text type', { place: 'text', item: [area('text', 'Words', '', { isTyped: true }), family('sans', { half: true }), looks('looks', 'Look', null, { half: true }), { ...size(14), half: true }, color('color', 'Colour', '#1a1a1a', { half: true })] }),
+  tool('editText', 'write', 'Change the text', 'Press words and write them anew', 'edit modify correct typo bold italic wrap paragraph', { place: 'lines', fields: [choice('by', 'Press to change', { paragraph: 'A paragraph', line: 'One line' }, 'paragraph')], item: [area('text', 'The words', '', { isTyped: true, rows: 4 }), family('sans', { half: true }), looks('looks', 'Look', null, { half: true }), { ...size(11), step: 0.1, half: true }, color('color', 'Colour', '#000000', { half: true })] }),
   tool('replaceWords', 'write', 'Find and replace', 'A word for another, on all pages at once', 'search substitute edit', { pages: 'all', live: true, needs: ['find'], fields: [text('find', 'Find', ''), text('put', 'Put', ''), toggle('whole', 'Whole words only', true), toggle('exact', 'Same capitals only', false)] }),
   tool('picture', 'write', 'Add a picture', 'A photo or a logo, anywhere on the page', 'image insert logo photo', { place: 'picture', files: PICTURE, item: [range('alpha', 'Strength', 100, 5, 100, '%')] }),
   tool('draw', 'write', 'Draw', 'With a pen or a marker', 'freehand ink pencil', { place: 'ink', item: [toggle('marker', 'Marker', false), color('color', 'Colour', '#d23b3b', { half: true }), number('wide', 'Width', 2.5, { min: 0.3, max: 40, step: 0.1, unit: 'pt', half: true })] }),

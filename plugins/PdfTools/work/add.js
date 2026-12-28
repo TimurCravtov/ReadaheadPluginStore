@@ -2,7 +2,7 @@
 
 import { editPage } from './content.js'
 import { openDoc, rectOf, viewOf } from './doc.js'
-import { fontIn } from './font.js'
+import { faceOf, fontIn } from './font.js'
 import { addLink, readOutline, writeOutline } from './outline.js'
 import { linesFor, Pen } from './pen.js'
 import { pictureIn } from './pictures.js'
@@ -42,6 +42,13 @@ export async function writeAt(pen, { text, x, y, size, font, color, alpha, align
   const across = align === 'center' ? x + wide / 2 : align === 'right' ? x + wide : x
   for (const [i, line] of lines.entries()) await pen.text(line, across, pen.height - y - size * 0.98 - i * size * lead, { font, size, color, alpha, align })
   return lines.length * size * lead
+}
+
+/** Lines as they stood on the page (view/words.js), the first of them at `y` from the top. */
+async function writeLines(pen, { lines, x0, size, lead = 1.25, font, color, alpha }, y) {
+  for (const { at, parts } of lines) {
+    for (const p of parts) await pen.text(p.text, x0 + p.x, pen.height - y - at * size * lead, { font, size, color, alpha, bold: p.bold, italic: p.italic })
+  }
 }
 
 /** x, y of something `w` by `h` at 'top left', 'middle', 'bottom right'… */
@@ -95,7 +102,7 @@ export async function takeOut({ pdf }, page, number, boxes) {
   return left
 }
 
-const fontLike = (line) => (line.mono ? 'mono' : line.serif ? 'serif' : line.bold ? 'bold' : 'sans')
+const fontLike = (line) => faceOf(line.mono ? 'mono' : line.serif ? 'serif' : 'sans', line.bold, line.italic).name
 
 const words = (text, { number, total, name, title }) =>
   String(text ?? '')
@@ -106,22 +113,20 @@ const words = (text, { number, total, name, title }) =>
     .replaceAll('{date}', new Date().toLocaleDateString())
 
 export const TOOLS = {
-  text: (ctx) => onItems(ctx, (pen, i) => writeAt(pen, { ...i, x: i.x0, y: i.y0 })).then(() => {}),
+  text: (ctx) => onItems(ctx, (pen, i) => (i.lines ? writeLines(pen, i, i.y0 + i.size * 0.98) : writeAt(pen, { ...i, x: i.x0, y: i.y0 }))).then(() => {}),
   async editText(ctx) {
     const { doc, items } = ctx
-    const changed = items.filter((i) => i.text !== i.was)
-    if (!changed.length) throw new Error('Press a line on the page and change its words')
+    const changed = items.filter((i) => i.text !== i.was || i.isRestyled)
+    if (!changed.length) throw new Error('Press words on the page and change them')
     for (const i of changed) {
       const page = doc.getPage(i.page)
-      await takeOut(ctx, page, i.page, [i])
+      await takeOut(ctx, page, i.page, i.from ?? [i])
       const pen = new Pen(doc, page)
-      const type = await fontIn(doc, i.font)
-      const own = type.width(i.text, i.size)
-      const room = pen.width - i.x0 - 8
-      await pen.text(i.text, i.x0, pen.height - i.y, { font: i.font, size: i.size, color: i.color, wide: own > room ? room : undefined })
+      const lines = i.lines ?? linesFor(await fontIn(doc, i.font), i.text, i.size, pen.width - i.x0 - 8).map((text, at) => ({ at, parts: [{ text, x: 0 }] }))
+      await writeLines(pen, { ...i, lines }, i.y)
       pen.done()
     }
-    return { note: `${changed.length} ${changed.length === 1 ? 'line' : 'lines'} changed` }
+    return { note: `Changed in ${changed.length} ${changed.length === 1 ? 'place' : 'places'}` }
   },
   async replaceWords(ctx) {
     const { doc, pdf, pages, params, progress } = ctx

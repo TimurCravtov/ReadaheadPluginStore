@@ -3,7 +3,7 @@
 
 import { canvasOf, bytesOf } from '../read/canvas.js'
 import { arrayIn, dictIn, matrixOf, N, viewOf } from './doc.js'
-import { fontIn } from './font.js'
+import { faceOf, fontIn } from './font.js'
 
 export const n = (v) => String(Math.round(v * 1000) / 1000)
 /** '#ff8800' as the three numbers a PDF has for it. */
@@ -90,21 +90,23 @@ export class Pen {
   }
 
   /** One line of words from its start on the baseline. `hidden`: there to be found, not to be seen. `wide`: made to fit. */
-  async text(text, x, y, { font = 'sans', size = 12, color = '#000000', alpha = 1, blend, align = 'left', angle = 0, hidden = false, wide } = {}) {
+  async text(text, x, y, { font = 'sans', size = 12, color = '#000000', alpha = 1, blend, align = 'left', angle = 0, hidden = false, wide, bold = false, italic = false } = {}) {
     text = String(text).replace(/[\t\u00a0]/g, ' ').replace(/[\u0000-\u001f]/g, '')
     if (!text.trim()) return this
-    const type = await fontIn(this.doc, font)
+    const { name: face, slant, heavy } = faceOf(font, bold, italic)
+    const type = await fontIn(this.doc, face)
     if (!type.has(text) && !hidden) return this.#drawnText(text, x, y, { size, color, alpha, blend, align, angle })
     const own = type.width(text, size)
     const start = align === 'center' ? -(wide ?? own) / 2 : align === 'right' ? -(wide ?? own) : 0
-    if (!this.#fonts.has(font)) this.#fonts.set(font, this.#name('Font', type.ref))
+    if (!this.#fonts.has(face)) this.#fonts.set(face, this.#name('Font', type.ref))
     this.begin({ alpha, blend })
     if (angle) this.turned(angle, x, y)
     this.ops.push(
-      `BT ${paint(color, 'rg')} ${this.#fonts.get(font)} ${n(size)} Tf`,
+      `BT ${paint(color, 'rg')} ${this.#fonts.get(face)} ${n(size)} Tf`,
       hidden ? '3 Tr' : '',
       wide && own ? `${n((wide / own) * 100)} Tz` : '',
-      `${n(angle ? start : x + start)} ${n(angle ? 0 : y)} Td ${type.encode(text)} Tj ET`,
+      heavy && !hidden ? `${paint(color, 'RG')} ${n(size * 0.03)} w 2 Tr` : '',
+      `1 0 ${slant ? 0.21 : 0} 1 ${n(angle ? start : x + start)} ${n(angle ? 0 : y)} Tm ${type.encode(text)} Tj ET`,
     )
     return this.end()
   }

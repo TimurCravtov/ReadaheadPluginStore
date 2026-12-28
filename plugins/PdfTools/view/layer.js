@@ -5,13 +5,14 @@
 
 import { icon } from '../icons.js'
 import { familyOf, lookOf } from './items.js'
+import { blockOf, fill, keyOf, linesIn, paragraphsOf, rewritten, runsIn, textOf, tidy } from './words.js'
 
 /** How large each is when it is put down with a press, and how it is held. */
 const SPOTS = { text: [0, 0], note: [20, 20], stamp: [150, 54], qr: [90, 90], picture: [180, 180], sign: [150, 60] }
 const KEEPS = new Set(['picture', 'sign', 'qr'])
 const HINTS = {
   text: 'Press the page where the words are to go',
-  lines: 'Press a line to change it',
+  lines: 'Press the words you want to change',
   note: 'Press the page where the note is to go',
   stamp: 'Press the page to stamp it',
   qr: 'Press the page where the code is to go',
@@ -84,6 +85,7 @@ export function openLayer(api, work, desk) {
   }
   /** An empty text, or a line that was not changed, is nothing. */
   function leave(item) {
+    if (desk.mode === 'lines' && keyOf(item.runs) !== item.wasRuns) item.isRestyled = true
     const isNothing = (desk.mode === 'text' && !item.text.trim()) || (desk.mode === 'lines' && item.text === item.was && !item.isRestyled)
     if (isNothing) remove(item)
   }
@@ -99,6 +101,7 @@ export function openLayer(api, work, desk) {
     }
     desk.changed()
     mark()
+    hideChanged()
   }
   function write(item) {
     const words = nodes.get(item)?.querySelector('.typed')
@@ -110,6 +113,38 @@ export function openLayer(api, work, desk) {
     const selection = getSelection()
     selection.removeAllRanges()
     selection.addRange(range)
+    // Nothing is written yet: the first words are to look as the last ones did.
+    if (!item.text) for (const key of ['bold', 'italic']) if (!!item[key] !== document.queryCommandState(key)) document.execCommand(key)
+  }
+
+  /** Make the picked words bold or italic, or not. With none picked, all of them, or the word that the caret is in. */
+  function restyle(item, key) {
+    const words = nodes.get(item).querySelector('.typed')
+    const selection = getSelection()
+    if (document.activeElement !== words || !words.contains(selection.anchorNode)) {
+      for (const r of item.runs) r[key] = item[key]
+      item.runs = tidy(item.runs)
+      fill(words, item.runs)
+      return
+    }
+    const { anchorNode: node, anchorOffset: at } = selection
+    const isInWord = selection.isCollapsed && node.nodeType === 3 && /[\p{L}\p{N}]/u.test(node.data[at - 1] ?? '') && /[\p{L}\p{N}]/u.test(node.data[at] ?? '')
+    if (isInWord) {
+      selection.modify('move', 'backward', 'word')
+      selection.modify('extend', 'forward', 'word')
+      if (/\s$/.test(selection.toString())) selection.modify('extend', 'backward', 'character')
+    }
+    document.execCommand(key)
+    if (isInWord) selection.collapseToEnd()
+  }
+  /** Whether what is picked is bold or italic, for the buttons. */
+  function noteLooks() {
+    const words = chosen && nodes.get(chosen)?.querySelector('.typed')
+    if (!words || document.activeElement !== words) return
+    const [bold, italic] = ['bold', 'italic'].map((key) => document.queryCommandState(key))
+    if (!!chosen.bold === bold && !!chosen.italic === italic) return
+    Object.assign(chosen, { bold, italic })
+    desk.changed(chosen)
   }
 
   function drawOne(item) {
@@ -122,20 +157,28 @@ export function openLayer(api, work, desk) {
     if (item.boxes) {
       node = el('div', { class: `marked as-${desk.tool.id}`, style: `--of: ${colorOf(item)}` }, item.boxes.map((b) => el('i', { style: { left: px(b.x0), top: px(b.y0), width: px(b.x1 - b.x0), height: px(b.y1 - b.y0) } })))
     } else if (isWritten) {
-      const words = el('div', { class: 'typed', contenteditable: 'plaintext-only', spellcheck: 'false', oninput() {
-        item.text = words.innerText.replace(/\n$/, '').replace(/\u00a0/g, ' ')
-        if (kind === 'lines') item.text = item.text.replace(/\s*\n\s*/g, ' ')
-        desk.changed(item)
+      const words = el('div', { class: 'typed', contenteditable: 'true', spellcheck: 'false', oninput() {
+        item.runs = runsIn(words)
+        item.text = textOf(item.runs)
         measure(node, item)
-      }, onfocus: () => chosen !== item && choose(item), onkeydown(e) {
-        if (e.key === 'Escape' || (e.key === 'Enter' && kind === 'lines')) {
+        noteLooks()
+        desk.changed(item)
+      }, onpaste(e) {
+        e.preventDefault()
+        document.execCommand('insertText', false, e.clipboardData.getData('text/plain'))
+      }, ondrop: (e) => e.preventDefault(), onfocus: () => chosen !== item && choose(item), onkeydown(e) {
+        if (e.key === 'Escape') {
           e.preventDefault()
           words.blur()
           choose(null)
-        }
+        } else if (e.key === 'Enter') {
+          e.preventDefault()
+          document.execCommand('insertLineBreak')
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'u') e.preventDefault()
         e.stopPropagation()
       } })
-      words.textContent = item.text
+      item.runs ??= tidy([{ text: item.text, bold: item.bold, italic: item.italic }])
+      fill(words, item.runs)
       node = el('div', { class: `item is-${kind}` }, words)
     } else {
       node = el('div', { class: `item is-${kind}`, tabindex: 0, 'aria-label': desk.tool.name }, lookOf(api, kind, item, { by: at.by, urlOf: desk.urlOf }))
@@ -154,10 +197,14 @@ export function openLayer(api, work, desk) {
       Object.assign(node.style, { left: px(item.x0), top: px(item.y0) })
       if (kind === 'text' || kind === 'lines') {
         const words = node.querySelector('.typed')
-        if (words.innerText.replace(/\n$/, '') !== item.text && document.activeElement !== words) words.textContent = item.text
-        Object.assign(words.style, { fontFamily: `"${familyOf(item.font)}", sans-serif`, fontSize: px(item.size), color: item.color })
+        const { size, lead = 1.25, wide, indent = 0, align = 'left' } = item
+        Object.assign(words.style, { fontFamily: `"${familyOf(item.font)}", sans-serif`, fontSize: px(size), color: item.color, lineHeight: px(size * lead), textIndent: px(indent), textAlign: align, width: wide ? px(wide) : 'max-content', maxWidth: px(Math.max(20, at.width - item.x0 - (wide ? 0 : 4))) })
         if (kind === 'lines') {
-          Object.assign(node.style, { top: px(item.y - item.size * 0.98), background: item.paper, minWidth: px(item.x1 - item.x0) })
+          // Letters stand on the line where they stood, whatever their size is now.
+          item.y0 = item.y - (lead / 2 + 0.355) * size
+          node.style.top = px(item.y0)
+          node.querySelectorAll('.under').forEach((n) => n.remove())
+          node.prepend(...item.from.map((b) => el('i', { class: 'under', style: { left: px(b.x0 - item.x0 - 1), top: px(b.y0 - item.y0), width: px(b.x1 - b.x0 + 2), height: px(b.y1 - b.y0), background: item.paper } })))
         }
         measure(node, item)
       } else Object.assign(node.style, { width: px(item.x1 - item.x0), height: px(item.y1 - item.y0) })
@@ -169,15 +216,31 @@ export function openLayer(api, work, desk) {
     const first = item.boxes?.[0]
     const away = el('button', { class: 'away', type: 'button', title: 'Take off', 'aria-label': 'Take off', onpointerdown: (e) => e.stopPropagation(), onclick: () => remove(item), style: first ? { left: px(first.x1), top: px(first.y0) } : {} }, icon('close', 13))
     node.append(away)
-    if (item.boxes || kindOf() === 'note' || kindOf() === 'ink' || kindOf() === 'lines') return
-    if (kindOf() === 'text') node.append(el('i', { class: 'grip moves', title: 'Move', onpointerdown: (e) => drag(e, item) }))
+    if (item.boxes || kindOf() === 'note' || kindOf() === 'ink') return
+    if (kindOf() === 'text' || kindOf() === 'lines') node.append(el('i', { class: 'grip moves', title: 'Move', onpointerdown: (e) => drag(e, item) }), el('i', { class: 'grip widens', title: 'How wide the lines are', onpointerdown: (e) => widen(e, item) }))
     else for (const side of ['nw', 'ne', 'sw', 'se']) node.append(el('i', { class: 'grip', 'data-side': side, onpointerdown: (e) => stretch(e, item, side) }))
   }
   function measure(node, item) {
-    if (kindOf() !== 'text') return
+    if (kindOf() !== 'text' && kindOf() !== 'lines') return
     const { width, height } = node.getBoundingClientRect()
     item.x1 = item.x0 + width / at.by
     item.y1 = item.y0 + height / at.by
+    item.lines = linesIn(node.querySelector('.typed'), at.by, item.size * (item.lead ?? 1.25))
+  }
+  /** The words go on in the next line where this edge is. */
+  function widen(e, item) {
+    e.preventDefault()
+    e.stopPropagation()
+    const [sx] = place(e)
+    const was = item.x1 - item.x0
+    hold(e, {
+      move(m) {
+        item.wide = clamp(was + place(m)[0] - sx, item.size * 1.5, at.width - item.x0)
+        item.isRestyled = true
+        dress(nodes.get(item), item)
+      },
+      up: () => desk.changed(item),
+    })
   }
 
   function drag(e, item) {
@@ -196,6 +259,7 @@ export function openLayer(api, work, desk) {
         const dx = clamp(was.x0 + x - sx, 0, at.width - w) - was.x0
         const dy = clamp(was.y0 + y - sy, 0, at.height - h) - was.y0
         Object.assign(item, { x0: was.x0 + dx, y0: was.y0 + dy, x1: was.x1 + dx, y1: was.y1 + dy })
+        if (was.from) Object.assign(item, { y: was.y + dy, isRestyled: true })
         if (strokes && !item.box) item.strokes = strokes.map((s) => s.map(([a, b]) => [a + dx, b + dy]))
         dress(nodes.get(item), item)
       },
@@ -246,7 +310,7 @@ export function openLayer(api, work, desk) {
     e.preventDefault()
     if (mode === 'lines') {
       const line = e.target.closest('.line')
-      if (line) await editLine(lines[line.dataset.i])
+      if (line) await editBlock(blocks[line.dataset.i])
       else choose(null)
       return
     }
@@ -383,13 +447,36 @@ export function openLayer(api, work, desk) {
   }
 
   // ---- Lines that are there already
-  async function editLine(line) {
+  let blocks = []
+  const isOf = (item, line) => item.page === at.page && item.from.some((b) => b.x0 === line.x0 && b.y0 === line.y0)
+  /** Those that are being changed are not to be pressed below what is written in their place. */
+  function hideChanged() {
+    if (desk.mode !== 'lines' || !at) return
+    for (const n of element.querySelectorAll('.line')) n.hidden = desk.items.some((i) => blocks[n.dataset.i].some((l) => isOf(i, l)))
+  }
+  async function editBlock(lines) {
     const { page } = at
+    const [line] = lines
+    const old = desk.items.find((i) => isOf(i, line))
+    if (old) return choose(old, { isWriting: true })
     const colors = await work.colors(page + 1, line)
     if (at?.page !== page) return
-    const item = { page, x0: line.x0, y0: line.y0, x1: line.x1, y1: line.y1, y: line.y, size: line.size, was: line.text, text: line.text, font: line.mono ? 'mono' : line.bold ? 'bold' : line.serif ? 'serif' : 'sans', color: colors.ink, paper: colors.paper }
-    desk.items.push(item)
+    const item = { page, ...blockOf(lines), y0: line.y0, y1: lines.at(-1).y1, font: line.mono ? 'mono' : line.serif ? 'serif' : 'sans', color: colors.ink, paper: colors.paper }
+    Object.assign(item, { text: textOf(item.runs), was: textOf(item.runs), wasRuns: keyOf(item.runs), bold: !!item.runs[0]?.bold, italic: !!item.runs[0]?.italic })
     await desk.withFont(item.font)
+    if (at?.page !== page) return
+    desk.items.push(item)
+    // The font is not the one of the PDF, and may be wider: a little smaller, the words stay on as many lines.
+    if (item.wide) {
+      const { size, lead } = item
+      for (let by = 1; by > 0.87; by -= 0.02) {
+        Object.assign(item, { size: size * by, lead: lead / by })
+        drawOne(item)
+        if ((item.lines.at(-1)?.at ?? 0) < lines.length) break
+      }
+      if ((item.lines.at(-1)?.at ?? 0) >= lines.length) Object.assign(item, { size, lead })
+    }
+    hideChanged()
     choose(item, { isWriting: true })
   }
 
@@ -477,12 +564,19 @@ export function openLayer(api, work, desk) {
       lines = Object.assign(got, { page })
     }
     if (mode === 'lines') {
-      element.prepend(...lines.map((l, i) => el('button', { type: 'button', class: 'line', 'data-i': i, title: 'Change this line', 'aria-label': l.text, style: { left: px(l.x0 - 2), top: px(l.y0), width: px(l.x1 - l.x0 + 4), height: px(l.y1 - l.y0) }, async onkeydown(e) {
-        if (e.key === 'Enter') await editLine(l)
-      } })))
+      blocks = desk.params.by === 'line' ? lines.map((l) => [l]) : paragraphsOf(lines)
+      element.prepend(...blocks.map((b, i) => {
+        const [x0, y0, x1, y1] = [Math.min(...b.map((l) => l.x0)), b[0].y0, Math.max(...b.map((l) => l.x1)), b.at(-1).y1]
+        return el('button', { type: 'button', class: 'line', 'data-i': i, title: 'Change this', 'aria-label': b.map((l) => l.text).join(' '), style: { left: px(x0 - 2), top: px(y0), width: px(x1 - x0 + 4), height: px(y1 - y0) }, async onkeydown(e) {
+          if (e.key === 'Enter') await editBlock(b)
+        } })
+      }))
+      hideChanged()
       if (!lines.length) desk.say('There is no text on this page to change')
     }
   }
+
+  document.addEventListener('selectionchange', noteLooks)
 
   return {
     element,
@@ -499,13 +593,18 @@ export function openLayer(api, work, desk) {
       if (key === 'font' && (chosen ?? desk.values).font) await desk.withFont((chosen ?? desk.values).font)
       if (!at) return
       if (chosen && nodes.has(chosen)) {
-        if (desk.mode === 'lines' && key !== 'text') chosen.isRestyled = true
         const typed = nodes.get(chosen).querySelector('.typed')
-        if (key === 'text' && typed && document.activeElement !== typed) typed.textContent = chosen.text
+        if (typed && (key === 'bold' || key === 'italic')) restyle(chosen, key)
+        else if (desk.mode === 'lines' && key !== 'text') chosen.isRestyled = true
+        if (key === 'text' && typed && document.activeElement !== typed) {
+          chosen.runs = rewritten(chosen.runs, chosen.text)
+          fill(typed, chosen.runs)
+        }
         drawOne(chosen)
       } else for (const item of itemsHere()) drawOne(item)
     },
     remove,
+    close: () => document.removeEventListener('selectionchange', noteLooks),
     done() {
       document.activeElement?.closest?.('.layer') && document.activeElement.blur()
       choose(null)

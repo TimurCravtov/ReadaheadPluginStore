@@ -27,7 +27,7 @@ async function lettersOn(pdf, number) {
       } catch {
         // It could not be read, and is drawn with another.
       }
-      fonts.set(id, { id, unit: font?.fontMatrix?.[0] || 0.001, name: String(font?.name ?? ''), bold: !!font?.bold || !!font?.black || /bold|black|heavy/i.test(font?.name ?? ''), serif: !!font?.isSerifFont, mono: !!font?.isMonospace || /mono|courier/i.test(font?.name ?? '') })
+      fonts.set(id, { id, unit: font?.fontMatrix?.[0] || 0.001, name: String(font?.name ?? ''), bold: !!font?.bold || !!font?.black || /bold|black|heavy|demi|cmbx/i.test(font?.name ?? ''), italic: !!font?.italic || /ital|obliq|slant|cmti/i.test(font?.name ?? ''), serif: (!!font?.isSerifFont || SERIF.test(font?.name ?? '')) && !/sans/i.test(font?.name ?? ''), mono: !!font?.isMonospace || /mono|courier/i.test(font?.name ?? '') })
     }
     return fonts.get(id)
   }
@@ -113,11 +113,15 @@ async function lettersOn(pdf, number) {
 }
 
 const topOf = (l) => l.y - l.size * 0.78
+/** Fonts with serifs, by name: not every PDF says it of its own. */
+const SERIF = /serif|times|roman|georgia|garamond|minion|cambria|palatino|bookman|baskerville|caslon|century|charter|libertin|cmr\d|sfrm/i
 const bottomOf = (l) => l.y + l.size * 0.24
+/** How a letter looks: 1 is bold, 2 italic, 3 both. */
+const markOf = (l) => String((l.font?.bold ? 1 : 0) + (l.font?.italic ? 2 : 0))
 
 /**
- * [{ text, x0, y0, x1, y1, y, size, words: [{ text, x0, x1 }], ends, bold, serif, mono }]: `ends` has where each sign of
- * `text` starts and ends. Two columns side by side are two lines.
+ * [{ text, x0, y0, x1, y1, y, size, words: [{ text, x0, x1 }], ends, marks, bold, italic, serif, mono }]: `ends` has where
+ * each sign of `text` starts and ends, and `marks` how each looks. Two columns side by side are two lines.
  */
 export async function linesOn(pdf, number) {
   const letters = (await lettersOn(pdf, number)).filter((l) => l.flat)
@@ -145,17 +149,20 @@ export async function linesOn(pdf, number) {
       const ends = []
       const words = []
       let text = ''
+      let marks = ''
       let last = null
       for (const l of ordered) {
         const isSpace = !l.c.trim()
         if (last && !isSpace && l.x0 - last.x1 > Math.min(l.size, last.size) * 0.17 && !text.endsWith(' ')) {
           ends.push([last.x1, l.x0])
           text += ' '
+          marks += markOf(last)
         }
         if (isSpace) {
           if (text && !text.endsWith(' ')) {
             ends.push([l.x0, l.x1])
             text += ' '
+            marks += markOf(l)
           }
           last = l
           continue
@@ -166,13 +173,14 @@ export async function linesOn(pdf, number) {
         word.x1 = Math.max(word.x1, l.x1)
         for (let i = 0; i < l.c.length; i++) ends.push([l.x0 + ((l.x1 - l.x0) * i) / l.c.length, l.x0 + ((l.x1 - l.x0) * (i + 1)) / l.c.length])
         text += l.c
+        marks += markOf(l).repeat(l.c.length)
         last = l
       }
       const real = ordered.filter((l) => l.c.trim())
       if (!real.length) return null
       const main = real[Math.floor(real.length / 2)]
       const kept = text.trimEnd()
-      return { text: kept, ends: ends.slice(0, kept.length), words, x0: real[0].x0, x1: Math.max(...real.map((l) => l.x1)), y0: Math.min(...real.map(topOf)), y1: Math.max(...real.map(bottomOf)), y: main.y, size: main.size, bold: main.font?.bold ?? false, serif: main.font?.serif ?? false, mono: main.font?.mono ?? false }
+      return { text: kept, ends: ends.slice(0, kept.length), marks: marks.slice(0, kept.length), words, x0: real[0].x0, x1: Math.max(...real.map((l) => l.x1)), y0: Math.min(...real.map(topOf)), y1: Math.max(...real.map(bottomOf)), y: main.y, size: main.size, bold: main.font?.bold ?? false, italic: main.font?.italic ?? false, serif: main.font?.serif ?? false, mono: main.font?.mono ?? false }
     })
     .filter(Boolean)
     .sort((a, b) => a.y - b.y || a.x0 - b.x0)

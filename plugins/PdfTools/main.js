@@ -21,40 +21,57 @@ export default {
       },
     }
 
-    let element = null
-    let view = null
-    let work = null
-    /** Counts what was opened: a slow PDF does not take the place of the one picked after it. */
-    let turn = 0
-    function clear() {
-      view?.close()
-      view = null
-      element?.classList.remove('home', 'desk', 'has-tool')
-      element?.replaceChildren()
+    /**
+     * What is worked on, by where it is: { key, root, tab, view, work, isDesk, turn }. The plugin shows one tab at a time, and
+     * the app closes the page when it goes to another. The work is put aside then, and is there when the tab comes back.
+     */
+    const all = new Map()
+    let shown = null
+    /** As many PDFs as this stay open behind the one on show, besides those with changes that are not saved. */
+    const ASIDE = 3
+    const HOME = 'tools'
+
+    function clear(s) {
+      s.view?.close()
+      s.view = null
+      s.isDesk = false
+      s.root.className = 'ra-page'
+      s.root.replaceChildren()
     }
-    async function home() {
-      const mine = ++turn
-      work?.close()
+    function end(s) {
+      s.turn++
+      clear(s)
+      s.work?.end()
+      s.work = null
+      if (all.get(s.key) === s) all.delete(s.key)
+    }
+    const called = (s, title) => s.tab && page.renameTab(s.tab, title).catch((e) => console.warn('The tab keeps its name:', e))
+
+    async function home(s) {
+      const mine = ++s.turn
+      s.work?.close()
       const { lately } = await store.load().catch(() => ({}))
-      if (mine !== turn || !element) return
-      clear()
-      view = openHome(api, element, { onStart: start, lately })
+      if (mine !== s.turn) return
+      clear(s)
+      called(s, 'PDF Tools')
+      s.view = openHome(api, s.root, { onStart: (what) => start(s, what), lately })
     }
 
-    async function start({ tool, book, file }) {
+    async function start(s, { tool, book, file, isBeside }) {
       const [{ openDesk }, { bytesOf, nameOf, pickPdf }, { worker }] = await Promise.all([import('./view/desk.js'), import('./view/books.js'), import('./work/open.js')])
       let given = book || file ? { book, file } : null
       if (!given && !tool?.makes) {
         given = await pickPdf(api, { title: tool ? `${tool.name}: which PDF?` : undefined })
         if (!given) return
       }
-      const mine = ++turn
-      const isWanted = () => mine === turn && !!element
-      if (!isWanted()) return
-      clear()
-      element.replaceChildren(el('div', { class: 'waits' }, el('i', {}), el('p', {}, given ? `Opening ${nameOf(given)}` : 'One moment')))
+      // Counts what was opened: a slow PDF does not take the place of the one picked after it.
+      const mine = ++s.turn
+      const isWanted = () => mine === s.turn
+      clear(s)
+      s.root.replaceChildren(el('div', { class: 'waits' }, el('i', {}), el('p', {}, given ? `Opening ${nameOf(given)}` : 'One moment')))
       try {
-        work ??= await worker(api)
+        s.work ??= await worker(api)
+        const { work } = s
         await work.close()
         let doc = null
         let lock = null
@@ -63,19 +80,21 @@ export default {
           doc = await work.open(bytes)
           while (doc.needsPassword) {
             const password = await askPassword(doc.isWrong)
-            if (password === null) return isWanted() ? home() : undefined
+            if (password === null) return isWanted() ? home(s) : undefined
             lock = { password, forbid: [] }
             doc = await work.open(bytes, password)
           }
         }
         if (!isWanted()) return
-        clear()
-        view = openDesk(api, work, element, { doc, lock, name: given ? nameOf(given) : '', tool, store, onBack: home })
+        clear(s)
+        called(s, given ? nameOf(given) : 'PDF Tools')
+        s.view = openDesk(api, work, s.root, { doc, lock, book, isBeside, name: given ? nameOf(given) : '', tool, store, onBack: () => home(s) })
+        s.isDesk = true
       } catch (e) {
         console.warn('The PDF could not be opened:', e)
         if (!isWanted()) return
-        clear()
-        element.replaceChildren(el('div', { class: 'ra-empty' }, el('p', {}, e?.isSaid ? e.message : 'This PDF could not be opened'), el('p', {}, el('button', { onclick: home }, 'All tools'))))
+        clear(s)
+        s.root.replaceChildren(el('div', { class: 'ra-empty' }, el('p', {}, e?.isSaid ? e.message : 'This PDF could not be opened'), el('p', {}, el('button', { onclick: () => home(s) }, 'All tools'))))
       }
     }
 
@@ -99,22 +118,59 @@ export default {
     const page = api.addPage({
       id: 'tools',
       name: 'PDF Tools',
-      icon: 'sliders',
+      icon: 'pdfGear',
       where: 'library',
-      async open(place, given) {
-        element = place
+      async open(place, given, { tab } = {}) {
+        // The button of the library opens the page over the window: with tabs, one of them is the better place.
+        if (!tab && !given && !all.has('') && (await inTab(null))) return
+        const key = tab ?? given?.id ?? ''
+        let s = all.get(key)
+        const isNew = !s
+        if (!s) all.set(key, (s = { key, tab, root: el('div', { class: 'ra-page' }), view: null, work: null, isDesk: false, turn: 0 }))
+        // The last one used is the last one to be put away.
+        all.delete(key)
+        all.set(key, s)
+        shown = s
+        place.classList.add('holds')
+        place.append(s.root)
+        if (!isNew) return
         const book = given?.id ? await api.library.book(given.id).catch(() => null) : null
-        if (book) await start({ book })
-        else await home()
+        // A page of the website is about one tool: it is at hand from the start.
+        const tool = given?.tool ? (await import('./tools/list.js')).TOOLS.find((t) => t.id === given.tool) : undefined
+        if (book || tool?.makes) await start(s, { book, tool, isBeside: given.beside })
+        else await home(s)
       },
       close() {
-        turn++
-        clear()
-        element = null
-        work?.end()
-        work = null
+        const s = shown
+        shown = null
+        if (!s) return
+        const isUnsaved = !!s.view?.isUnsaved?.()
+        if (!s.view || (!s.tab && !isUnsaved)) return end(s)
+        s.root.remove()
+        if (!s.tab) api.notice('Your changes are kept until you close Readahead')
+        const rest = [...all.values()].filter((o) => !o.view?.isUnsaved?.())
+        for (const o of rest.slice(0, Math.max(0, rest.length - ASIDE))) end(o)
       },
     })
-    api.addBookAction({ id: 'tools', name: 'PDF Tools', icon: 'sliders', formats: ['pdf'], run: (book) => page.show({ id: book.id }) })
+    /** Open a PDF, or all the tools, in a tab. False if the app has no tabs, or they are turned off. */
+    async function inTab(book, beside = false) {
+      if (!page.openTab) return false
+      const s = book && all.get(book.id)
+      // Its tab went back to all the tools: the PDF was asked for.
+      if (s && !s.isDesk) {
+        if (s === shown) start(s, { book })
+        else end(s)
+      }
+      return page.openTab({ key: book?.id ?? HOME, title: book?.title ?? 'PDF Tools', given: book ? { id: book.id, beside } : null, beside }).catch((e) => (console.warn('There is no tab:', e), false))
+    }
+    const openFor = async (book, beside) => (await inTab(book, beside)) || (await page.show(book ? { id: book.id } : null))
+    api.addBookAction({ id: 'tools', name: 'PDF Tools', icon: 'pdfGear', formats: ['pdf'], run: (book) => openFor(book) })
+    api.addCommand({
+      id: 'beside', name: 'PDF Tools beside this book', icon: 'pdfGear', where: 'book',
+      async run() {
+        const book = await api.reader.book()
+        await openFor(book?.format === 'pdf' ? book : null, true)
+      },
+    })
   },
 }

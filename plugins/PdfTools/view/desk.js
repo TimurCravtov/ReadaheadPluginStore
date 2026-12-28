@@ -6,7 +6,7 @@ import { pagesIn, wordsFor } from '../tools/pages.js'
 import { bytesOf, nameOf, pickPdf } from './books.js'
 import { openFields, openFiles } from './fields.js'
 import { openIndex } from './index.js'
-import { familyOf } from './items.js'
+import { facesOf, familyOf } from './items.js'
 import { openLayer } from './layer.js'
 import { askSave, showResults } from './results.js'
 import { askSignature } from './signature.js'
@@ -17,13 +17,15 @@ const [STEPS, ROOM] = [40, 400e6]
 const said = (e) => (e?.isSaid || e?.constructor === Error ? e.message : 'Something went wrong with this PDF')
 
 /** `doc`: what `work.open` gave, or null when a tool is to make one. `lock`: its password, set again when it is saved. */
-export function openDesk(api, work, element, { doc, name, lock, tool: first, store, onBack }) {
+export function openDesk(api, work, element, { doc, name, lock, book, isBeside = false, tool: first, store, onBack }) {
   const { el } = api
   let isOpen = true
   /** Every step: { doc, name, lock, note }, and which one is shown. */
   const steps = doc ? [{ doc, name, lock, note: '' }] : []
   let step = steps.length - 1
-  let savedStep = steps[0] ?? null
+  /** The PDF as it was opened: none for one that is made here. */
+  const begun = steps[0] ?? null
+  let savedStep = begun
   let tool = null
   let isBusy = false
   let view = 'page'
@@ -40,8 +42,7 @@ export function openDesk(api, work, element, { doc, name, lock, tool: first, sto
   const withFont = (font) => {
     if (!fonts.has(font)) {
       fonts.set(font, (async () => {
-        const face = new FontFace(familyOf(font), await work.font(font))
-        document.fonts.add(await face.load())
+        await Promise.all(facesOf(font).map(async ([name, about]) => document.fonts.add(await new FontFace(familyOf(font), await work.font(name), about).load())))
       })().catch((e) => console.warn('A font could not be shown:', e)))
     }
     return fonts.get(font)
@@ -95,7 +96,47 @@ export function openDesk(api, work, element, { doc, name, lock, tool: first, sto
   const [undo, redo] = [button('undo', 'Take back the last step', () => goTo(step - 1)), button('redo', 'Do it again', () => goTo(step + 1))]
   const save = el('button', { class: 'ra-main save', onclick: keep }, 'Save')
   const views = el('button', { class: 'ghost nav views', title: 'All pages', 'aria-label': 'All pages', onclick: () => show(view === 'grid' ? 'page' : 'grid') }, icon('grid', 18))
-  const top = el('header', { class: 'top' }, el('button', { class: 'ghost all', title: 'All tools and PDFs', onclick: leave }, icon('before', 18), el('span', {}, 'PDFs')), views, el('i', { class: 'gap' }), sheet.zoomBar, save)
+  // ---- The book in the library, kept as the PDF is here: what is read beside this shows each step
+  const canFollow = !!book && !!api.library.replace
+  let isLive = false
+  /** The step the library has, and the one it is being given. */
+  let inLibrary = begun
+  let isGiving = false
+  const live = el('button', { class: 'live', hidden: !canFollow, 'aria-pressed': 'false', title: 'Update the book in your library with each step', onclick() {
+    setLive(!isLive)
+    store.save({ live: isLive }).catch((e) => console.warn('What was chosen could not be kept:', e))
+  } }, el('i', {}), 'Live')
+  async function follow() {
+    if (isGiving) return
+    isGiving = true
+    try {
+      while (isOpen && isLive && now() && now() !== inLibrary) {
+        const s = now()
+        const isDone = s === begun ? (await api.library.restore(book.id), true) : await api.library.replace(book.id, await work.finish({ title: book.title, lock: s.lock }))
+        if (!isDone) {
+          setLive(false)
+          break
+        }
+        inLibrary = s
+        if (s === now()) savedStep = s
+      }
+    } catch (e) {
+      console.warn('The book could not be updated:', e)
+      api.notice('The book in your library could not be updated')
+      setLive(false)
+    }
+    isGiving = false
+  }
+  function setLive(on) {
+    isLive = on
+    live.setAttribute('aria-pressed', String(on))
+    if (on) follow()
+  }
+
+  // Beside the book it is what one is there for. The app asks before the first change.
+  if (canFollow) store.load().then(({ live: was }) => isOpen && (was ?? isBeside) && setLive(true)).catch(() => {})
+
+  const top = el('header', { class: 'top' }, el('button', { class: 'ghost all', title: 'All tools and PDFs', onclick: leave }, icon('before', 18), el('span', {}, 'PDFs')), views, el('i', { class: 'gap' }), sheet.zoomBar, live, save)
   const low = el('footer', { class: 'low' }, undo, redo, el('div', { class: 'who' }, title, about), sheet.pageBar)
   function drawTop() {
     const s = now()
@@ -401,6 +442,8 @@ export function openDesk(api, work, element, { doc, name, lock, tool: first, sto
     if (isBusy || missing()) return
     layer.done()
     if (tool.item && !place.items.length) return drawFoot()
+    // One that is still to come would be of the page as it is after this, with the tool used on it twice.
+    clearTimeout(timer)
     const mine = tool
     isBusy = true
     isStopped = false
@@ -481,6 +524,7 @@ export function openDesk(api, work, element, { doc, name, lock, tool: first, sto
   }
   async function seen() {
     drawTop()
+    if (isLive) follow()
     const { doc } = now()
     if (order) order = Array.from({ length: doc.pages }, (_, i) => i)
     if (tool?.begins) {
@@ -519,8 +563,9 @@ export function openDesk(api, work, element, { doc, name, lock, tool: first, sto
     const book = await askSave(api, { name: s.name === name && step > 0 ? `${s.name} (changed)` : s.name, pages: s.doc.pages, size: s.doc.bytes.length, isLocked: !!s.lock, make: (title) => work.finish({ title, lock: s.lock }) })
     if (book) savedStep = s
   }
+  const isUnsaved = () => !!now() && now() !== savedStep && now() !== begun
   function leave() {
-    if (step <= 0 || savedStep === now()) return onBack()
+    if (!isUnsaved()) return onBack()
     api.openDialog({
       title: 'Leave without saving?', width: 420,
       open(place, close) {
@@ -530,6 +575,8 @@ export function openDesk(api, work, element, { doc, name, lock, tool: first, sto
   }
 
   const onKey = (e) => {
+    // Put aside: the keys are for the PDF on show.
+    if (!element.isConnected) return
     const isTyping = e.target.closest?.('input, textarea, [contenteditable]')
     if (!(e.ctrlKey || e.metaKey) || isTyping) return
     const key = e.key.toLowerCase()
@@ -549,6 +596,7 @@ export function openDesk(api, work, element, { doc, name, lock, tool: first, sto
   take(first ?? null)
 
   return {
+    isUnsaved,
     close() {
       isOpen = false
       isStopped = true
@@ -556,6 +604,7 @@ export function openDesk(api, work, element, { doc, name, lock, tool: first, sto
       removeEventListener('keydown', onKey)
       unwatch()
       sheet.close()
+      layer.close()
       grid.close()
       element.classList.remove('desk', 'has-tool')
     },
