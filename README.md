@@ -1,22 +1,19 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-lockup-dark.png">
-  <img src="assets/logo-lockup-light.png" alt="Readahead: an open book with two watching eyes" height="72">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/plugins-lockup-dark.svg">
+  <img src="assets/plugins-lockup-light.svg" alt="Readahead plugins" width="520">
 </picture>
-
-# Plugin Store
 
 **Plugins that make Readahead yours**
 
-[![readahead](https://img.shields.io/badge/for-Readahead-a4202a?style=flat-square)](https://github.com/TimurCravtov/Readahead)
+[![plugins](https://img.shields.io/badge/see%20them%20all-plugins.readaheadnow.com-a4202a?style=flat-square)](https://plugins.readaheadnow.com/)
 [![release](https://img.shields.io/github/v/release/TimurCravtov/Readahead?style=flat-square&color=a4202a&logo=github&logoColor=white&label=readahead)](https://github.com/TimurCravtov/Readahead/releases/latest)
-[![plugins](https://img.shields.io/badge/plugins-plain%20JavaScript-2d2d2d?style=flat-square)](#plugin-format)
-[![contributions](https://img.shields.io/badge/new%20plugins-welcome-2d2d2d?style=flat-square)](#contributing)
+[![written in](https://img.shields.io/badge/written%20in-plain%20JavaScript-2d2d2d?style=flat-square)](#plugin-format)
+[![new plugins](https://img.shields.io/badge/new%20plugins-welcome-2d2d2d?style=flat-square)](#contributing)
 
-**[See and search the plugins](https://plugins.readaheadnow.com/)**
-
-[Try Readahead](https://online.readaheadnow.com) · [Download](https://github.com/TimurCravtov/Readahead/releases/latest) · [Website](https://readaheadnow.com/)
+Small programs that add to your ebook reader · the code of each one is read before it gets in
+<br>**[See and search the plugins](https://plugins.readaheadnow.com/)** · [Make your own](#plugin-format) · [Try Readahead](https://online.readaheadnow.com) · [Download it](https://github.com/TimurCravtov/Readahead/releases/latest) · [Website](https://readaheadnow.com/)
 
 </div>
 
