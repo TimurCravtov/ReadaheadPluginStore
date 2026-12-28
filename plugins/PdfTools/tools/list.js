@@ -33,6 +33,15 @@ const after = (value = 'end') => text('at', 'After page', value, { about: 'A num
 /** A tool: `more` is all but its id, group, name, line about it, and other words it is found by. */
 const tool = (id, group, name, about, words, more = {}) => ({ id, group, name, about, words, fields: [], ...more })
 
+/** What each way of making it smaller does. Scans are where most is won, and their letters stay sharp in all but the first. */
+const SMALL = {
+  light: 'Pictures stay as good as they look now, and nothing is redrawn. For printing.',
+  usual: 'Looks the same on a screen. The letters in scans are drawn anew, sharp, and each shape is kept once.',
+  strong: 'Letters stay sharp. Photos lose detail when you zoom in.',
+  least: 'Letters stay sharp, the paper of a scan becomes one plain colour, and photos get coarse.',
+  ultra: 'As small as it goes. Letters stay sharp, but photos are only a hint of what they were.',
+}
+
 export const TOOLS = [
   // ---- Pages
   tool('order', 'pages', 'Put pages in order', 'Drag the pages to where they belong', 'reorder rearrange move sort organize', { place: 'order' }),
@@ -165,7 +174,7 @@ export const TOOLS = [
   tool('linksList', 'turn', 'List the links', 'Where they are and where they lead', 'extract urls export', { pages: 'all' }),
 
   // ---- The file
-  tool('compress', 'file', 'Make it smaller', 'Smaller pictures, and no waste', 'compress reduce size optimize shrink', { fields: [choice('level', 'Pictures', { light: 'Hardly touched', usual: 'Good on screens', strong: 'Small' }, 'usual')] }),
+  tool('compress', 'file', 'Make it smaller', 'Scans by up to 99%, with sharp letters', 'compress reduce size optimize shrink scan jbig2 mrc 99', { fields: [choice('level', 'How small', { light: 'Light', usual: 'Good', strong: 'Small', least: 'Tiny', ultra: 'Ultra' }, 'usual', { says: SMALL })] }),
   tool('protect', 'file', 'Set a password', 'Nobody opens it without (AES, 256 bit)', 'encrypt lock secure permissions', { fields: [text('password', 'Password to open it', '', { isSecret: true }), several('forbid', 'Do not allow', { print: 'Printing', copy: 'Copying text', change: 'Changes' }, []), text('owner', 'Password that allows all', '', { isSecret: true, about: 'Only if it should be another one', when: (p) => p.forbid.length })] }),
   tool('unlock', 'file', 'Take the password off', 'When you know it', 'decrypt remove password'),
   tool('about', 'file', 'Title and author', 'What readers and libraries show', 'metadata properties info', { begins: 'about', fields: [text('title', 'Title', ''), text('author', 'Author', ''), text('subject', 'Subject', ''), text('keywords', 'Keywords', ''), text('language', 'Language', '', { about: 'As a code: en, ro, ru', short: true })] }),

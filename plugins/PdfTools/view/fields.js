@@ -16,13 +16,17 @@ export function openFields({ el }, fields, values, onChange) {
       onChange(f.key)
     }
     const input = DRAW[f.type]({ el, f, id, set, get: () => values[f.key], values, onChange })
+    const about = f.about || f.says ? el('small', { class: 'ra-quiet' }, f.about ?? '') : null
     const node = f.type === 'toggle'
       ? el('label', { class: 'switch' }, el('span', {}, f.name), input.element)
-      : el('div', { class: `ra-field${f.half ? ' half' : ''}${f.short ? ' short' : ''}` }, el('label', { class: 'ra-field-label', for: id }, f.name, input.beside ?? ''), input.element, f.about ? el('small', { class: 'ra-quiet' }, f.about) : '')
-    return { f, node, show: input.show }
+      : el('div', { class: `ra-field${f.half ? ' half' : ''}${f.short ? ' short' : ''}` }, el('label', { class: 'ra-field-label', for: id }, f.name, input.beside ?? ''), input.element, about ?? '')
+    return { f, node, about, show: input.show }
   })
   function seen() {
-    for (const { f, node } of drawn) node.hidden = !!f.when && !f.when(values)
+    for (const { f, node, about } of drawn) {
+      node.hidden = !!f.when && !f.when(values)
+      if (f.says) about.textContent = f.says[values[f.key]] ?? ''
+    }
   }
   function draw() {
     for (const d of drawn) d.show()
