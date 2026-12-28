@@ -135,6 +135,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | That page in a tab, among the books or beside one | `openTab` of what `api.addPage` gives |
 | Another way to show the whole library, in place of the shelf | `api.addLibraryView` |
 | A widget at the top of the library, beside Continue reading | `api.addWidget` |
+| A widget on an Android phone's home screen, drawn on a canvas. Since Readahead 0.21. | `api.addHomeWidget` |
 | A small picture at the end of words in a book, and a button under them in the lists of notes | `api.addSigns` |
 | The list of commands (Ctrl+P), with a hotkey | `api.addCommand` |
 | The settings over an open book, in the Plugins tab | `settings` in the manifest, and commands |

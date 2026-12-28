@@ -126,6 +126,39 @@ export default {
       }),
     })
 
+    // ---- A widget on a phone's home screen. It is a picture, drawn here for the size the widget has there.
+    // Older versions of Readahead do not have it.
+    api.addHomeWidget?.({
+      id: 'today',
+      name: 'Pages today',
+      draw(canvas, { width, height, dark }) {
+        const ink = dark ? '#f2eee6' : '#1d1b18'
+        canvas.fillStyle = dark ? '#211f1c' : '#f7f3ea'
+        canvas.fillRect(0, 0, width, height)
+        const room = Math.min(width, height)
+        canvas.fillStyle = ink
+        canvas.font = `700 ${room * 0.36}px system-ui, sans-serif`
+        canvas.fillText(String(kept.pages), 16, room * 0.44)
+        canvas.globalAlpha = 0.6
+        canvas.font = `${Math.max(11, room * 0.1)}px system-ui, sans-serif`
+        canvas.fillText('pages today', 16, room * 0.44 + Math.max(16, room * 0.15))
+        canvas.globalAlpha = 1
+        // A wide one has room for the days before, too.
+        const days = [...(kept.before ?? []), kept.pages]
+        if (width < 260 || days.length < 2) return
+        const most = Math.max(1, ...days)
+        const step = (width / 2 - 16) / days.length
+        days.forEach((pages, i) => {
+          const tall = Math.max(4, (pages / most) * (height - 32))
+          canvas.fillStyle = i === days.length - 1 ? '#4fb866' : `${ink}40`
+          canvas.beginPath()
+          canvas.roundRect(width / 2 + i * step, height - 16 - tall, step * 0.7, tall, 4)
+          canvas.fill()
+        })
+      },
+      open: () => page.show(),
+    })
+
     // ---- Files, in the one folder the reader picks. A phone and the web version have none: there it is saved once.
     async function exportNotes() {
       const book = await api.reader.book()
