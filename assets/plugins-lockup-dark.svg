@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1690 214" width="1690" height="214" role="img" aria-label="Readahead plugins">
   <title>Readahead plugins</title>
-  <!-- The book is website/public/logo.svg. -->
+  <!-- The book is the one in plugins-logo.svg. -->
   <defs>
     <!-- The left half; the right one mirrors it. -->
     <path id="back" d="M338 236.5Q330 234.5 329 243L279 718Q278.5 724.5 284 726Q526 797 768 892V303L400 254Z"/>
