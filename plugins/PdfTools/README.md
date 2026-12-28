@@ -26,6 +26,8 @@ Press the PDF Tools button at the top of your library, or choose PDF tools in th
 
 **The file.** Make it smaller, set or take off a password you know, change its title, take out what is hidden in it, write its contents, attach files and repair it.
 
+**Five ways of making it smaller.** Light, Good, Small, Tiny and Ultra. A scan is taken apart: its letters stay sharp, with each shape kept once, and its paper becomes a small picture or a plain colour. That can take 95 to 99% off a scan in colour. Two letters share a shape only when nothing but the grain of the scan tells them apart, so a 6 does not turn into an 8. Photos get coarser with each step. With Ultra they are only a hint, and the tags for screen readers go too. A PDF that is only text has little to give. For a contract or anything you must prove, keep the original.
+
 **What to know.** Changed text is written in one of the plugin's own fonts, so it can look a little different from its neighbours. A page in two languages is read best with one of them chosen. Handwriting is not read. Large scans take a while on a phone, and you can stop at any time. The tools are in English.
 
 **Permissions.** `library:read`, to list your PDFs with their titles and covers. `library:files`, to read the PDF you pick. `library:add`, to put what you made in your library, and to show it in the open book while Live is on.
