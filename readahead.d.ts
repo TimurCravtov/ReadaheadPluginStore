@@ -120,26 +120,6 @@ export interface Api {
    */
   addWidget(widget: { id: string; name: string; icon?: string; render(): Widget | null | Promise<Widget | null> }): Added & { refresh(): Promise<void> }
   /**
-   * A widget for the home screen of an Android phone, which you draw yourself. Android runs no JavaScript in a widget, so
-   * it shows the picture `draw` makes on the canvas, until there is a newer one.
-   *
-   * `draw` is called twice for each one the reader placed, for the light and the dark look of the phone. `size` is as large
-   * as that widget is, in CSS pixels, and the canvas is scaled already: draw from 0, 0 to width, height. What you leave
-   * empty is see-through, and the app rounds the corners. It may take up to 20 seconds, to load a cover with
-   * `createImageBitmap` for one.
-   *
-   * It is drawn again when the widget is placed or resized, when the reader opens or leaves the app, and when you call
-   * `refresh`: only while the app runs. A press anywhere on it opens the app, and calls `open`. The reader adds it from the
-   * phone's list of widgets: Readahead, From a plugin. Elsewhere than on Android nothing happens. Since Readahead 0.21:
-   * look whether `api.addHomeWidget` is there.
-   */
-  addHomeWidget(widget: {
-    id: string
-    name: string
-    draw(canvas: OffscreenCanvasRenderingContext2D, size: HomeWidgetSize): unknown
-    open?(): unknown
-  }): Added & { refresh(): Promise<void> }
-  /**
    * What the plugin has at words in books, such as a recording. The app shows `icon` at the end of the words, highlighted
    * or not, and a button with the name and `label` in the menu over them and in the lists of notes. `list` gives back
    * every place, in all books (up to 5000). It is asked at the start, and when you call `refresh`: do that after each
@@ -369,16 +349,6 @@ export interface Recording {
 
 export interface Added {
   remove(): void
-}
-
-export interface HomeWidgetSize {
-  /** In CSS pixels. A widget of 2 by 2 places is about 160 by 180, one of 4 by 2 about 340 by 180; phones differ. */
-  width: number
-  height: number
-  /** How many pixels of the picture each of those is: about 3 on most phones. */
-  scale: number
-  /** The phone is in dark mode. */
-  dark: boolean
 }
 
 export interface SignPlace {
