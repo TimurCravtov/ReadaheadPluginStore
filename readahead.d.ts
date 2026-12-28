@@ -227,6 +227,15 @@ export interface Api {
      * `isNew` is false if the very same file was in the library already. [library:add]
      */
     add(name: string, bytes: Uint8Array<ArrayBuffer>): Promise<{ book: Book; isNew: boolean }>
+    /**
+     * Put another file in a book's place, of the same format: its title, notes and place stay, and where it is open it is
+     * shown anew at the same page. Before the first change to a book the app asks the reader; false if they would rather
+     * not. The app keeps the file the book came with. Not there in Readahead 0.20 and older: look whether
+     * `api.library.replace` is. [library:add]
+     */
+    replace(id: string, bytes: Uint8Array<ArrayBuffer>): Promise<boolean>
+    /** Give a book back the file it came with. Since the same version as `replace`. [library:add] */
+    restore(id: string): Promise<boolean>
   }
   /** [highlights:read, highlights:write] */
   highlights: {
