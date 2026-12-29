@@ -52,6 +52,7 @@ They are on [the store's website](https://plugins.readaheadnow.com/) too, with t
 | --- | --- |
 | [BookTranslator](plugins/BookTranslator) | Translates EPUB, FB2, TXT, and Markdown books offline on your device into a new EPUB. |
 | [Dictionary](plugins/Dictionary) | Looks up a word while you read, and keeps the ones worth remembering. |
+| [DiscordPresence](plugins/DiscordPresence) | Shows the book you are reading on your Discord profile. |
 | [FixationReader](plugins/FixationReader) | Bolds the first letters of every word, like bionic reading. |
 | [InfiniteCanvas](plugins/InfiniteCanvas) | An endless canvas for each book, for notes, arrows, drawings and pictures next to your highlights. |
 | [Library3D](plugins/Library3D) | Your library as a cozy room to walk around in, with a fire, rain and a cat. |
@@ -146,6 +147,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | Knowing when a book opens, a page turns or a highlight changes | `api.on` |
 | The microphone, while the plugin is on screen | `api.microphone.record` |
 | A website | `api.fetch`, with `network:<domain>` |
+| The reader's Discord profile, on a computer. Not in Readahead 0.20 and older. | `api.discord` |
 | Files in one folder | `api.folder`, with `fs:folder` |
 | A text or sound file, saved where the reader picks | `api.saveFile` |
 | Things that sync to the reader's other devices | `api.items` |
@@ -293,6 +295,15 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 | Permission | Lets the plugin |
 | --- | --- |
 | `microphone` | Record, while its dialog, panel or page is open. Readahead shows a red dot beside the title, and lets go of the microphone when it closes. The system asks the reader too, the first time. |
+
+</details>
+
+<details>
+<summary><b>Discord</b></summary>
+
+| Permission | Lets the plugin |
+| --- | --- |
+| `discord` | Show two lines of text, a time and a picture on the reader's Discord profile, on a computer with Discord's app. The picture is from a website the plugin has `network:<domain>` for. It learns nothing from Discord, and cannot add links or buttons. Not in Readahead 0.20 and older. |
 
 </details>
 

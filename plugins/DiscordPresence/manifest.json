@@ -1,0 +1,39 @@
+{
+  "id": "DiscordPresence",
+  "name": "Discord presence",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "minAppVersion": "0.21.0",
+  "permissions": ["library:read", "discord", "network:openlibrary.org", "network:covers.openlibrary.org"],
+  "settings": [
+    { "key": "title", "name": "Show the title", "type": "toggle", "default": true },
+    { "key": "author", "name": "Show the author", "type": "toggle", "default": true },
+    {
+      "key": "cover",
+      "name": "Show the cover",
+      "description": "Looked up on openlibrary.org by the title and author, so it can be of another edition. Only while the title is shown.",
+      "type": "toggle",
+      "default": true
+    },
+    { "key": "progress", "name": "Show how far you are", "type": "toggle", "default": true },
+    { "key": "time", "name": "Show for how long", "type": "toggle", "default": true },
+    {
+      "key": "hidden",
+      "name": "Tag for books to keep to yourself",
+      "description": "While you read a book with this tag, nothing is shown.",
+      "type": "text",
+      "default": "private"
+    },
+    {
+      "key": "idle",
+      "name": "Minutes on one page before it goes",
+      "description": "It is back when you turn a page. 0 to leave it there for as long as the book is open.",
+      "type": "number",
+      "default": 30,
+      "min": 0,
+      "max": 120,
+      "step": 5
+    }
+  ]
+}
