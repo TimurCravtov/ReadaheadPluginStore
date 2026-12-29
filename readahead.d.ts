@@ -322,6 +322,21 @@ export interface Api {
 
   /** Ask a website, over https only. [network:<domain>, one for each] */
   fetch(url: string, options?: { method?: string; headers?: Record<string, string> | Headers; body?: string }): Promise<Answer>
+  /**
+   * The reader's Discord profile, through the Discord app on the same computer: not on a phone or in the web version, where
+   * `set` is rejected. Without Discord running nothing is shown, and it is once Discord starts. It goes away with `clear`,
+   * and when the plugin or the window is closed. Not there in Readahead 0.20 and older. [discord]
+   */
+  discord: {
+    /**
+     * `details` is the first line and `state` the one under it, each cut at 128 characters. `since`: count the time from
+     * then, in milliseconds as from Date.now(). `image`: the https address of a picture, up to 256 characters, from a
+     * website the plugin has `network:<domain>` for; Readahead's logo if left out. Discord fetches it. It takes the place of what was there. Discord takes a change every few
+     * seconds, so of many at once the last is shown.
+     */
+    set(what: { details: string; state?: string; since?: number; image?: string }): Promise<void>
+    clear(): Promise<void>
+  }
   /** Text files in the one folder the reader picks, where `api.app.folders` is true. [fs:folder] */
   folder: {
     /** null until one is picked. */

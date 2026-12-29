@@ -14,6 +14,7 @@ const WORDS: Record<string, string> = {
   'stats:read': 'See your reading statistics: when, how long and how far you read each book',
   'fs:folder': 'Read and write text files in one folder you pick',
   microphone: 'Record with the microphone, only while you have it open',
+  discord: 'Show what it wants on your Discord profile, such as the book you are reading',
 }
 export const inWords = (permission: string) =>
   permission.startsWith('network:') ? `Talk to ${permission.slice(8)}, and send it anything it can see` : (WORDS[permission] ?? permission)
