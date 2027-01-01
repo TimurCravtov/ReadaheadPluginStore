@@ -1,0 +1,34 @@
+{
+  "id": "KOReaderSync",
+  "name": "KOReader Sync",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "permissions": ["library:read", "library:files", "network:sync.koreader.rocks"],
+  "settings": [
+    {
+      "key": "auto",
+      "name": "Sync by itself",
+      "description": "When a book opens, while you read and when it closes. Off: only with the command “Sync with KOReader”.",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "newer",
+      "name": "When KOReader has a new place",
+      "type": "select",
+      "default": "ask",
+      "options": [
+        { "value": "ask", "name": "Ask me" },
+        { "value": "go", "name": "Go there" }
+      ]
+    },
+    {
+      "key": "device",
+      "name": "Name of this device",
+      "description": "What KOReader calls it when it asks whether to go to your place.",
+      "type": "text",
+      "default": "Readahead"
+    }
+  ]
+}

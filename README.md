@@ -55,6 +55,7 @@ They are on [the store's website](https://plugins.readaheadnow.com/) too, with t
 | [DiscordPresence](plugins/DiscordPresence) | Shows the book you are reading on your Discord profile. |
 | [FixationReader](plugins/FixationReader) | Bolds the first letters of every word, like bionic reading. |
 | [InfiniteCanvas](plugins/InfiniteCanvas) | An endless canvas for each book, for notes, arrows, drawings and pictures next to your highlights. |
+| [KOReaderSync](plugins/KOReaderSync) | Keeps your place in a book the same here and in KOReader on your e-reader. |
 | [Library3D](plugins/Library3D) | Your library as a cozy room to walk around in, with a fire, rain and a cat. |
 | [PdfToEpub](plugins/PdfToEpub) | Makes a PDF into an EPUB that flows, reads scanned pages, saves them as a searchable PDF, and cuts pictures out of them. |
 | [PdfTools](plugins/PdfTools) | 103 tools for PDFs: join, split, crop, sign, fill in, highlight, black out, change the text, read scans, make smaller, lock and convert. |
