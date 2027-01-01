@@ -14,7 +14,7 @@ Pick **Add an audiobook** from the ⋯ menu of a book, from the plugins menu, or
 
 **How long it takes.** About a minute for each hour of sound on a computer, and longer on a phone. Chinese, Japanese and other languages with very many characters take several times as long, as all of the recording has to be listened to. You can read meanwhile, but Readahead has to stay open.
 
-**Size.** The sound is put into the book as it is, or made smaller: about 11 MB for an hour. Choose the smaller one for a phone, as a book is held in memory while you read it.
+**Audio quality.** *Original* puts the recording into the book unchanged. *Compressed* makes it smaller, about 11 MB for each hour, and the voice may sound a little less clear. It is the better choice for a phone, as a book is held in memory while you read it.
 
 **How it works.** A speech model listens to short pieces of the recording to see where in the book they are. Between them the plugin learns what each letter sounds like in this narrator's voice, and finds when every sentence begins and ends. The new book is an ordinary EPUB 3 with media overlays, so other readers that know these can play it too.
 

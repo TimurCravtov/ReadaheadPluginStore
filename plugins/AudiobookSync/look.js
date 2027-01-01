@@ -31,12 +31,12 @@ export const LOOK = `
   .choice button:hover { color: var(--fg); }
   .choice button[aria-checked='true'] { color: var(--fg); background: var(--bg); box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); }
   /* As high as with everything in it, so that the dialog does not grow while it is filled in, and a list has room. */
-  .form { display: flex; flex-direction: column; gap: 0.8rem; min-height: 495px; }
+  .form { display: flex; flex-direction: column; gap: 0.8rem; min-height: 537px; }
   .form > .ra-buttons { margin-top: auto; }
   .given { font-weight: 600; overflow-wrap: anywhere; }
   .add { align-self: flex-start; background: color-mix(in srgb, var(--fg) 6%, transparent); }
   .sounds { max-height: 220px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
-  .sounds[hidden], .more[hidden] { display: none; }
+  .sounds[hidden], .more[hidden], .more > [hidden] { display: none; }
   .sounds li { display: flex; align-items: center; gap: 0.6rem; padding: 0.1rem 0; }
   .sounds .of { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sounds button { border: none; padding: 0.3rem 0.6rem; }

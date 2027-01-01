@@ -22,9 +22,10 @@ const en = {
   opening: 'Opening…',
   language: 'Language',
   near: (name, other) => `${name} (heard as ${other})`,
-  size: 'Sound in the book',
-  same: (mb) => `As it is, about ${mb}\u00a0MB`,
-  small: (mb) => `Smaller, about ${mb}\u00a0MB`,
+  size: 'Audio quality',
+  same: (mb) => `Original · ${mb}\u00a0MB`,
+  small: (mb) => `Compressed · ${mb}\u00a0MB`,
+  sizeNote: 'Compressed takes less space and is easier on a phone. The voice may sound a little less clear.',
   download: (mb) => `To find the sentences, ${mb}\u00a0MB are downloaded once for this language. The book and the audiobook stay on your device.`,
   length: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
   remove: 'Remove',
@@ -52,7 +53,7 @@ const en = {
   howToPlay: 'Open it and start reading aloud: it is the voice of the audiobook.',
   other: 'The audiobook does not go with this book. Check that both are the same translation, unabridged, and that the language is right.',
   offline: 'What this language needs could not be downloaded. Check the connection and try again.',
-  failed: 'The book could not be made. If the audiobook is very long, try again with the smaller sound.',
+  failed: 'The book could not be made. If the audiobook is very long, try again with compressed audio.',
 }
 
 const es = {
@@ -74,9 +75,10 @@ const es = {
   opening: 'Abriendo…',
   language: 'Idioma',
   near: (name, other) => `${name} (se escucha como ${other})`,
-  size: 'Sonido en el libro',
-  same: (mb) => `Tal como está, unos ${mb}\u00a0MB`,
-  small: (mb) => `Más pequeño, unos ${mb}\u00a0MB`,
+  size: 'Calidad del audio',
+  same: (mb) => `Original · ${mb}\u00a0MB`,
+  small: (mb) => `Comprimido · ${mb}\u00a0MB`,
+  sizeNote: 'Comprimido ocupa menos y va mejor en un teléfono. La voz puede sonar un poco menos clara.',
   download: (mb) => `Para encontrar las frases se descargan una sola vez ${mb}\u00a0MB para este idioma. El libro y el audiolibro no salen de tu dispositivo.`,
   length: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
   remove: 'Quitar',
@@ -104,7 +106,7 @@ const es = {
   howToPlay: 'Ábrelo y empieza a leer en voz alta: es la voz del audiolibro.',
   other: 'El audiolibro no corresponde a este libro. Comprueba que los dos sean la misma traducción, sin abreviar, y que el idioma sea correcto.',
   offline: 'No se pudo descargar lo que necesita este idioma. Comprueba la conexión e inténtalo de nuevo.',
-  failed: 'No se pudo crear el libro. Si el audiolibro es muy largo, prueba con el sonido más pequeño.',
+  failed: 'No se pudo crear el libro. Si el audiolibro es muy largo, prueba con el audio comprimido.',
 }
 
 const fr = {
@@ -126,9 +128,10 @@ const fr = {
   opening: 'Ouverture…',
   language: 'Langue',
   near: (name, other) => `${name} (écouté comme ${other})`,
-  size: 'Son dans le livre',
-  same: (mb) => `Tel quel, environ ${mb}\u00a0Mo`,
-  small: (mb) => `Plus petit, environ ${mb}\u00a0Mo`,
+  size: 'Qualité audio',
+  same: (mb) => `Original · ${mb}\u00a0Mo`,
+  small: (mb) => `Compressé · ${mb}\u00a0Mo`,
+  sizeNote: 'Compressé prend moins de place et convient mieux à un téléphone. La voix peut être un peu moins nette.',
   download: (mb) => `Pour trouver les phrases, ${mb}\u00a0Mo sont téléchargés une seule fois pour cette langue. Le livre et le livre audio restent sur votre appareil.`,
   length: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
   remove: 'Retirer',
@@ -156,7 +159,7 @@ const fr = {
   howToPlay: 'Ouvrez-le et lancez la lecture à voix haute : c’est la voix du livre audio.',
   other: 'Le livre audio ne correspond pas à ce livre. Vérifiez qu’il s’agit de la même traduction, en version intégrale, et que la langue est la bonne.',
   offline: 'Ce qu’il faut pour cette langue n’a pas pu être téléchargé. Vérifiez la connexion et réessayez.',
-  failed: 'Le livre n’a pas pu être créé. Si le livre audio est très long, réessayez avec le son plus petit.',
+  failed: 'Le livre n’a pas pu être créé. Si le livre audio est très long, réessayez avec l’audio compressé.',
 }
 
 const roWords = {
@@ -178,9 +181,10 @@ const roWords = {
   opening: 'Se deschide…',
   language: 'Limba',
   near: (name, other) => `${name} (ascultată ca ${other})`,
-  size: 'Sunetul din carte',
-  same: (mb) => `Așa cum este, cam ${mb}\u00a0MB`,
-  small: (mb) => `Mai mic, cam ${mb}\u00a0MB`,
+  size: 'Calitatea sunetului',
+  same: (mb) => `Original · ${mb}\u00a0MB`,
+  small: (mb) => `Comprimat · ${mb}\u00a0MB`,
+  sizeNote: 'Comprimat ocupă mai puțin loc și merge mai ușor pe telefon. Vocea poate fi puțin mai puțin clară.',
   download: (mb) => `Ca să fie găsite propozițiile, se descarcă o singură dată ${mb}\u00a0MB pentru această limbă. Cartea și varianta audio rămân pe dispozitivul tău.`,
   length: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
   remove: 'Scoate',
@@ -208,7 +212,7 @@ const roWords = {
   howToPlay: 'Deschide-o și pornește citirea cu voce tare: este vocea din cartea audio.',
   other: 'Cartea audio nu se potrivește cu această carte. Verifică să fie aceeași traducere, neprescurtată, și limba să fie cea corectă.',
   offline: 'Nu s-a putut descărca ce este nevoie pentru această limbă. Verifică conexiunea și încearcă din nou.',
-  failed: 'Cartea nu a putut fi făcută. Dacă varianta audio este foarte lungă, încearcă din nou cu sunetul mai mic.',
+  failed: 'Cartea nu a putut fi făcută. Dacă varianta audio este foarte lungă, încearcă din nou cu sunetul comprimat.',
 }
 
 const ru = {
@@ -230,9 +234,10 @@ const ru = {
   opening: 'Открывается…',
   language: 'Язык',
   near: (name, other) => `${name} (распознаётся как ${other})`,
-  size: 'Звук в книге',
-  same: (mb) => `Как есть, около ${mb}\u00a0МБ`,
-  small: (mb) => `Меньше, около ${mb}\u00a0МБ`,
+  size: 'Качество звука',
+  same: (mb) => `Оригинал · ${mb}\u00a0МБ`,
+  small: (mb) => `Сжатый · ${mb}\u00a0МБ`,
+  sizeNote: 'Сжатый занимает меньше места и легче для телефона. Голос может звучать чуть менее чётко.',
   download: (mb) => `Чтобы найти предложения, для этого языка один раз скачивается ${mb}\u00a0МБ. Книга и аудиокнига остаются на вашем устройстве.`,
   length: (h, m) => (h ? `${h} ч ${m} мин` : `${m} мин`),
   remove: 'Убрать',
@@ -260,7 +265,7 @@ const ru = {
   howToPlay: 'Откройте её и включите чтение вслух: зазвучит голос аудиокниги.',
   other: 'Аудиокнига не подходит к этой книге. Проверьте, что перевод тот же, без сокращений, и что язык выбран верно.',
   offline: 'Не удалось скачать нужное для этого языка. Проверьте соединение и попробуйте ещё раз.',
-  failed: 'Не удалось создать книгу. Если аудиокнига очень длинная, попробуйте ещё раз со звуком меньшего размера.',
+  failed: 'Не удалось создать книгу. Если аудиокнига очень длинная, попробуйте ещё раз со сжатым звуком.',
 }
 
 const all = { en, es, fr, ro: roWords, ru }

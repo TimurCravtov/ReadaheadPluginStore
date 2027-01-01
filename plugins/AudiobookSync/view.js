@@ -58,7 +58,8 @@ export function openDialog(api, t, going, given) {
         const size = choiceOf(api, t.size)
         const download = el('p', { class: 'ra-quiet' })
         const start = el('button', { class: 'ra-main', disabled: true, onclick: begin }, t.start)
-        const more = el('div', { class: 'more', hidden: true }, field(t.language, language.element), field(t.size, size.element), download)
+        const quality = field(t.size, size.element, el('p', { class: 'note' }, t.sizeNote))
+        const more = el('div', { class: 'more', hidden: true }, field(t.language, language.element), quality, download)
 
         const warn = (note, text) => {
           note.textContent = text
@@ -138,10 +139,11 @@ export function openDialog(api, t, going, given) {
         } })
         const all = (what) => sounds.reduce((sum, s) => sum + s[what], 0)
         function chooseSize() {
-          const options = [['same', t.same(megabytes(all('size')))]]
-          if (canBeSmall) options.push(['small', t.small(megabytes(smallSize(all('seconds'))))])
-          const isSmaller = smallSize(all('seconds')) < all('size') * 0.8
-          size.set(options, canBeSmall && isSmaller && (app.mobile || all('size') > LARGE) ? 'small' : 'same')
+          const canShrink = canBeSmall && smallSize(all('seconds')) < all('size') * 0.8
+          const options = [['same', t.same(megabytes(all('size')))], ['small', t.small(megabytes(smallSize(all('seconds'))))]]
+          size.set(options, canShrink && (app.mobile || all('size') > LARGE) ? 'small' : 'same')
+          // Where it would save nothing, there is nothing to choose.
+          quality.hidden = !canShrink
         }
 
         function draw() {
