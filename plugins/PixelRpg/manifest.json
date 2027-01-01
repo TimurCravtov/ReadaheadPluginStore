@@ -1,0 +1,51 @@
+{
+  "id": "PixelRpg",
+  "name": "Pixel RPG",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "minAppVersion": "0.20.0",
+  "tags": ["menu-view", "pixel-art", "statistics", "fun"],
+  "permissions": ["library:read", "stats:read"],
+  "settings": [
+    {
+      "key": "hero",
+      "name": "Hero",
+      "type": "select",
+      "default": "knight",
+      "options": [
+        { "value": "knight", "name": "Knight" },
+        { "value": "mage", "name": "Mage" },
+        { "value": "ranger", "name": "Ranger" },
+        { "value": "bard", "name": "Bard" }
+      ]
+    },
+    {
+      "key": "order",
+      "name": "Sort by",
+      "type": "select",
+      "default": "recent",
+      "options": [
+        { "value": "recent", "name": "Recently read" },
+        { "value": "added", "name": "Recently added" },
+        { "value": "title", "name": "Title" },
+        { "value": "author", "name": "Author" },
+        { "value": "progress", "name": "Progress" }
+      ]
+    },
+    {
+      "key": "scene",
+      "name": "Land in the background",
+      "description": "A sky with mountains and a castle over the books: night with a dark theme, day with a light one.",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "pixels",
+      "name": "Pixel covers",
+      "description": "Off, the covers are shown as they are.",
+      "type": "toggle",
+      "default": true
+    }
+  ]
+}
