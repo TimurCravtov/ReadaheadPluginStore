@@ -7,6 +7,7 @@ export const READAHEAD = `${config.readahead.replace(/\/$/, '')}/`
 export const WEB_APP = config.webApp
 /** The plugins Readahead's own website has a page about, and where. */
 export const GUIDES: Record<string, string> = {
+  AudiobookSync: `${READAHEAD}en/audiobook-sync.html`,
   InfiniteCanvas: `${READAHEAD}en/infinite-canvas.html`,
   PdfToEpub: `${READAHEAD}en/pdf-to-epub.html`,
 }
