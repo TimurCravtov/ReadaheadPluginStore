@@ -4,7 +4,7 @@ Makes a PDF into an EPUB with text that flows — or saves scanned pages as a se
 
 ## Longer description
 
-Choose Convert to EPUB in the ⋯ menu of a PDF, or open the PDF to EPUB page and pick one there, or add a new one. Each page is shown as it looks, with a box over every part that was found, and beside it is what it becomes in the book. When you are happy with it, press Make the EPUB — or press Save as PDF to keep the original pages with selectable text as a separate searchable PDF in your library. Either way, the original PDF stays as it is.
+Choose Convert to EPUB in the ⋯ menu of a PDF, or Convert this book to EPUB in the list of commands while you read one. You can also open the PDF to EPUB page and pick one there, or add a new one. Each page is shown as it looks, with a box over every part that was found, and beside it is what it becomes in the book. When you are happy with it, press Make the EPUB — or press Save as PDF to keep the original pages with selectable text as a separate searchable PDF in your library. Either way, the original PDF stays as it is.
 
 **Text.** A page that has text is never guessed at: its words are taken as they are. Lines become paragraphs again, words split at the end of a line are joined, and columns are read one after the other. It finds headings, lists, quotations, footnotes, captions, tables, formulas and links, and leaves out the headers and page numbers. The contents come from the PDF, or from its headings.
 
