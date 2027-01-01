@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "author": "Readahead",
   "authorUrl": "https://readaheadnow.com/",
-  "minAppVersion": "0.23.0",
+  "minAppVersion": "0.22.1",
   "onDemand": true,
   "tags": ["audio", "epub", "convert", "offline"],
   "permissions": ["library:read", "library:files", "library:add", "network:raw.githubusercontent.com"]
