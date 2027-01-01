@@ -19,7 +19,7 @@ export interface Api {
     language: string
     platform: 'windows' | 'macos' | 'linux' | 'android' | 'ios' | 'web'
     mobile: boolean
-    /** Whether `api.folder` can be used: only on a computer, not on a phone or in the web version. */
+    /** Whether `api.folder` can be used: on a computer, and on Android since Readahead 0.23. Not on an iPhone or in the web version. */
     folders: boolean
     /** Whether `api.server` can be used: not in the web version. Since Readahead 0.22. */
     servers: boolean
@@ -351,12 +351,13 @@ export interface Api {
   }
   /** Text files in the one folder the reader picks, where `api.app.folders` is true. [fs:folder] */
   folder: {
-    /** null until one is picked. */
+    /** For showing it to the reader. null until one is picked. */
     path(): Promise<string | null>
     /** Ask for one. null if the reader would rather not. */
     choose(): Promise<string | null>
     list(path?: string): Promise<{ name: string; folder: boolean }[]>
-    read(path: string): Promise<string>
+    /** null if there is no such file. */
+    read(path: string): Promise<string | null>
     write(path: string, content: string): Promise<void>
   }
 }

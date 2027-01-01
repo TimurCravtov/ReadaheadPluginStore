@@ -196,7 +196,7 @@ const all = await api.items.all() // { petrichor: { ... } }
 
 What goes wrong is shown on the plugin's card there.
 
-A `.zip` of the folder can be added too, or the link to its folder on GitHub, which are the ways on a phone and in the [web version](https://online.readaheadnow.com). `api.folder` cannot be used on either: check `api.app.folders`, and use `api.saveFile` instead.
+A `.zip` of the folder can be added too, or the link to its folder on GitHub, which are the ways on a phone and in the [web version](https://online.readaheadnow.com). `api.folder` cannot be used in the web version or on an iPhone, and on Android only since Readahead 0.23: check `api.app.folders`, and use `api.saveFile` where it is false.
 
 On a phone, a plugin that is stuck stops the whole app, so do long work in parts. Buttons get the size of a finger there unless you give them one.
 
