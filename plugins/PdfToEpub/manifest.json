@@ -2,6 +2,7 @@
   "id": "PdfToEpub",
   "name": "PDF to EPUB",
   "version": "1.3.0",
+  "minAppVersion": "0.16.0",
   "author": "Readahead",
   "authorUrl": "https://readaheadnow.com/",
   "tags": ["pdf", "epub", "convert", "ocr"],

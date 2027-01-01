@@ -2,6 +2,7 @@
   "id": "PdfTools",
   "name": "PDF Tools",
   "version": "1.2.0",
+  "minAppVersion": "0.16.0",
   "author": "Readahead",
   "authorUrl": "https://readaheadnow.com/",
   "onDemand": true,

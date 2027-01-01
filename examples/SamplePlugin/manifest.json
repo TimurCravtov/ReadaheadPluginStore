@@ -2,6 +2,7 @@
   "id": "SamplePlugin",
   "name": "Sample plugin",
   "version": "1.0.0",
+  "minAppVersion": "0.16.0",
   "author": "Readahead",
   "authorUrl": "https://readaheadnow.com/",
   "tags": [],
