@@ -1,8 +1,8 @@
 // Where the reader is in a book, kept the same here and in KOReader, through the sync server that KOReader has built in.
 // sync.js says when something is sent or asked, and book/ turns a place of one app into one of the other.
 
-import { accountDialog, chooseDialog } from './dialogs.js'
-import { server as serverOf } from './server.js'
+import { accountDialog, chooseDialog, troubleOf } from './dialogs.js'
+import { isFor, server as serverOf } from './server.js'
 import { openStore } from './store.js'
 import { sync } from './sync.js'
 import { wordsIn } from './words.js'
@@ -50,7 +50,7 @@ export default {
         onTrouble(e) {
           if (isTold) return
           isTold = true
-          api.notice(t.trouble[e.why === 'login' ? 'expired' : 'server'])
+          api.notice(e.why === 'login' ? t.trouble.expired : troubleOf(t, { ...e, why: 'server' }))
         },
       }),
     }
@@ -65,12 +65,12 @@ export default {
       icon: 'refresh',
       where: 'book',
       async run() {
-        if (!store.get().account) return account()
+        if (!isFor(store.get().account, await api.server.address())) return account()
         try {
           const what = await all.sync.byHand()
           if (t.results[what]) api.notice(t.results[what])
         } catch (e) {
-          api.notice(t.trouble[e.why] ?? t.trouble.book)
+          api.notice(troubleOf(t, e) ?? t.trouble.book)
           if (!e.why) console.warn('KOReader Sync:', e)
         }
       },

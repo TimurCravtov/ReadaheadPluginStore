@@ -1,12 +1,17 @@
 // The two dialogs: the account, and which place to read on from.
 
-import { accountOf } from './server.js'
+import { accountOf, isFor, PUBLIC } from './server.js'
+
+/** What went wrong, in words. Undefined for what is not the server's doing. */
+export const troubleOf = (t, { why, own }) => (own && t.own[why]) || t.trouble[why]
 
 /** The app has a look for text fields, but not for those with dots. */
 const LOOK = `
   form { display: flex; flex-direction: column; gap: 0.8rem; }
   form p { margin: 0; }
   form p:empty { display: none; }
+  .server { display: flex; align-items: center; gap: 0.75rem; }
+  .server span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   input[type='password'] {
     width: 100%; padding: 0.5rem 0.65rem; border: 1px solid transparent; border-radius: 10px; outline: none;
     font: inherit; color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, transparent);
@@ -19,11 +24,22 @@ export function accountDialog(api, t, { store, server, onSignedIn }) {
   api.openDialog({
     title: t.account,
     width: 400,
-    open(place, close) {
+    open: async function draw(place, close) {
+      const own = await api.server.address()
       const { account } = store.get()
-      if (account) {
+      // The app asks for the address itself. An account is good for one server only.
+      const change = async () => {
+        if ((await api.server.choose()) === own) return
+        await draw(place, close)
+      }
+      const where = el('div', { class: 'server' },
+        el('span', { class: 'ra-quiet' }, t.server(own ? own.replace(/\/$/, '') : PUBLIC)),
+        api.app.servers && el('button', { type: 'button', onclick: change }, t.change))
+      place.replaceChildren(el('style', null, LOOK))
+      if (isFor(account, own)) {
         place.append(
           el('p', null, t.signedInAs(account.user)),
+          where,
           el('p', { class: 'ra-quiet' }, t.signOutNote),
           el('div', { class: 'ra-buttons' },
             el('button', {
@@ -51,25 +67,25 @@ export function accountDialog(api, t, { store, server, onSignedIn }) {
         if (name.includes(':')) return void (trouble.textContent = t.noColon)
         for (const b of buttons) b.disabled = true
         try {
-          const next = accountOf(name, password.value)
+          const next = accountOf(name, password.value, own)
           await (isNew ? server.signUp(next) : server.signIn(next))
           await store.change((s) => Object.assign(s, { account: next, seen: {}, waiting: {} }))
           close()
           api.notice(t.signedInAs(name))
           onSignedIn()
         } catch (e) {
-          trouble.textContent = t.trouble[e.why] ?? t.trouble.server
+          trouble.textContent = troubleOf(t, e) ?? t.trouble.server
         } finally {
           for (const b of buttons) b.disabled = false
         }
       }
 
       place.append(
-        el('style', null, LOOK),
         el('form', { onsubmit: (e) => (e.preventDefault(), go(false)) },
           el('p', { class: 'ra-quiet' }, t.accountNote),
           el('label', { class: 'ra-field' }, el('span', { class: 'ra-field-label' }, t.user), user),
           el('label', { class: 'ra-field' }, el('span', { class: 'ra-field-label' }, t.password), password),
+          where,
           trouble,
           el('div', { class: 'ra-buttons' }, ...buttons)),
       )

@@ -150,6 +150,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | A website | `api.fetch`, with `network:<domain>` |
 | The reader's Discord profile, on a computer. Not in Readahead 0.20 and older. | `api.discord` |
 | Files in one folder | `api.folder`, with `fs:folder` |
+| A server of the reader's own | `api.server` for its address, with `server:own`, and `api.fetch` |
 | A text or sound file, saved where the reader picks | `api.saveFile` |
 | Things that sync to the reader's other devices | `api.items` |
 | Things for this device only | `api.data` |
@@ -287,6 +288,7 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 | --- | --- |
 | `fs:folder` | Read and write text files in one folder the reader picks, such as a notes vault. |
 | `network:<domain>` | Talk to one named website, such as `network:api.example.com`. One entry per domain. |
+| `server:own` | Talk to one server of the reader's own, whose address they type in the app's dialog. It may be at home, without https. Since Readahead 0.22. |
 
 </details>
 

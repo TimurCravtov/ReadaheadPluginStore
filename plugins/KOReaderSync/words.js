@@ -7,6 +7,8 @@ const en = {
   accountNote: 'The same account as in KOReader, under Tools › Progress sync. A new one can be made here too.',
   user: 'Username',
   password: 'Password',
+  server: (name) => `Server: ${name}`,
+  change: 'Change…',
   signIn: 'Sign in',
   signUp: 'Create account',
   signOut: 'Sign out',
@@ -34,8 +36,13 @@ const en = {
     taken: 'That username is taken, or the server takes no new accounts.',
     offline: 'KOReader’s server cannot be reached. Try again later.',
     server: 'KOReader’s server has a problem. Try again later.',
-    expired: 'KOReader’s server no longer accepts your account: sign in again',
+    expired: 'The server no longer accepts your account: sign in again',
     book: 'The place in this book could not be read',
+  },
+  /** With the reader's own server. */
+  own: {
+    offline: 'Your server cannot be reached. Check its address, and that it is on.',
+    server: 'Your server did not answer as a KOReader sync server does. Check its address.',
   },
 }
 
@@ -46,6 +53,8 @@ const es = {
   accountNote: 'La misma cuenta que en KOReader, en Herramientas › Progress sync. Aquí también puedes crear una.',
   user: 'Usuario',
   password: 'Contraseña',
+  server: (name) => `Servidor: ${name}`,
+  change: 'Cambiar…',
   signIn: 'Iniciar sesión',
   signUp: 'Crear cuenta',
   signOut: 'Cerrar sesión',
@@ -73,8 +82,12 @@ const es = {
     taken: 'Ese usuario ya existe, o el servidor no admite cuentas nuevas.',
     offline: 'No se puede conectar con el servidor de KOReader. Inténtalo más tarde.',
     server: 'El servidor de KOReader tiene un problema. Inténtalo más tarde.',
-    expired: 'El servidor de KOReader ya no acepta tu cuenta: inicia sesión de nuevo',
+    expired: 'El servidor ya no acepta tu cuenta: inicia sesión de nuevo',
     book: 'No se pudo leer la posición en este libro',
+  },
+  own: {
+    offline: 'No se puede conectar con tu servidor. Comprueba la dirección y que esté encendido.',
+    server: 'Tu servidor no respondió como un servidor de KOReader. Comprueba la dirección.',
   },
 }
 
@@ -85,6 +98,8 @@ const fr = {
   accountNote: 'Le même compte que dans KOReader, sous Outils › Progress sync. Vous pouvez aussi en créer un ici.',
   user: 'Nom d’utilisateur',
   password: 'Mot de passe',
+  server: (name) => `Serveur : ${name}`,
+  change: 'Modifier…',
   signIn: 'Se connecter',
   signUp: 'Créer un compte',
   signOut: 'Se déconnecter',
@@ -112,8 +127,12 @@ const fr = {
     taken: 'Ce nom est déjà pris, ou le serveur n’accepte pas de nouveaux comptes.',
     offline: 'Le serveur de KOReader est injoignable. Réessayez plus tard.',
     server: 'Le serveur de KOReader a un problème. Réessayez plus tard.',
-    expired: 'Le serveur de KOReader n’accepte plus votre compte : reconnectez-vous',
+    expired: 'Le serveur n’accepte plus votre compte : reconnectez-vous',
     book: 'La position dans ce livre n’a pas pu être lue',
+  },
+  own: {
+    offline: 'Votre serveur est injoignable. Vérifiez son adresse et qu’il est allumé.',
+    server: 'Votre serveur n’a pas répondu comme un serveur KOReader. Vérifiez son adresse.',
   },
 }
 
@@ -124,6 +143,8 @@ const ro = {
   accountNote: 'Același cont ca în KOReader, la Instrumente › Progress sync. Poți crea unul nou și aici.',
   user: 'Nume de utilizator',
   password: 'Parolă',
+  server: (name) => `Server: ${name}`,
+  change: 'Schimbă…',
   signIn: 'Conectare',
   signUp: 'Creează cont',
   signOut: 'Deconectare',
@@ -151,8 +172,12 @@ const ro = {
     taken: 'Numele este deja folosit sau serverul nu acceptă conturi noi.',
     offline: 'Serverul KOReader nu poate fi accesat. Încearcă mai târziu.',
     server: 'Serverul KOReader are o problemă. Încearcă mai târziu.',
-    expired: 'Serverul KOReader nu mai acceptă contul tău: conectează-te din nou',
+    expired: 'Serverul nu mai acceptă contul tău: conectează-te din nou',
     book: 'Locul din această carte nu a putut fi citit',
+  },
+  own: {
+    offline: 'Serverul tău nu poate fi accesat. Verifică adresa și dacă este pornit.',
+    server: 'Serverul tău nu a răspuns ca un server KOReader. Verifică adresa.',
   },
 }
 
@@ -163,6 +188,8 @@ const ru = {
   accountNote: 'Тот же аккаунт, что и в KOReader: Инструменты › Progress sync. Новый можно создать и здесь.',
   user: 'Имя пользователя',
   password: 'Пароль',
+  server: (name) => `Сервер: ${name}`,
+  change: 'Изменить…',
   signIn: 'Войти',
   signUp: 'Создать аккаунт',
   signOut: 'Выйти',
@@ -190,8 +217,12 @@ const ru = {
     taken: 'Это имя занято, или сервер не принимает новые аккаунты.',
     offline: 'Сервер KOReader недоступен. Попробуйте позже.',
     server: 'На сервере KOReader неполадки. Попробуйте позже.',
-    expired: 'Сервер KOReader больше не принимает ваш аккаунт: войдите снова',
+    expired: 'Сервер больше не принимает ваш аккаунт: войдите снова',
     book: 'Не удалось определить место в этой книге',
+  },
+  own: {
+    offline: 'Ваш сервер недоступен. Проверьте адрес и включён ли он.',
+    server: 'Ваш сервер ответил не так, как сервер KOReader. Проверьте адрес.',
   },
 }
 

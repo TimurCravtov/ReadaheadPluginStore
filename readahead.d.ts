@@ -21,6 +21,8 @@ export interface Api {
     mobile: boolean
     /** Whether `api.folder` can be used: only on a computer, not on a phone or in the web version. */
     folders: boolean
+    /** Whether `api.server` can be used: not in the web version. Since Readahead 0.22. */
+    servers: boolean
     /** A book can have a window of its own. Do what needs doing only once (a sync at the start) in 'library'. */
     window: 'library' | 'book'
   }
@@ -336,6 +338,16 @@ export interface Api {
      */
     set(what: { details: string; state?: string; since?: number; image?: string }): Promise<void>
     clear(): Promise<void>
+  }
+  /**
+   * A server of the reader's own, which `api.fetch` can then reach at its address and below it: also one at home, on
+   * http:// or another port. Only the reader types the address, in the app's own dialog. Since Readahead 0.22. [server:own]
+   */
+  server: {
+    /** With a / at the end. null if there is none. */
+    address(): Promise<string | null>
+    /** Ask for it. Gives the one there is afterwards: the old one if the reader changed nothing, null for none. */
+    choose(): Promise<string | null>
   }
   /** Text files in the one folder the reader picks, where `api.app.folders` is true. [fs:folder] */
   folder: {
