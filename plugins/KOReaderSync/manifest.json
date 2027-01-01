@@ -5,6 +5,7 @@
   "author": "Readahead",
   "authorUrl": "https://readaheadnow.com/",
   "minAppVersion": "0.22.0",
+  "tags": ["sync", "e-reader"],
   "permissions": ["library:read", "library:files", "network:sync.koreader.rocks", "server:own"],
   "settings": [
     {

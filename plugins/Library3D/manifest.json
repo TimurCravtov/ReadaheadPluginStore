@@ -4,6 +4,7 @@
   "version": "1.1.0",
   "author": "Readahead",
   "authorUrl": "https://readaheadnow.com/",
+  "tags": ["menu-view", "3d", "fun"],
   "permissions": ["library:read"],
   "settings": [
     {

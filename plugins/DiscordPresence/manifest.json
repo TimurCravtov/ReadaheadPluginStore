@@ -5,6 +5,7 @@
   "author": "Readahead",
   "authorUrl": "https://readaheadnow.com/",
   "minAppVersion": "0.21.0",
+  "tags": ["social"],
   "permissions": ["library:read", "discord", "network:openlibrary.org", "network:covers.openlibrary.org"],
   "settings": [
     { "key": "title", "name": "Show the title", "type": "toggle", "default": true },

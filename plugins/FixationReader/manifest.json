@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "author": "Readahead",
   "authorUrl": "https://readaheadnow.com/",
+  "tags": ["reading", "accessibility"],
   "permissions": ["reader:content"],
   "settings": [
     { "key": "on", "name": "Bold word starts", "type": "toggle", "default": true },

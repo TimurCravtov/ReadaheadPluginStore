@@ -5,5 +5,6 @@
   "author": "Readahead",
   "authorUrl": "https://readaheadnow.com/",
   "onDemand": true,
+  "tags": ["pdf", "tools", "convert", "ocr"],
   "permissions": ["library:read", "library:files", "library:add"]
 }

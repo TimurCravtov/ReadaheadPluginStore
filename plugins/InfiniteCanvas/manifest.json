@@ -5,6 +5,7 @@
   "author": "Readahead",
   "authorUrl": "https://readaheadnow.com/",
   "onDemand": true,
+  "tags": ["notes", "drawing", "highlights"],
   "permissions": ["library:read", "reader:selection", "highlights:read", "characters:read"],
   "settings": [
     {

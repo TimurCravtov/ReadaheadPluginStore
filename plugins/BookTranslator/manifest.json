@@ -6,6 +6,7 @@
   "authorUrl": "https://readaheadnow.com/",
   "minAppVersion": "0.18.0",
   "onDemand": true,
+  "tags": ["translation", "convert", "offline"],
   "permissions": [
     "library:read",
     "library:files",
