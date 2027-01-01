@@ -1,0 +1,10 @@
+{
+  "id": "ObsidianNotes",
+  "name": "Obsidian Notes",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "minAppVersion": "0.20.0",
+  "tags": ["notes", "highlights", "sync", "export"],
+  "permissions": ["fs:folder", "library:read", "library:files", "highlights:read", "bookmarks:read", "characters:read", "stats:read"]
+}
