@@ -90,7 +90,7 @@ function checkReadme(text, permissions) {
   return errors
 }
 
-const FIELDS = ['id', 'name', 'version', 'author', 'authorUrl', 'minAppVersion', 'onDemand', 'permissions', 'settings']
+const FIELDS = ['id', 'name', 'version', 'author', 'authorUrl', 'tags', 'minAppVersion', 'onDemand', 'permissions', 'settings']
 const SETTING = ['key', 'name', 'description', 'type', 'default', 'secret', 'min', 'max', 'step', 'options']
 
 /** The app passes over a field it does not know, so a typo in one is easy to miss. */
