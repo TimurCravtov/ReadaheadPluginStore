@@ -1,0 +1,11 @@
+{
+  "id": "AudiobookSync",
+  "name": "Audiobook Sync",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "minAppVersion": "0.23.0",
+  "onDemand": true,
+  "tags": ["audio", "epub", "convert", "offline"],
+  "permissions": ["library:read", "library:files", "library:add", "network:raw.githubusercontent.com"]
+}
