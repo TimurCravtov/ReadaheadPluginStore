@@ -97,6 +97,7 @@ A plugin is plain JavaScript, with nothing to build. `manifest.json` names it an
   "version": "1.0.0",
   "author": "Your name",
   "authorUrl": "https://example.com",
+  "tags": ["notes", "highlights"],
   "permissions": ["highlights:read"],
   "settings": [
     { "key": "color", "name": "Color", "type": "color", "default": "#4fb866" }
@@ -104,7 +105,25 @@ A plugin is plain JavaScript, with nothing to build. `manifest.json` names it an
 }
 ```
 
-`author`, `authorUrl`, `settings` and `minAppVersion` can be left out. `author` is who looks after the plugin, not a list of everyone who worked on it: GitHub's history has that. `authorUrl` is your website, or your page on GitHub or anywhere else: the name in Readahead leads there. It must start with `https://`. Readahead draws the settings and keeps their values. A setting is a `toggle`, `text`, `number` (with `min`, `max` and `step`), `select` (with `options`) or `color`. A `text` with `"secret": true` is for a key or a password: it is shown as dots, but is kept in the app's database as it is, not encrypted.
+`author`, `authorUrl`, `tags`, `settings` and `minAppVersion` can be left out. `author` is who looks after the plugin, not a list of everyone who worked on it: GitHub's history has that. `authorUrl` is your website, or your page on GitHub or anywhere else: the name in Readahead leads there. It must start with `https://`. Readahead draws the settings and keeps their values. A setting is a `toggle`, `text`, `number` (with `min`, `max` and `step`), `select` (with `options`) or `color`. A `text` with `"secret": true` is for a key or a password: it is shown as dots, but is kept in the app's database as it is, not encrypted.
+
+`tags` say what the plugin is about, so that readers can find it. The list can be empty. These are recommended; use another if none of them fits, in small letters and with `-` for a space:
+
+| Tags | For a plugin that |
+| --- | --- |
+| `menu-view` | shows the library another way |
+| `sync`, `e-reader` | keeps things the same in another app or on another device |
+| `reading`, `accessibility` | changes how the pages look or read |
+| `notes`, `highlights`, `drawing` | helps to write, mark or draw |
+| `dictionary`, `words`, `translation`, `learning` | explains, collects or translates words |
+| `audio` | records or plays sound |
+| `pdf`, `epub`, `comics` | is for books of one format |
+| `convert`, `tools`, `ocr` | changes files, or reads scanned pages |
+| `import`, `export` | brings books or notes in, or takes them out |
+| `statistics`, `goals` | is about how much one reads |
+| `social` | shares something with others |
+| `offline` | does on the device what usually needs the network |
+| `3d`, `pixel-art`, `fun` | is there to look good or to play |
 
 A plugin that only waits for a click can say `"onDemand": true`. It is then started when something it added is first used, not with the app, and hears no events before that.
 
