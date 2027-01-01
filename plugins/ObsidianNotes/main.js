@@ -1,7 +1,7 @@
 // The highlights, notes, bookmarks and characters of books, as notes in an Obsidian vault. send.js writes them, note/ has
 // the templates and the part of a note that is the plugin's, and view.js is where it is set up.
 
-import { sender } from './send.js'
+import { sender, WAITS } from './send.js'
 import { openStore } from './store.js'
 import { noteDialog, setupDialog } from './view.js'
 import { wordsIn } from './words.js'
@@ -47,11 +47,8 @@ export default {
       let [done, failed] = [0, null]
       api.notice(t.sending)
       for (const book of books) {
-        const lists = await Promise.all([api.highlights.list(book.id), api.bookmarks.list(book.id), api.characters.list(book.id)])
-        if (!lists.some((l) => l.length)) continue
         try {
-          await send(book.id, { isByHand: true })
-          done++
+          if (await send(book.id, { isByHand: true, isAsked: false })) done++
         } catch (e) {
           failed ??= e
           console.warn(`Obsidian Notes: “${book.title}”:`, e)
@@ -81,8 +78,9 @@ export default {
       const { auto, since } = store.setup()
       if (!auto || !since || !(await api.folder.path())) return
       try {
-        await send(id)
+        const sent = await send(id)
         isTold = false
+        return sent
       } catch (e) {
         console.warn('Obsidian Notes:', e)
         if (isTold) return
@@ -103,8 +101,7 @@ export default {
       for (const book of await api.library.books()) {
         const isNew = (book.lastReadAt ?? 0) > since
         if (was.get(book.id) === book.lastReadAt || (!store.book(book.id).path && !isNew)) continue
-        was.set(book.id, book.lastReadAt)
-        await quietly(book.id)
+        if ((await quietly(book.id)) !== WAITS) was.set(book.id, book.lastReadAt)
       }
     }
     api.on('library', () => wait('library', LATER, lookAgain))

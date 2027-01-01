@@ -22,8 +22,15 @@ export async function openStore(api, t) {
     saveSetup: (setup) => set('setup', setup),
     /** { own, path, mode, sent }: the note the reader chose for this book, and where its part was written and with what. */
     book: (id) => items[`book:${id}`] ?? {},
-    /** A book with a part in this note, if there is one. */
-    bookIn: (path) => Object.keys(items).find((k) => k.startsWith('book:') && items[k].path === path)?.slice(5),
+    /** What this device wrote in this vault: { path, sent } by the book. A note that only another device wrote may not have
+     *  got here yet, or be in a vault of its own: that it is missing here does not mean that the reader deleted it. */
+    here: (vault) => (data.here?.vault === vault ? data.here.notes : {}),
+    async wroteHere(vault, id, note) {
+      const notes = this.here(vault)
+      if (JSON.stringify(notes[id]) === JSON.stringify(note)) return
+      data = { ...data, here: { vault, notes: { ...notes, [id]: note } } }
+      await api.data.save(data)
+    },
     saveBook: (id, about) => set(`book:${id}`, about),
     chapters: (id) => data.chapters?.[id],
     async saveChapters(id, list) {

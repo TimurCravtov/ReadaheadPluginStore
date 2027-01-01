@@ -1,6 +1,6 @@
 // What can be put in the templates, and how each of a book's things is written with them.
 import { shortOf } from './note/part.js'
-import { fill, Passage } from './note/template.js'
+import { fill, namesIn, Passage } from './note/template.js'
 
 /** The names there are, for each template. */
 export const NAMES = {
@@ -90,7 +90,7 @@ export function valuesOf(t, book, { highlights = [], bookmarks = [], characters 
 
 const byPlace = (a, b) => (a.progress ?? 2) - (b.progress ?? 2) || a.createdAt - b.createdAt
 
-/** A book's part of a note: { content, pieces }, where the pieces are its highlights, bookmarks and characters. */
+/** A book's part of a note: { content, pieces }, where the pieces are the highlights, bookmarks and characters in it. */
 export function contentOf(templates, which, values, { book, highlights, bookmarks, characters, chapters }, options) {
   const chapterOf = (section) => chapters?.[section] ?? ''
   const pageOf = (x) => (book.format === 'pdf' || book.format === 'cbz' ? x.section + 1 : null)
@@ -114,5 +114,8 @@ export function contentOf(templates, which, values, { book, highlights, bookmark
   })
   const lines = (pieces) => pieces.map((p) => p.written).join(pieces.some((p) => p.written.includes('\n')) ? '\n\n' : '\n')
   const content = fill(templates[which], { ...values, highlights: passages.filter(Boolean).join('\n\n'), bookmarks: lines(places), characters: lines(people) }, options)
-  return { content: content.replace(/\n{3,}/g, '\n\n').trim(), pieces: [...marked, ...places, ...people].filter((p) => p.written) }
+  // Bookmarks are no news for a note that only has the highlights.
+  const shown = new Set(namesIn(templates[which]))
+  const pieces = [...(shown.has('highlights') ? marked : []), ...(shown.has('bookmarks') ? places : []), ...(shown.has('characters') ? people : [])]
+  return { content: content.replace(/\n{3,}/g, '\n\n').trim(), pieces: pieces.filter((p) => p.written) }
 }

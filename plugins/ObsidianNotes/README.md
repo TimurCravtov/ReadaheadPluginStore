@@ -26,7 +26,7 @@ Run the command **Set up Obsidian notes** (Ctrl+P), pick your vault, and choose 
 
 Each highlight ends in `^{{id}}`, so you can link to it from any note: `[[Dune#^ra-1a2b3c4d]]`. Properties that change as you read, such as `progress` and `status`, are kept up to date in the note too. Take one out of a note, and it stays out.
 
-**What to know.** It goes one way, from Readahead to Obsidian: a change in the vault does not come back. Chapter names are there in EPUBs. Page numbers are there in PDFs and comics. It works on a computer. On a phone and in the web version, **Save notes for Obsidian** saves a book's note as a file instead, and highlights you make there reach the vault once Readahead on your computer has synced.
+**What to know.** It goes one way, from Readahead to Obsidian: a change in the vault does not come back. Chapter names are there in EPUBs. Page numbers are there in PDFs and comics. It works on a computer, and on Android since Readahead 0.23. On Android, the vault has to be in the phone's storage, which Obsidian offers when you make one, and not inside Obsidian itself. On an iPhone and in the web version, **Save notes for Obsidian** saves a book's note as a file instead, and highlights you make there reach the vault once Readahead on your computer has synced.
 
 **Permissions.** `fs:folder` to write in the one folder you pick, and only text files. `library:read`, `highlights:read`, `bookmarks:read`, `characters:read` and `stats:read` for what goes into the notes. `library:files` to read the names of the chapters. It does not use the network.
 

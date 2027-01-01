@@ -8,9 +8,23 @@ import { contentOf, valuesOf } from './values.js'
 
 /** Larger books, such as those with sound in them, are not opened just for the names of their chapters. */
 const LARGEST = 80e6
+/** Looking for a note that is gone means reading the whole vault: not again for each highlight. */
+const LOOK_AGAIN = 10 * 60_000
+/** Not written now, but worth trying again once more has come from the reader's other devices. */
+export const WAITS = 'waits'
 
 export function sender(api, t, store) {
   const options = { language: api.app.language }
+
+  const gone = new Map()
+  /** Where a note went, or null. */
+  async function moved(key, path, isByHand) {
+    if (!isByHand && Date.now() - (gone.get(path) ?? -Infinity) < LOOK_AGAIN) return null
+    const to = await findNote(api, key, path)
+    if (to) gone.delete(path)
+    else gone.set(path, Date.now())
+    return to
+  }
 
   /** All there is about a book that the templates ask for. */
   async function gather(book, templates) {
@@ -44,26 +58,26 @@ export function sender(api, t, store) {
   }
 
   /** The note a book's part belongs in. */
-  async function placeOf(book, all, templates, isByHand) {
+  async function placeOf(book, all, templates, isByHand, here) {
     const { mode, file } = store.setup()
     const { own, path, mode: was } = store.book(book.id)
     if (own || mode === 'shared') {
       const to = own ?? file
-      const other = store.bookIn(to)
+      const other = Object.keys(here).find((id) => here[id].path === to)
       if (!other || (await api.folder.read(to)) != null) return { path: to, isShared: true }
-      const moved = await findNote(api, shortOf(other), to)
-      if (!moved) return isByHand ? { path: to, isShared: true } : null
-      if (own) await store.saveBook(book.id, { ...store.book(book.id), own: moved })
-      else await store.saveSetup({ ...store.setup(), file: moved })
-      return { path: moved, isShared: true, isMoved: path === to }
+      const now = await moved(shortOf(other), to, isByHand)
+      if (!now) return isByHand ? { path: to, isShared: true } : null
+      if (own) await store.saveBook(book.id, { ...store.book(book.id), own: now })
+      else await store.saveSetup({ ...store.setup(), file: now })
+      return { path: now, isShared: true, isMoved: path === to }
     }
     const key = shortOf(book.id)
     if (path && was === 'each') {
       if ((await api.folder.read(path)) != null) return { path }
-      const moved = await findNote(api, key, path)
-      if (moved) return { path: moved, isMoved: true }
+      const now = await moved(key, path, isByHand)
+      if (now) return { path: now, isMoved: true }
       // The reader deleted it: it only comes back when they ask for it.
-      if (!isByHand) return null
+      if (!isByHand && here[book.id]?.path === path) return null
     }
     // Another book with the same name has that note: this one gets a number.
     const first = pathOf(templates.name, all.values, options)
@@ -74,23 +88,25 @@ export function sender(api, t, store) {
     }
   }
 
-  async function write(id, isByHand) {
+  async function write(id, isByHand, isAsked) {
     const templates = store.templates()
     const book = await api.library.book(id)
     const all = await gather(book, templates)
-    const count = all.highlights.length + all.bookmarks.length + all.characters.length
-    if (!count && !store.book(id).path && !isByHand) return null
-    const place = await placeOf(book, all, templates, isByHand)
+    const vault = await api.folder.path()
+    const here = store.here(vault)
+    // Nothing to say about this book: no note is made for that.
+    const inShared = store.book(id).own || store.setup().mode === 'shared'
+    if (!isAsked && !here[id] && !contentOf(templates, inShared ? 'contentShared' : 'content', all.values, all, options).pieces.length) return null
+    const place = await placeOf(book, all, templates, isByHand, here)
     if (!place) return null
     const { path, isShared, isMoved } = place
     const old = store.book(id)
     const key = shortOf(id)
     const { content, pieces } = contentOf(templates, isShared ? 'contentShared' : 'content', all.values, all, options)
-    const sent = old.path === path || isMoved ? (old.sent ?? []) : []
-    let note = await openNote(api, path)
-    let isNew = false
-    if (!note) {
-      isNew = true
+    const note = await openNote(api, path)
+    const isNew = !note
+    const sent = !isNew && (old.path === path || isMoved) ? (old.sent ?? []) : []
+    if (isNew) {
       // Made empty and then filled in like any other, so that the part has its marks.
       const SPOT = `readahead-${key}-goes-here`
       const whole = isShared ? SPOT : newNote(templates.note.includes('{{') && namesIn(templates.note).has('content') ? templates.note : `${templates.note}\n\n{{content}}`, { ...all.values, content: SPOT }, options)
@@ -99,26 +115,32 @@ export function sender(api, t, store) {
       await api.folder.write(path, `${before}${part}${after.join('') || '\n'}`)
     } else {
       // Taken out by the reader: it is only put back when they ask for it.
-      if (!isByHand && (old.path === path || isMoved) && !findPart(note.text, key)) return null
+      if (!isByHand && (here[id]?.path === path || isMoved) && !findPart(note.text, key)) return null
+      // Another device wrote highlights that have not got here yet. Without them, they would be taken out of its note.
+      const known = new Set([...pieces.map((p) => p.id), ...(here[id]?.sent ?? [])])
+      if (!isByHand && findPart(note.text, key) && sent.some((s) => !known.has(s))) return WAITS
       const { text, how } = withPart(note.text, key, { content, pieces, sent })
       if (how === 'broken') throw new Trouble('broken', path)
       await note.save(isShared ? text : withProperties(text, templates.note, all.values, options))
     }
     const before = new Set(sent)
-    await store.saveBook(id, { ...old, path, mode: isShared ? 'shared' : 'each', sent: pieces.map((p) => p.id) })
-    return { path, isNew, added: pieces.filter((p) => !before.has(p.id)).length, count }
+    const now = pieces.map((p) => p.id)
+    await store.wroteHere(vault, id, { path, sent: now })
+    await store.saveBook(id, { ...old, path, mode: isShared ? 'shared' : 'each', sent: now })
+    return { path, isNew, added: pieces.filter((p) => !before.has(p.id)).length, count: pieces.length }
   }
 
   // One at a time: several books may be in the same note.
   let last = Promise.resolve()
-  function send(id, { isByHand = false } = {}) {
+  /** `isByHand`: the reader asked for it. `isAsked`: and for this very book, so it gets a note even if it is empty. */
+  function send(id, { isByHand = false, isAsked = isByHand } = {}) {
     const next = last.then(async () => {
       try {
-        return await write(id, isByHand)
+        return await write(id, isByHand, isAsked)
       } catch (e) {
         if (e?.why !== 'busy') throw e
         await new Promise((r) => setTimeout(r, 1500))
-        return write(id, isByHand)
+        return write(id, isByHand, isAsked)
       }
     })
     last = next.catch(() => {})
