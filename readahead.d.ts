@@ -49,7 +49,10 @@ export interface Api {
     name: string
     /** The name of one of the app's icons. */
     icon?: string
-    /** Such as 'Ctrl+Shift+B'. It needs Ctrl or Alt, and cannot be one the app uses. */
+    /**
+     * Such as 'Ctrl+Shift+B'. It needs Ctrl or Alt, and cannot be one the app uses. Since Readahead 0.23 the reader can set
+     * others, in Settings → Plugins, so do not write the keys anywhere yourself.
+     */
     hotkey?: string
     /** 'book': only while a book is open. 'library': only while none is. */
     where?: 'book' | 'library'
@@ -68,6 +71,20 @@ export interface Api {
   addSource(source: { id: string; name: string; about?: string; icon?: string; run(): unknown }): Added
   /** A button over selected words. On a phone it is a line in the list behind the menu's arrow, so give it a clear name. [reader:selection] */
   addSelectionAction(action: { id: string; name: string; icon?: string; run(selection: Selection): unknown }): Added
+  /**
+   * A see-through layer over the pages of the open PDF or comic, to draw on. `open` gets an empty element as large as the
+   * reader, and where the pages are. While it is shown every press goes to it and none to the book, so show it only when the
+   * reader asks, and give them a way out (Esc hides it too, unless you `preventDefault` it). The wheel scrolls and zooms the
+   * pages as usual. `show` fails where there are no pages, as in an EPUB. Since Readahead 0.23: look whether
+   * `api.addPageLayer` is there, or set `minAppVersion`. [reader:draw]
+   */
+  addPageLayer(layer: {
+    id: string
+    name: string
+    icon?: string
+    open(element: HTMLElement, layer: PageLayer): unknown
+    close?(): unknown
+  }): Added & { show(): Promise<void>; hide(): Promise<void> }
   /** A panel at the side. `open` gets an empty element to fill each time it is shown. */
   addPanel(panel: {
     id: string
@@ -494,6 +511,25 @@ export interface Position {
   chapter: string
   page: number | null
   pages: number | null
+}
+
+/** What a layer over the pages knows of them, and can do. Places are in pixels, from the top left of the layer. */
+export interface PageLayer {
+  /** The pages on screen. `index` is from 0, `scale` is the pixels to a point of the PDF, and `shown` the part that is not cut off. */
+  readonly pages: { index: number; x: number; y: number; width: number; height: number; scale: number; shown: { x: number; y: number; width: number; height: number } }[]
+  /** The pages are shown dark, so what you draw has to be inverted to look as it will in the file. */
+  readonly inverted: boolean
+  /** The pages are under each other. If not, turn them with `api.reader.next` and `previous`. */
+  readonly scrolls: boolean
+  /** Another number each time the book is opened anew, as after `api.library.replace`. */
+  readonly opened: number
+  /** Called when any of the above changes, as often as the screen is drawn. Gives back what stops it. */
+  onMove(run: () => unknown): () => void
+  scrollBy(dx: number, dy: number): Promise<void>
+  /** Make the pages `ratio` times as large, around a place. */
+  zoomBy(ratio: number, around: { x: number; y: number }): Promise<void>
+  /** Leave these annotations of the PDF out of its pages until the layer closes, to draw them yourself. Ids as in pdf.js: '12R'. */
+  hideMarks(ids: string[]): Promise<void>
 }
 
 export interface Selection {

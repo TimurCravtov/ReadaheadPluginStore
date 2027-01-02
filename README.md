@@ -158,11 +158,12 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | A dialog | `api.openDialog` |
 | A panel at the side | `api.addPanel` |
 | A page with the whole window, and a button for it in the library's title bar | `api.addPage` |
+| A see-through layer over the pages of a PDF or comic, to draw on. Since Readahead 0.23. | `api.addPageLayer`, with `reader:draw` |
 | That page in a tab, among the books or beside one | `openTab` of what `api.addPage` gives |
 | Another way to show the whole library, in place of the shelf | `api.addLibraryView` |
 | A widget at the top of the library, beside Continue reading | `api.addWidget` |
 | A small picture at the end of words in a book, and a button under them in the lists of notes | `api.addSigns` |
-| The list of commands (Ctrl+P), with a hotkey | `api.addCommand` |
+| The list of commands (Ctrl+P), with a hotkey the reader can change | `api.addCommand` |
 | The settings over an open book, in the Plugins tab | `settings` in the manifest, and commands |
 | Books, highlights, bookmarks and characters | `api.library`, `api.highlights`, `api.bookmarks`, `api.characters` |
 | Opening a book, at a place in it | `api.library.open` |
@@ -254,6 +255,7 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 | `reader:content` | Read the text of the open book, and change how its pages look, such as bolding or coloring words. It does not change the words. |
 | `reader:selection` | Add a button over selected words, and get those words when it is pressed. |
 
+| `reader:draw` | Draw over the pages of the open PDF or comic, while the reader has that turned on. It does not read or change them. Since Readahead 0.23. |
 </details>
 
 <details>
