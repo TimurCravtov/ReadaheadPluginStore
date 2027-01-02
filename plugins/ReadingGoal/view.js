@@ -1,4 +1,5 @@
 // The page with the goals, and the dialog to set them.
+import { cardsOf } from './cards.js'
 import { choiceOf } from './choice.js'
 import { dayAt, dayOf, MEASURES, plusDays, USUAL, weekday } from './goals.js'
 
@@ -51,6 +52,20 @@ export function goalsPage(api, t, goals, setUp) {
     ]
   }
 
+  /** Make a picture of a goal, in the app's own dialog for that. Readahead has it since 0.23. */
+  function share(id) {
+    if (!api.shareCard) return null
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    for (const [key, value] of Object.entries({ viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': true })) svg.setAttribute(key, value)
+    // The app's picture for it.
+    for (const d of ['M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', 'M7.4 10a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0', 'M20 16l-4.5-4.5L7 19']) {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      path.setAttribute('d', d)
+      svg.append(path)
+    }
+    return el('button', { class: 'ghost nav', title: t.share, 'aria-label': t.share, onclick: () => api.shareCard({ cards: cardsOf(t, goals), show: id }) }, svg)
+  }
+
   /** On the first of the cards. */
   const change = () => el('button', { onclick: setUp }, t.change)
 
@@ -59,7 +74,7 @@ export function goalsPage(api, t, goals, setUp) {
     if (!goal) return null
     const { now, best } = goals.streaks()
     return el('section', { class: 'card' },
-      el('div', { class: 'head' }, el('h2', {}, t.today), change()),
+      el('div', { class: 'head' }, el('h2', {}, t.today), share('day'), change()),
       el('div', { class: 'today' },
         ring(Math.min(1, done / goal.amount), el('strong', {}, t.number(done)), el('small', {}, t.of[goal.measure](goal.amount))),
         el('div', { class: 'says' },
@@ -82,7 +97,7 @@ export function goalsPage(api, t, goals, setUp) {
         el('button', { class: 'ghost', onclick: () => goals.leaveOut(year, b.id, !isOut) }, isOut ? t.count : t.leaveOut),
       )
     return el('section', { class: 'card' },
-      el('div', { class: 'head' }, el('h2', {}, t.booksIn(year)), !goals.today().goal && change()),
+      el('div', { class: 'head' }, el('h2', {}, t.booksIn(year)), goal > 0 && share('year'), !goals.today().goal && change()),
       el('div', { class: 'year' },
         el('strong', {}, goal ? t.doneOf.books(counted.length, goal) : t.books(counted.length)),
         goal > 0 && el('div', { class: 'bar' }, el('i', { style: { width: `${Math.min(100, (counted.length / goal) * 100)}%` } })),

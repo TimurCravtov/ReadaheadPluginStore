@@ -53,6 +53,16 @@ export function streaks(days, list, today) {
   return { now: last === today || last === plusDays(today, -1) ? run : 0, best }
 }
 
+/** The days of a calendar, as { day: 0 to 4 }: 4 is a day with the goal reached, and 1 to 3 are how near it came. */
+export function levelsOf(days, list, from, to) {
+  const levels = {}
+  for (let day = from; day <= to; day = plusDays(day, 1)) {
+    const { goal, done, isMet } = dayAt(days, list, day)
+    if (done) levels[day] = isMet ? 4 : Math.min(3, Math.ceil((done / goal.amount) * 3))
+  }
+  return levels
+}
+
 // ---- The goal of the year
 
 /**

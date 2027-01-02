@@ -10,6 +10,8 @@ Press the star in your library's title bar, or run **Set reading goals** (Ctrl+P
 
 **The year.** Choose how many books you want to finish. The second widget and the page show how many you have, and whether you are ahead of an even pace or behind it. A book counts when you reach its end, or when you mark it as read. The page lists them, and **Leave out** takes one off the count, such as a book you only marked to tidy up. A book you read again counts again in another year.
 
+**Sharing.** The picture button beside a goal makes an image or a short video of it: today's goal with your streak and the last 18 weeks, or the year with a square for each book. Choose its colours and size, then save, copy or share it, as with Readahead's own statistics. This needs Readahead 0.23.
+
 **Where the numbers come from.** From Readahead's own reading statistics, on all devices that sync, and time spent listening to a book read aloud counts too. Without statistics the goal of the day stays at zero: if you turned them off, or hid a book from them, that reading is not counted. A book with no statistics counts in the year you last opened it.
 
 Your goals sync to your other devices.

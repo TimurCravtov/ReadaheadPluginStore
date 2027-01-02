@@ -3,6 +3,7 @@ export const LOOK = `
   .card { display: flex; flex-direction: column; gap: 1rem; padding: 1.1rem 1.2rem; border-radius: 16px; background: color-mix(in srgb, var(--fg) 4.5%, transparent); }
   .head { display: flex; align-items: center; gap: 0.75rem; min-height: 30px; }
   .head h2 { flex: 1; min-width: 0; }
+  .head .nav svg { display: block; }
   .today { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; }
   .ring { position: relative; flex-shrink: 0; width: 132px; height: 132px; display: grid; place-items: center; text-align: center; }
   .ring svg { position: absolute; inset: 0; rotate: -90deg; }
