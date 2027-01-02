@@ -1,0 +1,45 @@
+{
+  "id": "TerminalTheme",
+  "name": "Terminal Theme",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "minAppVersion": "0.23.0",
+  "tags": ["theme", "fun"],
+  "permissions": ["app:theme"],
+  "settings": [
+    {
+      "key": "scheme",
+      "name": "Screen color",
+      "description": "With a light theme in Readahead, it is printed on paper instead.",
+      "type": "select",
+      "default": "green",
+      "options": [
+        { "value": "green", "name": "Green" },
+        { "value": "amber", "name": "Amber" },
+        { "value": "white", "name": "White" }
+      ]
+    },
+    {
+      "key": "covers",
+      "name": "Covers in the color of the screen",
+      "description": "Point at one to see it as it is.",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "glow",
+      "name": "Glowing letters",
+      "description": "On a dark screen only.",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "lines",
+      "name": "Scan lines",
+      "description": "The fine lines of an old screen. Never over an open book.",
+      "type": "toggle",
+      "default": true
+    }
+  ]
+}
