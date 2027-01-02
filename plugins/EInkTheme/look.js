@@ -83,6 +83,7 @@ ${all(MAIN)} { ${INVERTED} border-radius: 4px !important; ${line()} filter: none
 ${all(CHOSEN)} { ${INVERTED} }
 ${all([...MAIN, ...CHOSEN], ' *')} { color: inherit !important; }
 .book .actions .read svg { fill: currentColor !important; }
+:is(.card, .tile, .folder):not(.picked) .tick { background: var(--bg) !important; border-color: var(--fg) !important; box-shadow: none !important; }
 ${all(ON_ACCENT)} { color: var(--bg) !important; }
 @media (hover: hover) {
   ${all([...PLAIN, '.shell .ghost', '.shell .controls button', ".popover[role='menu'] button", ".select .list[role='listbox'] button", '.icon-btn'], ':hover:not(:disabled)')} { color: var(--fg) !important; background: var(--bg) !important; outline: 2px solid var(--fg) !important; outline-offset: -2px; }
