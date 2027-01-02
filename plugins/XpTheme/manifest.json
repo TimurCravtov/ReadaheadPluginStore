@@ -1,0 +1,38 @@
+{
+  "id": "XpTheme",
+  "name": "XP Theme",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "minAppVersion": "0.23.0",
+  "tags": ["theme", "fun"],
+  "permissions": ["app:theme"],
+  "settings": [
+    {
+      "key": "scheme",
+      "name": "Color scheme",
+      "description": "With a dark theme in Readahead, each has a night version.",
+      "type": "select",
+      "default": "blue",
+      "options": [
+        { "value": "blue", "name": "Blue" },
+        { "value": "olive", "name": "Olive green" },
+        { "value": "silver", "name": "Silver" }
+      ]
+    },
+    {
+      "key": "hills",
+      "name": "Hills behind the library",
+      "description": "A green hill under a blue sky, as on the desktops of the time.",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "font",
+      "name": "Tahoma",
+      "description": "The letters of the time, where the device has them. Books keep their own font.",
+      "type": "toggle",
+      "default": true
+    }
+  ]
+}

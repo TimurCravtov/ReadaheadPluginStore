@@ -65,6 +65,7 @@ They are on [the store's website](https://plugins.readaheadnow.com/) too, with t
 | [PixelRpg](plugins/PixelRpg) | Your library page in pixels, like an old RPG, with a hero who levels up as you read. |
 | [ReadingGoal](plugins/ReadingGoal) | A goal for each day, in minutes, pages or words, and one for the year, in books. |
 | [VoiceNotes](plugins/VoiceNotes) | Records a voice note on a sentence, and plays it back where you left it. |
+| [XpTheme](plugins/XpTheme) | Makes the whole app look like a computer of 2001, in blue, olive green or silver. |
 
 ## Layout
 
@@ -120,6 +121,7 @@ A plugin is plain JavaScript, with nothing to build. `manifest.json` names it an
 | `menu-view` | shows the library another way |
 | `sync`, `e-reader` | keeps things the same in another app or on another device |
 | `reading`, `accessibility` | changes how the pages look or read |
+| `theme` | changes how the whole app looks |
 | `notes`, `highlights`, `drawing` | helps to write, mark or draw |
 | `dictionary`, `words`, `translation`, `learning` | explains, collects or translates words |
 | `audio` | records or plays sound |
@@ -179,6 +181,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | Files in one folder | `api.folder`, with `fs:folder` |
 | A server of the reader's own | `api.server` for its address, with `server:own`, and `api.fetch` |
 | A picture or video of numbers the plugin counts, to share. Since Readahead 0.23. | `api.shareCard` |
+| Another look for the whole app, by day and by night. Since Readahead 0.23. | `api.setTheme`, with `app:theme` |
 | A text or sound file, saved where the reader picks | `api.saveFile` |
 | Things that sync to the reader's other devices | `api.items` |
 | Things for this device only | `api.data` |
@@ -257,6 +260,15 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 | `reader:content` | Read the text of the open book, and change how its pages look, such as bolding or coloring words. It does not change the words. |
 | `reader:selection` | Add a button over selected words, and get those words when it is pressed. |
 | `reader:draw` | Draw over the pages of the open PDF or comic, while the reader has that turned on. It does not read or change them. Since Readahead 0.23. |
+
+</details>
+
+<details>
+<summary><b>The app</b></summary>
+
+| Permission | Lets the plugin |
+| --- | --- |
+| `app:theme` | Change how the whole app looks: its colors, and its buttons, bars and menus. It does not see what is on screen, and is left out while Readahead asks you about a plugin. Since Readahead 0.23. |
 
 </details>
 
