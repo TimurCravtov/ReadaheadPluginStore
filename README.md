@@ -59,6 +59,7 @@ They are on [the store's website](https://plugins.readaheadnow.com/) too, with t
 | [Library3D](plugins/Library3D) | Your library as a cozy room to walk around in, with a fire, rain and a cat. |
 | [MetadataEnricher](plugins/MetadataEnricher) | Fills in the author, series, date and description your books lack, from Open Library. |
 | [ObsidianNotes](plugins/ObsidianNotes) | Puts your highlights and notes into your Obsidian vault, in a format of your own, and keeps them up to date. |
+| [PDFAnnotate](plugins/PDFAnnotate) | Write, draw and highlight on the pages of a PDF while you read, and save it in the PDF. |
 | [PdfToEpub](plugins/PdfToEpub) | Makes a PDF into an EPUB that flows, reads scanned pages, saves them as a searchable PDF, and cuts pictures out of them. |
 | [PdfTools](plugins/PdfTools) | 103 tools for PDFs: join, split, crop, sign, fill in, highlight, black out, change the text, read scans, make smaller, lock and convert. |
 | [PixelRpg](plugins/PixelRpg) | Your library page in pixels, like an old RPG, with a hero who levels up as you read. |
@@ -157,8 +158,8 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | The menu of the library's + button: another way to add books. Since Readahead 0.20. | `api.addSource` |
 | A dialog | `api.openDialog` |
 | A panel at the side | `api.addPanel` |
-| A page with the whole window, and a button for it in the library's title bar | `api.addPage` |
 | A see-through layer over the pages of a PDF or comic, to draw on. Since Readahead 0.23. | `api.addPageLayer`, with `reader:draw` |
+| A page with the whole window, and a button for it in the library's title bar | `api.addPage` |
 | That page in a tab, among the books or beside one | `openTab` of what `api.addPage` gives |
 | Another way to show the whole library, in place of the shelf | `api.addLibraryView` |
 | A widget at the top of the library, beside Continue reading | `api.addWidget` |
@@ -254,8 +255,8 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 | --- | --- |
 | `reader:content` | Read the text of the open book, and change how its pages look, such as bolding or coloring words. It does not change the words. |
 | `reader:selection` | Add a button over selected words, and get those words when it is pressed. |
-
 | `reader:draw` | Draw over the pages of the open PDF or comic, while the reader has that turned on. It does not read or change them. Since Readahead 0.23. |
+
 </details>
 
 <details>
