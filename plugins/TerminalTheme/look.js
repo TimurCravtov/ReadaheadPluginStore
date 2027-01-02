@@ -102,6 +102,7 @@ ${all([...WORDED, ...BOXED], ':hover:not(:disabled)')}, ${all(CHOSEN)} { ${INSID
 ${all(WORDED, ':hover:not(:disabled)::before')}, ${all(WORDED, ':hover:not(:disabled)::after')}, ${all([...WORDED, ...BOXED], ':hover:not(:disabled) svg')}, .panel .active.active:is(.align, .layout, .font, .palette) * { color: inherit !important; }
 .select .value { padding-inline: 0.7rem !important; }
 .find button, .toast button { border-radius: 0 !important; }
+.card .pin, .picked .tick, .tick.on, .drag-ghost > .count, .area b, .panel .primary, .cta, .run-btn, .dialog .go, .naming .ok, .aloud .pill button.main { color: var(--t-bg) !important; }
 button:focus-visible { outline: 1px dashed var(--t-hot) !important; outline-offset: 2px !important; }
 
 label.search, .dialog .filled, .css .code-box, .panel .address { background: var(--t-bg) !important; ${SQUARE} }
