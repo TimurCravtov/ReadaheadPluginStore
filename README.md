@@ -61,6 +61,7 @@ They are on [the store's website](https://plugins.readaheadnow.com/) too, with t
 | [PdfToEpub](plugins/PdfToEpub) | Makes a PDF into an EPUB that flows, reads scanned pages, saves them as a searchable PDF, and cuts pictures out of them. |
 | [PdfTools](plugins/PdfTools) | 103 tools for PDFs: join, split, crop, sign, fill in, highlight, black out, change the text, read scans, make smaller, lock and convert. |
 | [PixelRpg](plugins/PixelRpg) | Your library page in pixels, like an old RPG, with a hero who levels up as you read. |
+| [ReadingGoal](plugins/ReadingGoal) | A goal for each day, in minutes, pages or words, and one for the year, in books. |
 | [VoiceNotes](plugins/VoiceNotes) | Records a voice note on a sentence, and plays it back where you left it. |
 
 ## Layout

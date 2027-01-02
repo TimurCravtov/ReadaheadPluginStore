@@ -1,0 +1,13 @@
+{
+  "id": "ReadingGoal",
+  "name": "Reading Goal",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "minAppVersion": "0.20.0",
+  "tags": ["goals", "statistics"],
+  "permissions": ["library:read", "stats:read"],
+  "settings": [
+    { "key": "tell", "name": "Say when the goal of the day is reached", "type": "toggle", "default": true }
+  ]
+}
