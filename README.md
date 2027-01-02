@@ -53,6 +53,7 @@ They are on [the store's website](https://plugins.readaheadnow.com/) too, with t
 | [BookTranslator](plugins/BookTranslator) | Translates EPUB, FB2, TXT, and Markdown books offline on your device into a new EPUB. |
 | [Dictionary](plugins/Dictionary) | Looks up a word while you read, and keeps the ones worth remembering. |
 | [DiscordPresence](plugins/DiscordPresence) | Shows the book you are reading on your Discord profile. |
+| [EInkTheme](plugins/EInkTheme) | Makes the whole app clear on an e-ink screen: black on white, and nothing that moves. |
 | [FixationReader](plugins/FixationReader) | Bolds the first letters of every word, like bionic reading. |
 | [InfiniteCanvas](plugins/InfiniteCanvas) | An endless canvas for each book, for notes, arrows, drawings and pictures next to your highlights. |
 | [KOReaderSync](plugins/KOReaderSync) | Keeps your place in a book the same here and in KOReader on your e-reader. |

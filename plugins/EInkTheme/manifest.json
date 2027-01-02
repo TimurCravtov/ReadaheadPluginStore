@@ -1,0 +1,37 @@
+{
+  "id": "EInkTheme",
+  "name": "E-Ink Theme",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "minAppVersion": "0.23.0",
+  "tags": ["theme", "e-ink"],
+  "permissions": ["app:theme"],
+  "settings": [
+    {
+      "key": "paper",
+      "name": "Paper",
+      "description": "White is the clearest on an e-ink screen. Soft is easier on the eyes on any other.",
+      "type": "select",
+      "default": "white",
+      "options": [
+        { "value": "white", "name": "White" },
+        { "value": "soft", "name": "Soft" }
+      ]
+    },
+    {
+      "key": "gray",
+      "name": "Covers in black and white",
+      "description": "Turn this off if your e-ink screen has colors.",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "thick",
+      "name": "Thicker letters",
+      "description": "For a screen that draws them thin. A book has its own setting for this, under Text.",
+      "type": "toggle",
+      "default": false
+    }
+  ]
+}
