@@ -179,10 +179,11 @@ export interface Api {
    * of the reader's theme, in books too: `light` while that is a light one, `dark` while it is dark. Leave one out to keep
    * the reader's. `css` is for the rest of the app, up to 100 000 characters. It cannot load anything: no url(), @import,
    * @font-face or backslashes. `html[data-mode='dark']` in it is a dark app, and `html.mobile` a phone. The names of the
-   * app's classes can change with any version, so a theme should still be fine when a rule finds nothing.
+   * app's classes can change with any version, so a theme should still be fine when a rule finds nothing. Give a
+   * border with a variable in parts (`border-width`, `border-style`, `border-color`) if another rule part follows it.
    *
    * The app keeps the theme until the plugin is turned off, so it is there before the plugin is. It is not used while the app asks the
-   * reader whether to trust a plugin. Since Readahead 0.23: look whether `api.setTheme` is there. [app:theme]
+   * reader whether to trust a plugin, nor while a theme that was turned on later is there. Since Readahead 0.23: look whether `api.setTheme` is there. [app:theme]
    */
   setTheme(theme: { light?: ThemeColors; dark?: ThemeColors; css?: string } | null): Promise<void>
   /** A line at the foot of the window for a few seconds. */
