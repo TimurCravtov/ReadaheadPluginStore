@@ -1,0 +1,10 @@
+{
+  "id": "MetadataEnricher",
+  "name": "Metadata Enricher",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "minAppVersion": "0.23.0",
+  "tags": ["tools"],
+  "permissions": ["library:read", "library:edit", "network:openlibrary.org"]
+}
