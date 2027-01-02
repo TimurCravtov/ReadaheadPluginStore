@@ -1,0 +1,29 @@
+{
+  "id": "Flashcards",
+  "name": "Flashcards",
+  "version": "1.0.0",
+  "author": "Readahead",
+  "authorUrl": "https://readaheadnow.com/",
+  "minAppVersion": "0.20.0",
+  "tags": ["learning", "words", "highlights", "export"],
+  "permissions": ["reader:selection", "reader:content", "library:read", "highlights:read", "network:en.wiktionary.org"],
+  "settings": [
+    {
+      "key": "newADay",
+      "name": "New cards a day",
+      "description": "The others wait for the next day, so that there are never too many at once.",
+      "type": "number",
+      "default": 20,
+      "min": 1,
+      "max": 500,
+      "step": 1
+    },
+    {
+      "key": "lookUp",
+      "name": "Look up meanings",
+      "description": "Fills in what a word means, in English, from Wiktionary. Only the word is sent there.",
+      "type": "toggle",
+      "default": true
+    }
+  ]
+}
