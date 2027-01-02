@@ -178,6 +178,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | The reader's Discord profile, on a computer. Not in Readahead 0.20 and older. | `api.discord` |
 | Files in one folder | `api.folder`, with `fs:folder` |
 | A server of the reader's own | `api.server` for its address, with `server:own`, and `api.fetch` |
+| A picture or video of numbers the plugin counts, to share. Since Readahead 0.23. | `api.shareCard` |
 | A text or sound file, saved where the reader picks | `api.saveFile` |
 | Things that sync to the reader's other devices | `api.items` |
 | Things for this device only | `api.data` |

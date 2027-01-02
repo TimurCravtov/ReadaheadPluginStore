@@ -168,6 +168,12 @@ export interface Api {
    * would rather not.
    */
   saveFile(name: string, content: string | Uint8Array<ArrayBuffer>): Promise<boolean>
+  /**
+   * Show numbers as a picture to save or share, in the app's own dialog for its statistics, with its colours and sizes, and
+   * as a video. The reader goes from one card to another with buttons; `show` is the id of the first one. Since Readahead
+   * 0.23: look whether `api.shareCard` is there.
+   */
+  shareCard(share: { cards: ShareCard[]; show?: string }): Promise<void>
   /** A line at the foot of the window for a few seconds. */
   notice(message: string): Promise<void>
 
@@ -530,6 +536,27 @@ export interface PageLayer {
   zoomBy(ratio: number, around: { x: number; y: number }): Promise<void>
   /** Leave these annotations of the PDF out of its pages until the layer closes, to draw them yourself. Ids as in pdf.js: '12R'. */
   hideMarks(ids: string[]): Promise<void>
+}
+
+/** A picture for `api.shareCard`. Numbers are whole, and count up in a video. */
+export interface ShareCard {
+  id: string
+  /** On its button, when there are more. Without it, the title. */
+  name?: string
+  title: string
+  /** Under the title, such as 'Today'. */
+  about?: string
+  /** At the foot, such as the days it is of. */
+  period?: string
+  /** The large number, and what it is. */
+  main: { value: number; label: string }
+  /** Up to three more. */
+  facts?: { value: number; label: string }[]
+  chart:
+    /** Days as squares, up to a year of them: `levels` has how full each is, 0 to 4, by day ('2027-01-31'). */
+    | { kind: 'calendar'; from: string; to: string; levels: Record<string, number> }
+    /** A square for each thing to do, and `done` of them filled. */
+    | { kind: 'goal'; done: number; of: number }
 }
 
 export interface Selection {
