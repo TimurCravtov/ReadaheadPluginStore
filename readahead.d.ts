@@ -174,6 +174,17 @@ export interface Api {
    * 0.23: look whether `api.shareCard` is there.
    */
   shareCard(share: { cards: ShareCard[]; show?: string }): Promise<void>
+  /**
+   * Give the app another look, in place of what it gave before; null for the app's own. The colors take the place of those
+   * of the reader's theme, in books too: `light` while that is a light one, `dark` while it is dark. Leave one out to keep
+   * the reader's. `css` is for the rest of the app, up to 100 000 characters. It cannot load anything: no url(), @import,
+   * @font-face or backslashes. `html[data-mode='dark']` in it is a dark app, and `html.mobile` a phone. The names of the
+   * app's classes can change with any version, so a theme should still be fine when a rule finds nothing.
+   *
+   * The app keeps the theme until the plugin is turned off, so it is there before the plugin is. It is not used while the app asks the
+   * reader whether to trust a plugin. Since Readahead 0.23: look whether `api.setTheme` is there. [app:theme]
+   */
+  setTheme(theme: { light?: ThemeColors; dark?: ThemeColors; css?: string } | null): Promise<void>
   /** A line at the foot of the window for a few seconds. */
   notice(message: string): Promise<void>
 
@@ -536,6 +547,14 @@ export interface PageLayer {
   zoomBy(ratio: number, around: { x: number; y: number }): Promise<void>
   /** Leave these annotations of the PDF out of its pages until the layer closes, to draw them yourself. Ids as in pdf.js: '12R'. */
   hideMarks(ids: string[]): Promise<void>
+}
+
+/** For `api.setTheme`, each as #rrggbb: what is behind everything, the words, the quieter words, and what stands out. */
+export interface ThemeColors {
+  bg: string
+  fg: string
+  muted: string
+  accent: string
 }
 
 /** A picture for `api.shareCard`. Numbers are whole, and count up in a video. */

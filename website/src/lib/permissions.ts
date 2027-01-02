@@ -3,6 +3,7 @@ const WORDS: Record<string, string> = {
   'reader:content': 'Read the text of the book you have open, and change how it looks',
   'reader:selection': 'See the words you select, when you press its button',
   'reader:draw': 'Draw over the pages of the PDF or comic you have open, while you have it turned on',
+  'app:theme': 'Change how the whole app looks: its colors, buttons, bars and menus',
   'library:read': 'See your books: titles, authors and how far you have read',
   'library:files': 'Read the files of your books, with everything in them',
   'library:add': 'Add books to your library',
