@@ -1,0 +1,7 @@
+---
+// What a plugin is about: each leads to all the plugins with that tag.
+import { BASE } from '../lib/site'
+import { tagName } from '../lib/tags'
+const { tags } = Astro.props as { tags: string[] }
+---
+{tags.length > 0 && <p class="tags">{tags.map((tag) => <a href={`${BASE}?tag=${tag}`} data-tag={tag}>{tagName(tag)}</a>)}</p>}

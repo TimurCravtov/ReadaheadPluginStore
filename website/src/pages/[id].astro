@@ -2,7 +2,9 @@
 import { Image, getImage } from 'astro:assets'
 import Base from '../layouts/Base.astro'
 import Author from '../components/Author.astro'
+import Tags from '../components/Tags.astro'
 import { plugins, type Plugin } from '../lib/plugins'
+import { tagName } from '../lib/tags'
 import { BASE, GUIDES, ORIGIN, REPO, day, issue } from '../lib/site'
 
 export const getStaticPaths = () => plugins.map((plugin) => ({ params: { id: plugin.id }, props: { plugin } }))
@@ -20,6 +22,7 @@ const ld = {
   applicationSubCategory: 'Plugin for Readahead, an ebook reader',
   operatingSystem: 'Windows, macOS, Linux, Android, iOS, Web',
   softwareVersion: p.version,
+  ...(p.tags.length > 0 && { keywords: p.tags.map(tagName).join(', ') }),
   ...(p.updated && { dateModified: p.updated }),
   ...(p.author && { author: { '@type': p.official ? 'Organization' : 'Person', name: p.author, ...(p.authorUrl && { url: p.authorUrl }) } }),
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -33,6 +36,7 @@ const ld = {
         <h1>{p.name}</h1>
         <p class="lead" set:html={p.shortHtml} />
         <p class="by"><Author plugin={p} /></p>
+        <Tags tags={p.tags} />
       </div>
       <Image class="banner" src={p.banner} alt="" widths={[480, 720, 1080]} sizes="(max-width: 860px) 100vw, 520px" loading="eager" fetchpriority="high" />
     </div>

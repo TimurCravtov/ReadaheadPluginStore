@@ -2,7 +2,9 @@
 import { Image } from 'astro:assets'
 import Base from '../layouts/Base.astro'
 import Author from '../components/Author.astro'
-import { plugins } from '../lib/plugins'
+import Tags from '../components/Tags.astro'
+import { plugins, tagsIn } from '../lib/plugins'
+import { tagName } from '../lib/tags'
 import { BASE, READAHEAD, REPO, WEB_APP, issue } from '../lib/site'
 
 const count = `${plugins.length} ${plugins.length === 1 ? 'plugin' : 'plugins'}`
@@ -16,22 +18,26 @@ const count = `${plugins.length} ${plugins.length === 1 ? 'plugin' : 'plugins'}`
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <input type="search" name="q" placeholder="Search plugins" aria-label="Search plugins" autocomplete="off" spellcheck="false">
       </form>
+      <div class="filter" role="group" aria-label="Only plugins with a tag" hidden>
+        {tagsIn(plugins).map((tag) => <button type="button" data-tag={tag} aria-pressed="false">{tagName(tag)}</button>)}
+      </div>
       <p class="count" aria-live="polite" data-all={count}>{count}</p>
     </section>
 
     <ul class="cards">
       {plugins.map((p, i) => (
-        <li class="card" data-name={p.name} data-words={p.words}>
+        <li class="card" data-name={p.name} data-words={p.words} data-tags={p.tags.join(' ')}>
           <Image src={p.banner} alt="" widths={[400, 720, 1080]} sizes="(max-width: 700px) 100vw, (max-width: 1080px) 50vw, 350px" loading={i < 6 ? 'eager' : 'lazy'} />
           <div class="card-in">
             <h2><a href={`${BASE}${p.id}/`}>{p.name}</a></h2>
             <p class="by"><Author plugin={p} /></p>
             <p>{p.short}</p>
+            <Tags tags={p.tags} />
           </div>
         </li>
       ))}
     </ul>
-    <p class="none" hidden>No plugin for “<span></span>” yet. <a href={issue('plugin_idea')}>Suggest one</a>, or make it yourself.</p>
+    <p class="none" hidden>No plugin for <span></span> yet. <a href={issue('plugin_idea')}>Suggest one</a>, or make it yourself.</p>
 
     <section class="part" id="add">
       <h2>Add one to Readahead</h2>
@@ -61,35 +67,57 @@ const count = `${plugins.length} ${plugins.length === 1 ? 'plugin' : 'plugins'}`
 <script>
   const form = document.querySelector<HTMLFormElement>('.find')!
   const input = form.querySelector('input')!
+  const filter = document.querySelector<HTMLElement>('.filter')!
+  const tags = [...filter.querySelectorAll('button')]
   const list = document.querySelector('.cards')!
   const count = document.querySelector<HTMLElement>('.count')!
   const none = document.querySelector<HTMLElement>('.none')!
   /** Without case and accents, so that "resume" finds "Résumé". */
   const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-  const cards = [...list.querySelectorAll<HTMLElement>('.card')].map((el) => ({ el, name: plain(el.dataset.name!), words: plain(el.dataset.words!) }))
+  const cards = [...list.querySelectorAll<HTMLElement>('.card')].map((el) => ({ el, name: plain(el.dataset.name!), words: plain(el.dataset.words!), tags: el.dataset.tags!.split(' ') }))
+  /** The tag whose plugins are shown; '' for all. */
+  let tag = ''
 
   function find() {
     const typed = input.value.trim()
     const terms = plain(typed).split(/\s+/).filter(Boolean)
-    const found = cards.filter((c) => terms.every((t) => c.words.includes(t)))
+    const found = cards.filter((c) => (!tag || c.tags.includes(tag)) && terms.every((t) => c.words.includes(t)))
     // Those with the words in their name come first.
     const inName = (c: (typeof cards)[number]) => terms.length > 0 && terms.every((t) => c.name.includes(t))
     list.replaceChildren(...[...found.filter(inName), ...found.filter((c) => !inName(c))].map((c) => c.el))
-    count.textContent = typed ? `${found.length} of ${count.dataset.all}` : count.dataset.all!
+    for (const b of tags) b.ariaPressed = String(b.dataset.tag === tag)
+    count.textContent = typed || tag ? `${found.length} of ${count.dataset.all}` : count.dataset.all!
     none.hidden = found.length > 0
-    none.querySelector('span')!.textContent = typed
-    // The search is in the address, so it can be shared and is there after going back.
+    none.querySelector('span')!.textContent = [typed && `“${typed}”`, tag && `the tag ${tags.find((b) => b.dataset.tag === tag)!.textContent}`].filter(Boolean).join(' with ')
+    // The search and the tag are in the address, so they can be shared and are there after going back.
     const url = new URL(location.href)
     if (typed) url.searchParams.set('q', typed)
     else url.searchParams.delete('q')
+    if (tag) url.searchParams.set('tag', tag)
+    else url.searchParams.delete('tag')
     if (url.href !== location.href) history.replaceState(null, '', url)
   }
-  form.hidden = false
-  input.value = new URL(location.href).searchParams.get('q') ?? ''
-  if (input.value) find()
+  function pick(one: string) {
+    tag = one
+    find()
+  }
+  form.hidden = filter.hidden = false
+  const asked = new URL(location.href).searchParams
+  input.value = asked.get('q') ?? ''
+  if (tags.some((b) => b.dataset.tag === asked.get('tag'))) tag = asked.get('tag')!
+  if (input.value || tag) find()
+  for (const b of tags) b.addEventListener('click', () => pick(tag === b.dataset.tag ? '' : b.dataset.tag!))
+  // A tag on a card: without loading the page again, and up to where the tags are.
+  list.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLElement>('a[data-tag]')
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return
+    e.preventDefault()
+    pick(link.dataset.tag!)
+    form.scrollIntoView({ block: 'nearest' })
+  })
   input.addEventListener('input', find)
   form.addEventListener('submit', (e) => e.preventDefault())
-  addEventListener('pageshow', () => input.value && find())
+  addEventListener('pageshow', () => (input.value || tag) && find())
   addEventListener('keydown', (e) => {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || document.activeElement === input) return
     e.preventDefault()

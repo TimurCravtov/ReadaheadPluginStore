@@ -110,7 +110,7 @@ A plugin is plain JavaScript, with nothing to build. `manifest.json` names it an
 
 `author`, `authorUrl`, `tags`, `settings` and `minAppVersion` can be left out. Still, set `minAppVersion` to the oldest version of Readahead the plugin works in, such as the one you tried it with: the store then tells readers with an older one to update Readahead first. Plugins exist since 0.16.0. `author` is who looks after the plugin, not a list of everyone who worked on it: GitHub's history has that. `authorUrl` is your website, or your page on GitHub or anywhere else: the name in Readahead leads there. It must start with `https://`. Readahead draws the settings and keeps their values. A setting is a `toggle`, `text`, `number` (with `min`, `max` and `step`), `select` (with `options`) or `color`. A `text` with `"secret": true` is for a key or a password: it is shown as dots, but is kept in the app's database as it is, not encrypted.
 
-`tags` say what the plugin is about, so that readers can find it. The list can be empty. These are recommended; use another if none of them fits, in small letters and with `-` for a space:
+`tags` say what the plugin is about, so that readers can find it: Readahead and the store's website show them, and a press on one leaves only the plugins that have it. There can be up to 10, or none. These are recommended; use another if none of them fits, in small letters and with `-` for a space, no longer than 30 characters:
 
 | Tags | For a plugin that |
 | --- | --- |

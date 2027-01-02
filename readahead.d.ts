@@ -580,6 +580,10 @@ export interface Manifest {
   /** Such as 1.0.0. */
   version: string
   author?: string
+  /** Your website: it must start with https://. */
+  authorUrl?: string
+  /** What the plugin is about, to find it by: up to 10, in small letters and with `-` for a space. The README has a list. */
+  tags?: string[]
   minAppVersion?: string
   /**
    * Start the plugin only when something it adds is first used. Until then it is shown what it added the last time, and

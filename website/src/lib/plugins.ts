@@ -7,6 +7,7 @@ import type { ImageMetadata } from 'astro'
 import MarkdownIt from 'markdown-it'
 import { readManifest } from '../../../scripts/manifest'
 import { inWords } from './permissions'
+import { tagName } from './tags'
 
 const FOLDER = resolve(process.cwd(), '../plugins')
 const BANNERS = import.meta.glob<ImageMetadata>('../../../plugins/*/banner.png', { eager: true, import: 'default' })
@@ -34,6 +35,8 @@ export interface Plugin {
   short: string
   shortHtml: string
   longHtml: string
+  /** What it is about, as in its manifest: `pixel-art`. */
+  tags: string[]
   permissions: string[]
   settings: string[]
   minAppVersion?: string
@@ -67,21 +70,30 @@ function read(id: string): Plugin | null {
     const readme = readFileSync(file('README.md'), 'utf8')
     const shortHtml = markdown.renderInline(section(readme, 'Short description').replace(/\s+/g, ' '))
     const longHtml = markdown.render(section(readme, 'Longer description'))
+    const tags = [...new Set(m.tags)]
     const [short, long] = [plain(shortHtml), plain(longHtml)]
     return {
       id, name: m.name, version: m.version, author: m.author, banner, short, shortHtml, longHtml,
       ...(m.authorUrl && { authorUrl: m.authorUrl }),
       ...(m.minAppVersion && { minAppVersion: m.minAppVersion }),
       official: m.author === 'Readahead',
+      tags,
       permissions: m.permissions.map(inWords),
       settings: m.settings.map((s) => s.name),
       updated: updatedOn(id),
-      words: [m.name, id, m.author, m.author === 'Readahead' ? 'official' : '', short, long, ...m.permissions.map(inWords)].join(' '),
+      words: [m.name, id, m.author, m.author === 'Readahead' ? 'official' : '', ...tags.map(tagName), short, long, ...m.permissions.map(inWords)].join(' '),
     }
   } catch (e) {
     console.warn(`${id} is left out: ${e}`)
     return null
   }
+}
+
+/** The tags there are: those of most plugins first. */
+export const tagsIn = (list: Plugin[]): string[] => {
+  const count = new Map<string, number>()
+  for (const tag of list.flatMap((p) => p.tags)) count.set(tag, (count.get(tag) ?? 0) + 1)
+  return [...count].sort(([a, x], [b, y]) => y - x || a.localeCompare(b)).map(([tag]) => tag)
 }
 
 export const plugins: Plugin[] = readdirSync(FOLDER, { withFileTypes: true })
