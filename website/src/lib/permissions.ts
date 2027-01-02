@@ -5,6 +5,7 @@ const WORDS: Record<string, string> = {
   'library:read': 'See your books: titles, authors and how far you have read',
   'library:files': 'Read the files of your books, with everything in them',
   'library:add': 'Add books to your library',
+  'library:edit': 'Change what your library says about your books: title, author, series, description and other details',
   'highlights:read': 'Read your highlights and notes in every book',
   'highlights:write': 'Add, change and delete highlights and notes',
   'bookmarks:read': 'Read your bookmarks in every book',

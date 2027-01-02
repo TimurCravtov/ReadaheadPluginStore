@@ -166,6 +166,7 @@ It can import other files of its own: `import { toMarkdown } from './markdown.js
 | Opening a book, at a place in it | `api.library.open` |
 | The reader's folders, and the app's dialog with a book's details | `api.library.folders` and `api.library.show` |
 | The cover and the file of a book, and adding a book | `api.library.cover`, `api.library.file` and `api.library.add` |
+| Changing a book's title, author and details, and not its file. Since Readahead 0.23. | `api.library.edit`, with `library:edit` |
 | Changing a book's file, and giving the first one back | `api.library.replace` and `api.library.restore` |
 | Knowing when a book opens, a page turns or a highlight changes | `api.on` |
 | The microphone, while the plugin is on screen | `api.microphone.record` |
@@ -261,6 +262,7 @@ A plugin lists what it needs in `manifest.json`, and Readahead shows the list be
 | `library:read` | See the books: title, author, details, tags, progress and reading position. Add to a book's menu. |
 | `library:files` | Read the files of the books, with everything in them. |
 | `library:add` | Add books to the library, and change the file of one, which Readahead asks about first. It cannot remove one. |
+| `library:edit` | Change what the library says about a book: title, author, series, description and other details. The book's file stays as it is. Since Readahead 0.23. |
 
 </details>
 

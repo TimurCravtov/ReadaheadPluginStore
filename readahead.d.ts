@@ -230,6 +230,12 @@ export interface Api {
      */
     add(name: string, bytes: Uint8Array<ArrayBuffer>): Promise<{ book: Book; isNew: boolean }>
     /**
+     * Change what the library says about a book. Only what is named changes, and '' empties it (not the title). The book's
+     * file stays as it is. It syncs, and the reader's own rules for edited books run on it. Gives back the book as it is
+     * then. Since Readahead 0.23: look whether `api.library.edit` is there, or set `minAppVersion`. [library:edit]
+     */
+    edit(id: string, details: Partial<Pick<Book, 'title' | 'author' | 'series' | 'seriesIndex' | 'publisher' | 'language' | 'published' | 'isbn' | 'description'>>): Promise<Book>
+    /**
      * Put another file in a book's place, of the same format: its title, notes and place stay, and where it is open it is
      * shown anew at the same page. Before the first change to a book the app asks the reader; false if they would rather
      * not. The app keeps the file the book came with. Not there in Readahead 0.20 and older: look whether
